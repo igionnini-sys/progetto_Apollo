@@ -62,7 +62,7 @@
   "ending": [
     {
       "speaker": "grandfather",
-      "text": "Apollo è fermo non ce la fa piú. Ora proseguiamo a piedi."
+      "text": "Eccoci arrivati, Ludo! Apollo riposa qui, ti accompagno fino al cancello."
     },
     {
       "speaker": "granddaughter",
@@ -70,7 +70,21 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Buona giornata! Apollo ti aspetta all uscita!"
+      "text": "Ciao Ludo, buona scuola! Io e Apollo ti aspettiamo all'uscita!"
+    }
+  ],
+  "ending_cats": [
+    {
+      "speaker": "grandfather",
+      "text": "Ma guarda chi si rivede: {cats}! Ludo è entrata a scuola e voi volete un passaggio?"
+    },
+    {
+      "speaker": "cats",
+      "text": "Miao! Miao!"
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Una sul gradino e l'altra già sul sedile! Va bene, salite tutte e due: Apollo vi riporta a casa. Ma il portafoglio lo tengo io!"
     }
   ],
   "parking_ending": [

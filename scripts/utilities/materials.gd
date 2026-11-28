@@ -40,6 +40,14 @@ static func beacon(color: Color = Color("74f2d8")) -> ShaderMaterial:
 
 ## Materiali per MultiMesh con colore per istanza.
 static func instanced(kind: String) -> Material:
+	if kind == "piazza_brick":
+		return shader("school_brick.gdshader", {"brick_color": Color("b1876b")})
+	if kind == "piazza_awning":
+		return shader("piazza_awning.gdshader")
+	if kind == "school_brick":
+		return shader("school_brick.gdshader")
+	if kind == "school_panel":
+		return shader("school_panel.gdshader")
 	if kind == "trento_paving":
 		return paving(Color("ba9d8c"), 0.24)
 	if kind == "stone":

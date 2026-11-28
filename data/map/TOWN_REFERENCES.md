@@ -1,5 +1,15 @@
 # Fase 3 — riferimenti della cittadina cartoon
 
+## Piazza Madonna delle Grazie — foto e vista aerea del 21 novembre 2026
+
+Le viste stradali e l'immagine aerea fornite dall'utente guidano la ricostruzione di piazza, santuario, area giochi e palazzi. Si conservano l'impronta del **Santuario della Madonna delle Grazie (OSM 215468969)**, i palazzi **215469008** e **215469040**, il perimetro giochi **375496621** e gli assi stradali di Via Brandizzo, Via Riviera e Piazza Madonna delle Grazie. La pavimentazione è inscritta fra questi assi con margine per carreggiate e marciapiedi. Il diorama viene allargato per includere interamente i due palazzi.
+
+Il santuario comprende portico a tre archi con cancellate, lesene, finestra ovale, nicchie con icone semplificate, cimasa curva, urne, navata e abside in coppi, corpo laterale, campanile con quattro quadranti e cella aperta con campane, lanternino e cupola verde in rame. I palazzi hanno rivestimento in mattoni, piano strada arretrato, balconi continui con ringhiere, tapparelle e tende a righe verdi. Piazza pavimentata in autobloccanti con fasce chiare, alberi verdi e porpora, aiuole, lampioni, dissuasori e tracciatura degli stalli. L'area giochi ha recinto in legno sul poligono OSM, castello rosso/arancio con ponte e scivolo, tubo e altalena.
+
+Altezze, dotazioni, colori, verde e piccoli dettagli sono stimati dalle immagini: il modello è un'interpretazione procedurale, senza rilievo metrico. Nessuna fotografia, schermata o etichetta di Google Maps viene distribuita o usata come texture. Il catalogo parchi e il grafo stradale non sono modificati; la ricerca della stella, il recinto e le ricompense restano funzionanti. L'allestimento è visibile nella gita e nella città esplorabile.
+
+Codice in `scripts/environment/madonna_square.gd`, `madonna_sanctuary.gd` e `madonna_playground.gd`. Catture da strada, facciata, piazza, giochi e dall'alto con `tests/madonna_capture.gd`, anche in OpenGL; file `build/verifica/madonna-*.png`. Catture precedenti con suffisso `-prima`. Verifiche in `tests/town_test.gd`, `tests/parks_test.gd` e `tests/park_data_test.py`.
+
 ## Casa di Apollo — riferimento dell'utente
 
 L'utente ha indicato la casa e il cancello di partenza e fornito una schermata Street View di luglio 2025, precisando successivamente l'incrocio. L'indicazione dell'utente è il riferimento per l'identità dell'abitazione: il civico sovrimpresso da Street View riguarda la panoramica e non sostituisce tale indicazione.
@@ -9,6 +19,16 @@ Modello esterno procedurale con intonaco arancione, persiane brune, scala, balco
 Il modello locale sostituisce il volume generico selezionato e riserva lo spazio del cortile da recinzioni e vegetazione automatiche. Apollo parte dietro il cancello e lo apre avvicinandosi; ante e strutture hanno collisioni. Il raccordo del cortile è dichiarato privato, calcolato solo in memoria, e non viene spacciato per un arco OSM. Il resto della rotta segue archi diretti esistenti. Configurazione domestica disattivata nei parchi e nei test pubblici senza `--with-home`.
 
 Verifiche: sette controlli dedicati a raccordo, senso unico, collisioni delle ante, apertura, uscita e reset; percorso di esplorazione completo, storia e città con configurazione locale. Catture reali in `build/verifica/casa-apollo-*.png`, riproducibili con `tests/home_capture.gd -- --with-home`.
+
+## Scuola di Via Trieste — fotografie fornite il 21 novembre 2026
+
+Cinque immagini dell'esterno, fra dettaglio dell'ingresso e panoramiche Street View, guidano la revisione del plesso sull'impronta OSM **215468999**. Il nuovo fronte comprende laterizi a vista con fughe chiare, portico su pilastri in cemento, porte e finestre con telai in alluminio, grate delle aule, fascia alta con finestre a nastro e coperture basse in lamiera chiara con aggraffature. Il piazzale ha ingresso pedonale aperto, ringhiere a onde, pannelli verde lime con tagli ondulati, insegna curva **BENVENUTI**, rampa laterale, murale interpretativo e stallo accessibile. Eliminato l'arcobaleno sospeso usato come segnaposto; piazzale escluso da siepi, recinzioni e ciuffi d'erba automatici.
+
+`scripts/environment/school_building.gd` conserva l'impronta e i collider originali; la copertura segue la sagoma concava con falde poco inclinate. Altezza, pendenze e posizione dei dettagli sono ricavati visivamente, senza rilievo metrico. Il fronte lungo orientato verso Via Trieste determina il riferimento dell'ingresso. Il percorso e la sosta della missione restano quelli esistenti; questa revisione non definisce un nuovo accesso carrabile.
+
+Le due immagini dell'epilogo scolastico sono aggiornate con lo stesso riferimento: saluto del nonno a Ludo e gatte che salgono su Apollo. Foto consultate come riferimento, senza distribuire gli originali o usarli come texture; non sono inclusi elementi dell'interfaccia Street View. Illustrazioni modificate con lo strumento integrato `image_gen`; prompt e cronologia in `assets/cutscenes/GENERATION.json`. Copie delle precedenti immagini in `build/verifica/scuola-prima-foto-20261121/`.
+
+Verifica: `tests/town_test.gd` controlla posizione geografica, falde, insegna e piazzale senza vegetazione; `tests/cutscene_test.gd` controlla l'epilogo. Catture con `tests/school_capture.gd`, in Forward+ e con `--rendering-method gl_compatibility`: `build/verifica/scuola-ingresso-foto*.png`, `scuola-portico-foto*.png`, `scuola-piazzale-foto*.png` e viste d'insieme.
 
 ## Via Trieste e scuola — foto del 3 novembre 2026
 
@@ -75,3 +95,11 @@ L'importatore conserva solo ID, tipo e coordinate dei punti. Rigenerare offline 
 Dettagli ripetuti raggruppati in **32 MultiMesh**, con 158.541 istanze nel diorama pubblico corrente; edifici e monumenti sono nodi separati. Questa organizzazione riduce le chiamate di disegno dei dettagli, ma non equivale a un benchmark o alla certificazione di 60 FPS a 1080p.
 
 Restano aperti: accesso scolastico e ordinanza della Fase 2, quote dei ponti, ulteriori punti riconoscibili, verifica manuale di guida e benchmark hardware. Parchi, minigiochi e collezionabili appartengono alla Fase 4.
+
+## Percorso missione 3 - immagini fornite il 28 novembre 2026
+
+Le immagini dell'utente mostrano Via Trento, Via Circonvallazione, Via Umberto I e la chiesa. Il percorso di gioco segue le geometrie OSM esistenti e termina all'incrocio vicino alla chiesa; la piazza pedonale non viene percorsa in furgone. Le immagini sono usate come riferimento, non come texture.
+
+Per la missione sono stati aggiunti una fascia rossa illustrativa lungo il tratto meridionale di Via Circonvallazione, la pavimentazione di Via Umberto I e dettagli originali semplificati della facciata a fasce, con portale, pinnacoli e rosoni. Edifici circostanti, sede della fascia rossa e punto di lavaggio sono interpretazioni approssimative, non una ricostruzione esatta degli edifici o di un'attivita' reale.
+
+Il breve tratto su Via Garibaldi percorso dal gioco fra Via Trento e Via Circonvallazione e' opposto al senso unico indicato nell'estratto OSM locale: la rotta e' illustrativa e non valida come indicazione stradale reale. I dettagli geografici e le eccezioni sono in `wash_route.json`; lo script `tools/build_wash_route.py` rigenera il percorso.

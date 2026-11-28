@@ -8,4 +8,4 @@ func _init() -> void:
 func instructions() -> String:
 	if finished:
 		return "Apollo è fermo. Cerchiamo la stella fra i giochi!"
-	return "Raggiungi il cerchio e fermati con Spazio · %d m" % roundi(vehicle.position.distance_to(destination()))
+	return "Raggiungi il cerchio e fermati con %s · %d m" % [Controls.brake_hint(), roundi(vehicle.position.distance_to(destination()))]

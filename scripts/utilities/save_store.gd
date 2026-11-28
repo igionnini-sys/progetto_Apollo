@@ -7,7 +7,7 @@ var settings: Dictionary = DEFAULTS.duplicate()
 var parks: Array = []
 var stories: Array = []
 var achievements: Array = []
-var race_results: Dictionary = {"races": 0, "wins": 0, "best_time": 0.0}
+var gino_results: Dictionary = {"runs": 0, "best_stars": 0, "best_deliveries": 0, "best_time": 0.0}
 var journey_stars: Dictionary = {"school": 0, "parking": 0}
 var recovered: bool = false
 var last_error: String = ""
@@ -42,7 +42,7 @@ func restore() -> void:
 	parks = []
 	stories = []
 	achievements = []
-	race_results = {"races": 0, "wins": 0, "best_time": 0.0}
+	gino_results = {"runs": 0, "best_stars": 0, "best_deliveries": 0, "best_time": 0.0}
 	journey_stars = {"school": 0, "parking": 0}
 	recovered = false
 	var data := read_document(path)
@@ -64,16 +64,16 @@ func apply_document(data: Dictionary) -> void:
 	stories = validated_ids(data.get("stories", []), ["school", "parking"])
 	if "parking" in stories and not "school" in stories:
 		stories.erase("parking")
-	achievements = validated_ids(data.get("achievements", []), ["wallet", "all_money", "beat_gino", "clean_race"])
-	var race_data: Variant = data.get("race_results", {})
-	if race_data is Dictionary:
-		for key in ["races", "wins"]:
-			var value: Variant = race_data.get(key, 0)
+	achievements = validated_ids(data.get("achievements", []), ["wallet", "all_money", "gino_helper", "gino_express", "apollo_splendente"])
+	var gino_data: Variant = data.get("gino_results", {})
+	if gino_data is Dictionary:
+		for key in ["runs", "best_stars", "best_deliveries"]:
+			var value: Variant = gino_data.get(key, 0)
 			if (value is int or value is float) and is_finite(float(value)):
-				race_results[key] = clampi(int(value), 0, 100000)
-		var best: Variant = race_data.get("best_time", 0.0)
+				gino_results[key] = clampi(int(value), 0, 3 if key == "best_stars" else 100000)
+		var best: Variant = gino_data.get("best_time", 0.0)
 		if (best is int or best is float) and is_finite(float(best)):
-			race_results.best_time = clampf(float(best), 0.0, 3600.0)
+			gino_results.best_time = clampf(float(best), 0.0, 3600.0)
 	var star_data: Variant = data.get("journey_stars", {})
 	if star_data is Dictionary:
 		for id in journey_stars:
@@ -81,20 +81,22 @@ func apply_document(data: Dictionary) -> void:
 			if (value is int or value is float) and is_finite(float(value)):
 				journey_stars[id] = clampi(int(value), 0, 3)
 
-## Registra una gara: restituisce i traguardi nuovi ottenuti.
-func record_race(won: bool, clean: bool, seconds: float) -> Array:
-	race_results.races += 1
+## Registra un giro di consegne con Gino: restituisce i traguardi nuovi ottenuti.
+## Il tempo record vale solo quando tutte le consegne sono state fatte.
+func record_delivery(delivered: int, total: int, stars: int, seconds: float) -> Array:
+	gino_results.runs += 1
+	gino_results.best_stars = maxi(gino_results.best_stars, clampi(stars, 0, 3))
+	gino_results.best_deliveries = maxi(gino_results.best_deliveries, delivered)
 	var gained: Array = []
-	if won:
-		race_results.wins += 1
-		if race_results.best_time <= 0.0 or seconds < race_results.best_time:
-			race_results.best_time = snappedf(seconds, 0.1)
-		if not "beat_gino" in achievements:
-			achievements.append("beat_gino")
-			gained.append("beat_gino")
-		if clean and not "clean_race" in achievements:
-			achievements.append("clean_race")
-			gained.append("clean_race")
+	if total > 0 and delivered >= total:
+		if gino_results.best_time <= 0.0 or seconds < gino_results.best_time:
+			gino_results.best_time = snappedf(seconds, 0.1)
+		if not "gino_helper" in achievements:
+			achievements.append("gino_helper")
+			gained.append("gino_helper")
+	if stars >= 3 and not "gino_express" in achievements:
+		achievements.append("gino_express")
+		gained.append("gino_express")
 	return gained
 
 func validated_ids(values: Variant, allowed: Array) -> Array:
@@ -117,7 +119,7 @@ func save(tree: SceneTree = null) -> bool:
 	if file == null:
 		last_error = "Impossibile scrivere il salvataggio. I premi restano disponibili nella partita."
 		return false
-	file.store_string(JSON.stringify({"version": 1, "settings": settings, "parks": parks, "stories": stories, "achievements": achievements, "race_results": race_results, "journey_stars": journey_stars}, "\t"))
+	file.store_string(JSON.stringify({"version": 1, "settings": settings, "parks": parks, "stories": stories, "achievements": achievements, "gino_results": gino_results, "journey_stars": journey_stars}, "\t"))
 	file.flush()
 	var status := file.get_error()
 	file.close()

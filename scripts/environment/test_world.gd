@@ -4,6 +4,8 @@ const G = preload("res://scripts/utilities/geometry.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
 const TownStyle = preload("res://scripts/environment/town_style.gd")
 const Meshes = preload("res://scripts/utilities/meshes.gd")
+var wash_mode := false
+var wash_marker: Node3D
 var town = TownStyle.new()
 var checkpoints: Array[Vector3] = [Vector3(-54, 0, 0), Vector3(0, 0, -36), Vector3(54, 0, 0), Vector3(0, 0, 36)]
 var gates: Array[Node3D] = []
@@ -35,8 +37,11 @@ func _ready() -> void:
 		for x in [-4.7, 4.7]:
 			G.cylinder(gate, Vector3(x, 2.8, 0), 0.16, 5.6, Color("f0ba61"))
 		G.box(gate, Vector3(0, 5.4, 0), Vector3(9.8, 0.6, 0.4), Color("367c80"))
-		var label := G.label(gate, "TAPPA %d" % (i + 1), Vector3(0, 5.43, 0.24), 42)
+		var label := G.label(gate, ("SAPONE / AUTOLAVAGGIO" if i == 0 else ["", "SPUGNA", "ACQUA", "ASCIUGAMANO"][i]) if wash_mode else "TAPPA %d" % (i + 1), Vector3(0, 5.43, 0.24), 42)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	if wash_mode:
+		build_wash_landmark()
+		build_wash_marker()
 	var random := RandomNumberGenerator.new()
 	random.seed = 20261017
 	for i in 40:
@@ -121,3 +126,38 @@ func building(pos: Vector3, color: Color, height: float) -> void:
 			for side in [-1, 1]:
 				G.box(root, Vector3(x + side * 0.72, y, -2.58), Vector3(0.34, 1.35, 0.08), Color("4f8a63"))
 			G.box(root, Vector3(x, y - 0.72, -2.65), Vector3(1.4, 0.12, 0.4), Color("f6e3bc"))
+
+## Insegna provvisoria accanto alla pista: non occupa la carreggiata.
+func build_wash_landmark() -> void:
+	var station := Node3D.new()
+	station.name = "Autolavaggio"
+	station.position = Vector3(-65, 0, 0)
+	add_child(station)
+	G.box(station, Vector3(0, 1.8, 0), Vector3(3.0, 3.6, 8.0), Color("d2eeee"))
+	G.box(station, Vector3(0, 3.7, 0), Vector3(3.4, 0.4, 8.3), Color("419ba8"))
+	for z in [-3.1, 3.1]:
+		G.box(station, Vector3(1.55, 1.3, z), Vector3(0.2, 2.3, 1.2), Color("82cddd"))
+	var sign := G.label(station, "AUTOLAVAGGIO", Vector3(1.65, 3.0, 0), 32)
+	sign.rotation.y = PI / 2.0
+	G.sphere(station, Vector3(1.65, 2.0, -1.0), 0.28, Color("e6f8ff"))
+	G.sphere(station, Vector3(1.65, 2.3, 0.0), 0.2, Color("e6f8ff"))
+	G.sphere(station, Vector3(1.65, 2.0, 1.0), 0.24, Color("e6f8ff"))
+
+## Un segnale dorato indica sempre la prossima sosta; l'ultima e' il primo arco.
+func build_wash_marker() -> void:
+	wash_marker = Node3D.new()
+	wash_marker.name = "ProssimaTappa"
+	add_child(wash_marker)
+	var orb := G.sphere(wash_marker, Vector3(0, 7.0, 0), 0.75, Color("ffcf4c"))
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color("ffcf4c")
+	glow.emission_enabled = true
+	glow.emission = Color("eeb436")
+	glow.emission_energy_multiplier = 0.8
+	orb.material_override = glow
+	G.cylinder(wash_marker, Vector3(0, 6.15, 0), 0.10, 0.7, Color("ffcf4c"))
+	set_wash_stage(0)
+
+func set_wash_stage(stage: int) -> void:
+	if is_instance_valid(wash_marker):
+		wash_marker.position = checkpoints[stage % checkpoints.size()]

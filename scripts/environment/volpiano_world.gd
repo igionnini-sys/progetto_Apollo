@@ -11,10 +11,15 @@ const TrentoReference = preload("res://scripts/environment/trento_reference.gd")
 const NovaraUnderpass = preload("res://scripts/environment/novara_underpass.gd")
 const TriesteStreet = preload("res://scripts/environment/trieste_street.gd")
 const HomeDeparture = preload("res://scripts/environment/home_departure.gd")
+const MadonnaSquare = preload("res://scripts/environment/madonna_square.gd")
 ## Quote delle superfici rispetto al terreno (sommità a -0,1 m).
 const SIDEWALK_Y = -0.085
 const ROAD_Y = -0.07
 const PAINT_Y = -0.064
+var wash_mode: bool = false
+var wash_data: Dictionary = {}
+var wash_points: Array[Vector3] = []
+var wash_marker: Node3D
 var story_id: String = ""
 var story_data: Dictionary = {}
 var story_traffic: Node3D
@@ -29,6 +34,7 @@ var town = TownStyle.new()
 var trento = TrentoReference.new()
 var underpass = NovaraUnderpass.new()
 var trieste = TriesteStreet.new()
+var madonna = MadonnaSquare.new()
 var home: Node3D
 var home_config: Dictionary = {}
 var town_stats: Dictionary = {}
@@ -48,6 +54,11 @@ func _ready() -> void:
 	if FileAccess.file_exists("res://local/volpiano.private.json"):
 		map_path = "res://local/volpiano.private.json"
 	data = JSON.parse_string(FileAccess.get_file_as_string(map_path))
+	if wash_mode:
+		wash_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/map/wash_route.json"))
+		data.route = wash_data.route
+		for stop: Dictionary in wash_data.stops:
+			wash_points.append(point(data.nodes[str(stop.node)]))
 	if story_id != "":
 		story_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/map/story_route.json"))
 		data.route = story_data.route
@@ -67,7 +78,7 @@ func _ready() -> void:
 			if park.id == park_id:
 				park_data = park
 		data.route = park_data.route
-	if park_id == "" and race_id == "":
+	if park_id == "" and race_id == "" and not wash_mode:
 		home_config = HomeDeparture.resolve(data, HomeDeparture.load_settings(get_tree()))
 		if not home_config.is_empty() and HomeDeparture.attach_route(data, home_config):
 			home = HomeDeparture.new()
@@ -83,7 +94,9 @@ func _ready() -> void:
 	trieste.prepare(data.roads)
 	town.reference = trento
 	town.register_roads(data.roads)
-	if race_id != "":
+	town.square = madonna
+	madonna.prepare(data, town)
+	if race_id != "" or wash_mode:
 		prepare_race_clearance()
 	var route: Array = data.route
 	for id in route:
@@ -117,6 +130,8 @@ func _ready() -> void:
 	if park_id != "":
 		var center := geo(park_data.lat, park_data.lon)
 		bounds = AABB(center - Vector3(100, 100, 100), Vector3(200, 200, 200))
+	if park_id in ["", "madonna"]:
+		bounds = madonna.expand_bounds(bounds)
 	map_bounds = bounds
 	var ground := G.box(self, bounds.get_center() * Vector3(1, 0, 1) - Vector3.UP * 0.6,
 		Vector3(bounds.size.x, 1, bounds.size.z), Color("90ab78"), true)
@@ -139,6 +154,7 @@ func _ready() -> void:
 	var signs := build_roads(bounds)
 	var landmark_ids := build_buildings(bounds)
 	town.landmarks(self, landmark_ids)
+	madonna.add(self, bounds)
 	street_signs(signs, bounds)
 	decorate(bounds)
 	trento.add_boundaries(self, bounds)
@@ -155,8 +171,12 @@ func _ready() -> void:
 	town_stats["instances"] = town.batch.instance_count
 	town_stats["batches"] = decorations.get_child_count()
 	town_stats["trento_reference"] = trento.stats
+	town_stats["madonna_reference"] = madonna.stats
 	route_markers(route)
 	arrival_marker()
+	if wash_mode:
+		$Arrivo/Etichetta.text = "ZONA CHIESA - LAVAGGIO"
+		build_wash_marker()
 	if story_id != "":
 		$Arrivo/Etichetta.text = "SOSTA FINALE · POI A PIEDI"
 	if park_id != "":
@@ -235,6 +255,8 @@ func sidewalks(builder: SurfaceTool, a: Vector3, b: Vector3, width: float, profi
 			continue
 		var offset: Vector3 = side * sign_side * (width * 0.5 + walk_width * 0.5)
 		ribbon(builder, a + offset, b + offset, walk_width * 0.5, SIDEWALK_Y)
+		disc(builder, a + offset, walk_width * 0.5, SIDEWALK_Y)
+		disc(builder, b + offset, walk_width * 0.5, SIDEWALK_Y)
 
 func build_roads(bounds: AABB) -> Array:
 	# Incroci: punti condivisi da più vie, dove la segnaletica orizzontale si interrompe.
@@ -249,9 +271,11 @@ func build_roads(bounds: AABB) -> Array:
 	var trento_walk := SurfaceTool.new()
 	var trento_asphalt := SurfaceTool.new()
 	var footpath := SurfaceTool.new()
+	var wash_paving := SurfaceTool.new()
+	var wash_red_walk := SurfaceTool.new()
 	var paint := SurfaceTool.new()
 	var kerbs := SurfaceTool.new()
-	for builder in [asphalt, walk, trento_walk, trento_asphalt, footpath, paint, kerbs]:
+	for builder in [asphalt, walk, trento_walk, trento_asphalt, footpath, wash_paving, wash_red_walk, paint, kerbs]:
 		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var signs: Array = []
 	for road: Dictionary in data.roads:
@@ -259,9 +283,10 @@ func build_roads(bounds: AABB) -> Array:
 		var carriageway: bool = road.get("carriageway", road.drivable)
 		var width: float = road.width if carriageway else 3.0
 		var photo_street: bool = (road.name == "Via Trento" and road.get("highway", "") == "tertiary") or road.name == "Via Pasubio" or int(road.id) == 125508945 or road.name == "Via Trieste"
-		var road_surface: SurfaceTool = trento_asphalt if photo_street else asphalt
+		var historic_street: bool = wash_mode and road.name == "Via Umberto Primo"
+		var road_surface: SurfaceTool = wash_paving if historic_street else (trento_asphalt if photo_street else asphalt)
 		# Le due finiture si sovrappongono agli incroci: evitare superfici complanari.
-		var road_y: float = ROAD_Y + 0.002 if photo_street else ROAD_Y
+		var road_y: float = ROAD_Y + (0.004 if historic_street else (0.002 if photo_street else 0.0))
 		for i in road.points.size():
 			var a := point(road.points[i])
 			if not bounds.has_point(a):
@@ -283,33 +308,50 @@ func build_roads(bounds: AABB) -> Array:
 			if not carriageway:
 				ribbon(footpath, a, b, width / 2.0, SIDEWALK_Y + 0.004)
 				continue
-			sidewalks(trento_walk if photo_street else walk, a, b, width, road.get("sidewalk", "both"), (1.6 if road.name == "Via Trieste" else float(trento.catalog.sidewalk_width_estimate)) if photo_street else 1.0)
+			sidewalks(trento_walk if photo_street else walk, a, b, width, road.get("sidewalk", "both"), (1.6 if road.name == "Via Trieste" else float(trento.catalog.sidewalk_width_estimate)) if photo_street else 1.15)
+			if wash_mode and road.name == "Via Circonvallazione" and int(road.id) in [125664126, 675472716]:
+				var along := (b - a).normalized()
+				var side := Vector3(along.z, 0, -along.x)
+				var path_offset := side * (width * 0.5 + 0.4)
+				ribbon(wash_red_walk, a + path_offset, b + path_offset, 0.38, SIDEWALK_Y + 0.008)
 			ribbon(road_surface, a, b, width / 2.0, road_y)
-			var kerb_clear_a: float = width / 2.0 + 2.0 if usage.get(junction_key(road.points[i]), 0) >= 3 else 0.0
-			var kerb_clear_b: float = width / 2.0 + 2.0 if usage.get(junction_key(road.points[i + 1]), 0) >= 3 else 0.0
+			var junction_a: bool = usage.get(junction_key(road.points[i]), 0) >= 3
+			var junction_b: bool = usage.get(junction_key(road.points[i + 1]), 0) >= 3
+			var kerb_clear_a: float = width / 2.0 + 2.0 if junction_a else 0.0
+			var kerb_clear_b: float = width / 2.0 + 2.0 if junction_b else 0.0
 			kerb_edges(kerbs, a, b, width / 2.0, kerb_clear_a, kerb_clear_b, road.get("sidewalk", "both"))
 			if int(road.get("oneway", 0)) == 0 and road.get("highway", "tertiary") in ["primary", "secondary", "tertiary"]:
-				var clear_a: float = width / 2.0 + 3.0 if usage.get(junction_key(road.points[i]), 0) >= 3 else 0.0
-				var clear_b: float = width / 2.0 + 3.0 if usage.get(junction_key(road.points[i + 1]), 0) >= 3 else 0.0
+				var clear_a: float = width / 2.0 + 3.0 if junction_a else 0.0
+				var clear_b: float = width / 2.0 + 3.0 if junction_b else 0.0
 				center_dashes(paint, a, b, clear_a, clear_b)
-				if photo_street and a.distance_to(b) > clear_a + clear_b + 0.2:
+				var seg_len := a.distance_to(b)
+				if (photo_street or width >= 5.5) and seg_len > clear_a + clear_b + 0.4:
 					var direction := (b - a).normalized()
 					var side := Vector3(direction.z, 0, -direction.x)
 					for sign_side in [-1.0, 1.0]:
-						var offset: Vector3 = side * sign_side * (width * 0.5 - 0.15)
-						ribbon(paint, a + direction * clear_a + offset, b - direction * clear_b + offset, 0.045, PAINT_Y)
+						var offset: Vector3 = side * sign_side * (width * 0.5 - 0.18)
+						ribbon(paint, a + direction * clear_a + offset, b - direction * clear_b + offset, 0.042, PAINT_Y)
+					# Linee di arresto trasversali prima degli incroci principali.
+					if junction_a and seg_len > clear_a + 4.0:
+						var stop_a := a + direction * (clear_a + 0.35)
+						ribbon(paint, stop_a - side * (width * 0.46), stop_a - side * 0.12, 0.16, PAINT_Y)
+					if junction_b and seg_len > clear_b + 4.0:
+						var stop_b := b - direction * (clear_b + 0.35)
+						ribbon(paint, stop_b + side * 0.12, stop_b + side * (width * 0.46), 0.16, PAINT_Y)
 		if rendered and road.name != "":
 			signs.append(road)
-	surface_node(walk, "Marciapiedi", Materials.paving())
+	surface_node(walk, "Marciapiedi", Materials.paving(Color("d8d3c4"), 0.62))
 	surface_node(footpath, "Percorsi", Materials.paving(Color("e6d3a8"), 0.45))
-	surface_node(asphalt, "Asfalto", Materials.asphalt())
+	surface_node(wash_paving, "PavimentazioneViaUmberto", Materials.paving(Color("92877f"), 0.18))
+	surface_node(wash_red_walk, "PercorsoRossoCirconvallazione", Materials.paving(Color("b56e5f"), 0.38))
+	surface_node(asphalt, "Asfalto", Materials.shader("asphalt.gdshader", {"base_color": Color("5d656a"), "wear": 0.45}))
 	surface_node(trento_walk, "AutobloccantiViaTrento", Materials.paving(Color("ba9d8c"), 0.24))
 	surface_node(trento_asphalt, "AsfaltoViaTrento", Materials.shader("asphalt.gdshader", {"base_color": Color("646463"), "wear": 1.0}))
 	surface_node(paint, "Segnaletica", G.material(Color("f4efe0")))
 	surface_node(kerbs, "BordurePietra", Materials.instanced("plain"), true)
 	return signs
 
-## Piccole bordure visive fuori dalla carreggiata; gli incroci restano aperti.
+## Cordoli in pietra di Luserna con smusso e cunetta di scolo a filo asfalto; incroci aperti.
 func kerb_edges(builder: SurfaceTool, a: Vector3, b: Vector3, half_width: float, clear_a: float, clear_b: float, profile: String = "both") -> void:
 	var length := a.distance_to(b)
 	if length < clear_a + clear_b + 0.4:
@@ -320,24 +362,33 @@ func kerb_edges(builder: SurfaceTool, a: Vector3, b: Vector3, half_width: float,
 		if profile in ["no", "none", "separate"] or (profile == "left" and sign_side < 0) or (profile == "right" and sign_side > 0):
 			continue
 		var offset: Vector3 = side * sign_side
+		# Cunetta scura continua alla base del cordolo per staccare asfalto e pietra.
+		var g0 := a + direction * clear_a + offset * (half_width - 0.12)
+		var g1 := a + direction * (length - clear_b) + offset * (half_width - 0.12)
+		var gy := ROAD_Y + 0.003
+		builder.set_color(Color("505352"))
+		Meshes.triangle(builder, Vector3(g0.x, gy, g0.z), Vector3(g1.x, gy, g1.z), Vector3(g1.x, gy, g1.z) + offset * 0.15, Vector3.UP)
+		Meshes.triangle(builder, Vector3(g0.x, gy, g0.z), Vector3(g1.x, gy, g1.z) + offset * 0.15, Vector3(g0.x, gy, g0.z) + offset * 0.15, Vector3.UP)
 		var t := clear_a
 		while t < length - clear_b - 0.02:
-			var stop := minf(t + 1.08, length - clear_b)
-			var start := a + direction * (t + 0.012) + offset * (half_width + 0.025)
-			var end := a + direction * stop + offset * (half_width + 0.025)
-			var p := Vector3(start.x, -0.015, start.z)
-			var q := Vector3(end.x, -0.015, end.z)
-			var r := q + offset * 0.18
-			var s := p + offset * 0.18
-			builder.set_color(Color("c8c7ba").darkened(float(posmod(int(t * 10.0), 5)) * 0.015))
+			var stop := minf(t + 1.06, length - clear_b)
+			var start := a + direction * (t + 0.015) + offset * (half_width + 0.02)
+			var end := a + direction * stop + offset * (half_width + 0.02)
+			var p := Vector3(start.x, -0.012, start.z)
+			var q := Vector3(end.x, -0.012, end.z)
+			var r := q + offset * 0.20
+			var s := p + offset * 0.20
+			var stone_tone := Color("ccc9bc").darkened(float(posmod(int(t * 10.0), 5)) * 0.022)
+			builder.set_color(stone_tone)
 			Meshes.triangle(builder, p, q, r, Vector3.UP)
 			Meshes.triangle(builder, p, r, s, Vector3.UP)
-			var lower := Vector3.UP * (SIDEWALK_Y + 0.015)
+			var lower := Vector3.UP * (SIDEWALK_Y + 0.012)
+			builder.set_color(stone_tone.darkened(0.14))
 			Meshes.triangle(builder, p, p + lower, q + lower, -offset)
 			Meshes.triangle(builder, p, q + lower, q, -offset)
 			Meshes.triangle(builder, s, r + lower, s + lower, offset)
 			Meshes.triangle(builder, s, r, r + lower, offset)
-			t += 1.1
+			t += 1.09
 
 func center_dashes(builder: SurfaceTool, a: Vector3, b: Vector3, clear_a: float, clear_b: float) -> void:
 	var length := a.distance_to(b)
@@ -372,7 +423,10 @@ func prepare_race_clearance() -> void:
 	for i in range(data.route.size() - 1):
 		var a := Vector2(data.nodes[data.route[i]][0], data.nodes[data.route[i]][1])
 		var b := Vector2(data.nodes[data.route[i + 1]][0], data.nodes[data.route[i + 1]][1])
-		race_segments.append([a, b, float(widths.get([a, b], 6.0)) * 0.5 + RACE_BUILDING_MARGIN])
+		# Nelle vie del centro teniamo le facciate vicine: Apollo richiede circa 1,03 m per lato.
+		# La gara conserva invece il margine largo usato per i due furgoni affiancati.
+		var clearance: float = 1.45 if wash_mode else float(widths.get([a, b], 6.0)) * 0.5 + RACE_BUILDING_MARGIN
+		race_segments.append([a, b, clearance])
 
 ## Un edificio che invade la carreggiata del percorso (o il suo margine) non viene costruito.
 func race_blocks(outline: PackedVector2Array) -> bool:
@@ -421,7 +475,8 @@ func build_buildings(bounds: AABB) -> Dictionary:
 		town.footprints.append(outline)
 		var h: float = town.height(building)
 		add_walls(walls, faces, outline, h, town.wall_color(building))
-		add_roof(roofs, outline, h, building)
+		if not int(building.id) in [215468999, 215468969]:
+			add_roof(roofs, outline, h, building)
 		facade_entries.append([outline, building, h])
 		if int(building.id) == 417795500:
 			landmark_ids[417795500] = {"origin": geo(45.201633, 7.775481), "scale": scale_factor}
@@ -467,16 +522,34 @@ func add_walls(builder: SurfaceTool, faces: PackedVector3Array, outline: PackedV
 
 func add_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, building: Dictionary) -> void:
 	var id := int(building.id)
-	var tones := [Color("89624e"), Color("986c53"), Color("a07760"), Color("806458"), Color("95705e")]
+	var tones := [Color("8e5e46"), Color("9d6b50"), Color("a4765b"), Color("826254"), Color("986c57"), Color("aa785c")]
 	var roof_color: Color = tones[posmod(id, tones.size())]
-	if building.get("roof_shape", "") == "flat" or building.get("kind", "") in ["industrial", "warehouse"] or id == 215468999:
-		builder.set_color(Color("c9cdcc") if id == 215468999 else Color("9b9a90"))
+	var orientation := 1.0 if signed_area(outline) > 0.0 else -1.0
+	if building.get("roof_shape", "") == "flat" or building.get("kind", "") in ["industrial", "warehouse"] or id in [215468999, 215469008, 215469040]:
+		var flat_col := Color("c9cdcc") if id == 215468999 else Color("9b9a90")
+		builder.set_color(flat_col)
 		var indices := Geometry2D.triangulate_polygon(outline)
 		for i in range(0, indices.size(), 3):
 			var a := outline[indices[i]]
 			var b := outline[indices[i + 1]]
 			var c := outline[indices[i + 2]]
-			Meshes.triangle(builder, Vector3(a.x, h, a.y), Vector3(b.x, h, b.y), Vector3(c.x, h, c.y), Vector3.UP)
+			Meshes.triangle(builder, Vector3(a.x, h, a.y), Vector3(b.x, h, b.y), Vector3(c.x, h, c.y), Vector3.UP, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+		# Cordolo/parapetto perimetrale di coronamento sui tetti piani.
+		if id != 215468999:
+			builder.set_color(flat_col.lightened(0.14))
+			for i in outline.size():
+				var p := outline[i]
+				var q := outline[(i + 1) % outline.size()]
+				var edge := q - p
+				if edge.length() < 0.2:
+					continue
+				var outward := Vector3(edge.y, 0, -edge.x).normalized() * orientation
+				var a0 := Vector3(p.x, h, p.y)
+				var b0 := Vector3(q.x, h, q.y)
+				var a1 := a0 + Vector3.UP * 0.24
+				var b1 := b0 + Vector3.UP * 0.24
+				Meshes.triangle(builder, a0, b0, b1, outward, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+				Meshes.triangle(builder, a0, b1, a1, outward, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 		return
 	var area := absf(signed_area(outline))
 	var hull := Geometry2D.convex_hull(outline)
@@ -533,7 +606,6 @@ func add_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, build
 		return
 	var rise := clampf(half_width * 0.55, 0.9, 3.4)
 	var ridge_scale := maxf(0.0, (half_length - half_width) / half_length)
-	var orientation := 1.0 if signed_area(outline) > 0.0 else -1.0
 	var count := outline.size()
 	var outer: Array[Vector3] = []
 	var inner: Array[Vector3] = []
@@ -544,12 +616,11 @@ func add_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, build
 		var n1 := Vector2(p.y - previous.y, -(p.x - previous.x)).normalized() * orientation
 		var n2 := Vector2(following.y - p.y, -(following.x - p.x)).normalized() * orientation
 		var bisector := (n1 + n2).normalized()
-		var push := 0.4 / maxf(bisector.dot(n1), 0.5)
+		var push := 0.44 / maxf(bisector.dot(n1), 0.5)
 		var eave := p + bisector * push
 		outer.append(Vector3(eave.x, h - 0.08, eave.y))
 		var ridge := middle + u * (p - middle).dot(u) * ridge_scale
 		inner.append(Vector3(ridge.x, h + rise, ridge.y))
-	builder.set_color(roof_color)
 	for i in count:
 		var j := (i + 1) % count
 		var edge3 := outer[j] - outer[i]
@@ -564,8 +635,20 @@ func add_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, build
 			var offset := corner - outer[i]
 			var along := offset.dot(edge_dir)
 			uv.append(Vector2(along, (offset - edge_dir * along).length()))
+		builder.set_color(roof_color)
 		Meshes.triangle(builder, quad[0], quad[1], quad[2], hint, [uv[0], uv[1], uv[2]])
 		Meshes.triangle(builder, quad[0], quad[2], quad[3], hint, [uv[0], uv[2], uv[3]])
+		# Fascia di gronda e sottogronda ligneo/intonacato visibile dal basso.
+		var w0 := Vector3(outline[i].x, h - 0.08, outline[i].y)
+		var w1 := Vector3(outline[j].x, h - 0.08, outline[j].y)
+		var f0 := outer[i] + Vector3.UP * 0.085
+		var f1 := outer[j] + Vector3.UP * 0.085
+		builder.set_color(roof_color.darkened(0.24))
+		Meshes.triangle(builder, outer[i], outer[j], f1, Vector3(outward2.x, 0.0, outward2.y), [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+		Meshes.triangle(builder, outer[i], f1, f0, Vector3(outward2.x, 0.0, outward2.y), [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+		builder.set_color(roof_color.darkened(0.36))
+		Meshes.triangle(builder, w0, outer[i], outer[j], Vector3.DOWN, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+		Meshes.triangle(builder, w0, outer[j], w1, Vector3.DOWN, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 	if posmod(id, 3) == 0 and half_length > 3.0 and id != 897476177:
 		var spot := middle + u * half_length * 0.35 * (1.0 if posmod(id, 2) == 0 else -1.0) + v * half_width * 0.3
 		town.chimney(Vector3(spot.x, h + rise * 0.7 - 0.3, spot.y), 1.3)
@@ -591,7 +674,7 @@ func terrace_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, r
 		var cosine := bisector.dot(n1)
 		if cosine < 0.25:
 			return false
-		var eave := p + bisector * 0.4 / maxf(cosine, 0.5)
+		var eave := p + bisector * 0.44 / maxf(cosine, 0.5)
 		eaves.append(Vector3(eave.x, h - 0.08, eave.y))
 		var core := p - bisector * inset / cosine
 		if not Geometry2D.is_point_in_polygon(core, outline):
@@ -609,7 +692,6 @@ func terrace_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, r
 	var indices := Geometry2D.triangulate_polygon(inner)
 	if indices.is_empty():
 		return false
-	builder.set_color(roof_color)
 	for i in count:
 		var j := (i + 1) % count
 		var a := eaves[i]
@@ -624,8 +706,14 @@ func terrace_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, r
 			var offset := corner - a
 			var along := offset.dot(edge_dir)
 			uv.append(Vector2(along, (offset - edge_dir * along).length()))
+		builder.set_color(roof_color)
 		Meshes.triangle(builder, a, b, c, hint, [uv[0], uv[1], uv[2]])
 		Meshes.triangle(builder, a, c, d, hint, [uv[0], uv[2], uv[3]])
+		var w0 := Vector3(outline[i].x, h - 0.08, outline[i].y)
+		var w1 := Vector3(outline[j].x, h - 0.08, outline[j].y)
+		builder.set_color(roof_color.darkened(0.34))
+		Meshes.triangle(builder, w0, a, b, Vector3.DOWN, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+		Meshes.triangle(builder, w0, b, w1, Vector3.DOWN, [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 	builder.set_color(top_color)
 	for i in range(0, indices.size(), 3):
 		var points: Array[Vector3] = []
@@ -744,7 +832,7 @@ func scatter_greenery(bounds: AABB) -> void:
 				var center := origin + Vector2(x + 0.5, y + 0.5) * cell
 				if Geometry2D.get_closest_point_to_segment(center, a, b).distance_to(center) < reach:
 					blocked[y * columns + x] = 1
-	for outline: PackedVector2Array in town.footprints:
+	for outline: PackedVector2Array in town.footprints + town.reserved_frontages:
 		for grown: PackedVector2Array in Geometry2D.offset_polygon(outline, 1.4):
 			var low := Vector2(INF, INF)
 			var high := Vector2(-INF, -INF)
@@ -857,3 +945,23 @@ func street_signs(roads: Array, bounds: AABB) -> void:
 			labelled[road.name] = true
 			town.stats.street_signs += 1
 			break
+
+## La tappa attiva e' sulla strada; le soste non indicano esercizi reali.
+func build_wash_marker() -> void:
+	wash_marker = Node3D.new()
+	wash_marker.name = "ProssimaTappa"
+	add_child(wash_marker)
+	var orb := G.sphere(wash_marker, Vector3(0, 7, 0), 0.72, Color("ffcf4c"))
+	orb.material_override = Materials.glow(Color("ffcf4c"), 1.5)
+	var pad := G.cylinder(wash_marker, Vector3(0, PAINT_Y + 0.025, 0), 2.5, 0.03, Color("e3b451"))
+	pad.material_override = Materials.glow(Color("e3b451"), 0.5)
+	var label := G.label(wash_marker, "FERMATI QUI", Vector3(0, 5.5, 0), 27)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	set_wash_stage(0)
+
+func set_wash_stage(stage: int) -> void:
+	if is_instance_valid(wash_marker):
+		wash_marker.position = wash_points[clampi(stage, 0, wash_points.size() - 1)]
+		wash_marker.show()
+	if has_node("Arrivo"):
+		$Arrivo.visible = stage >= wash_points.size() - 1

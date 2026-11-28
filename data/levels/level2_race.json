@@ -1,9 +1,8 @@
 {
   "id": "level2_race",
-  "title": "La sfida con Gino",
-  "status": "percorso generato da OSM (L2-0); da verificare a mano in gioco",
-  "format": "sprint",
-  "laps": 1,
+  "title": "Le consegne di Gino",
+  "status": "percorso generato da OSM; consegne da collaudare a mano in gioco",
+  "format": "delivery",
   "assist_default": "normal",
   "assist_levels": [
     "more_help",
@@ -12,20 +11,8 @@
   ],
   "rival": {
     "id": "gino",
-    "vehicle": "fiorino_red",
-    "items": [
-      "pomodoro",
-      "arancia",
-      "anguria"
-    ]
+    "vehicle": "fiorino_red"
   },
-  "player_items": [
-    "forbici",
-    "multimetro",
-    "trapano",
-    "guanti",
-    "batteria"
-  ],
   "route": [
     [
       154.47,
@@ -207,57 +194,6 @@
       ]
     }
   ],
-  "item_pickups": [
-    {
-      "distance": 90,
-      "position": [
-        147.14,
-        -58.5
-      ]
-    },
-    {
-      "distance": 220,
-      "position": [
-        163.53,
-        -155.45
-      ]
-    },
-    {
-      "distance": 350,
-      "position": [
-        289.75,
-        -180.81
-      ]
-    },
-    {
-      "distance": 480,
-      "position": [
-        414.33,
-        -217.84
-      ]
-    },
-    {
-      "distance": 610,
-      "position": [
-        510.78,
-        -293.08
-      ]
-    },
-    {
-      "distance": 740,
-      "position": [
-        517.75,
-        -420.24
-      ]
-    },
-    {
-      "distance": 870,
-      "position": [
-        508.67,
-        -549.92
-      ]
-    }
-  ],
   "out_of_track_limit_m": 25,
   "metadata": {
     "attribution": "© OpenStreetMap contributors",
@@ -342,5 +278,105 @@
       ]
     ],
     "min_road_width_m": 6.0
-  }
+  },
+  "cargo_max": 3,
+  "par_seconds": {
+    "more_help": 150,
+    "normal": 120,
+    "challenge": 100
+  },
+  "customers": [
+    {
+      "distance": 160,
+      "name": "Il bar dell'angolo",
+      "fruit": "arance",
+      "position": [
+        140.43,
+        -128.17
+      ]
+    },
+    {
+      "distance": 330,
+      "name": "Nonna Rina",
+      "fruit": "mele",
+      "position": [
+        270.78,
+        -174.46
+      ]
+    },
+    {
+      "distance": 520,
+      "name": "La pizzeria",
+      "fruit": "pomodori",
+      "position": [
+        452.76,
+        -228.9
+      ]
+    },
+    {
+      "distance": 680,
+      "name": "L'asilo",
+      "fruit": "banane",
+      "position": [
+        521.84,
+        -360.38
+      ]
+    },
+    {
+      "distance": 880,
+      "name": "La gelateria",
+      "fruit": "uva",
+      "position": [
+        507.82,
+        -559.88
+      ]
+    }
+  ],
+  "crates": [
+    {
+      "distance": 95,
+      "lane": -1.2,
+      "fruit": "arance",
+      "position": [
+        146.51,
+        -63.46
+      ]
+    },
+    {
+      "distance": 255,
+      "lane": 1.1,
+      "fruit": "mele",
+      "position": [
+        198.5,
+        -155.12
+      ]
+    },
+    {
+      "distance": 440,
+      "lane": 0.0,
+      "fruit": "pomodori",
+      "position": [
+        375.75,
+        -207.27
+      ]
+    },
+    {
+      "distance": 610,
+      "lane": -1.1,
+      "fruit": "banane",
+      "position": [
+        510.78,
+        -293.08
+      ]
+    },
+    {
+      "distance": 790,
+      "lane": 1.2,
+      "fruit": "uva",
+      "position": [
+        514.34,
+        -470.12
+      ]
+    }
+  ]
 }

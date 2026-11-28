@@ -1,0 +1,94 @@
+{
+  "route": [
+    "837373613",
+    "1057112315",
+    "1393836093",
+    "837373700",
+    "837373596",
+    "6205222383",
+    "8266911004",
+    "8261910668",
+    "3088506703",
+    "3088506710",
+    "1395159126",
+    "3088506712",
+    "1395159127",
+    "3088506713",
+    "1395159135",
+    "10795431332",
+    "1395159141",
+    "1395159153",
+    "5640681126",
+    "5640681127",
+    "1395159159",
+    "5640681128",
+    "5640681129",
+    "1057092416",
+    "10793127972",
+    "10793127971",
+    "837337012",
+    "13250476859",
+    "1395159166",
+    "837337045",
+    "837337294",
+    "10793127970",
+    "837337092",
+    "837337354",
+    "13250476858",
+    "13250476857",
+    "14190544101",
+    "837336929",
+    "1392398346",
+    "10793127969",
+    "8432124111",
+    "1392398348",
+    "10793127968",
+    "1392398342"
+  ],
+  "stops": [
+    {
+      "node": "1057112315",
+      "item": "sapone",
+      "street": "Via Trento"
+    },
+    {
+      "node": "1395159135",
+      "item": "spugna",
+      "street": "Via Circonvallazione"
+    },
+    {
+      "node": "1395159159",
+      "item": "secchio d'acqua",
+      "street": "Via Circonvallazione"
+    },
+    {
+      "node": "1395159166",
+      "item": "asciugamano",
+      "street": "Via Umberto I"
+    },
+    {
+      "node": "1392398342",
+      "item": "lavaggio",
+      "street": "zona della chiesa"
+    }
+  ],
+  "metadata": {
+    "description": "Via Trento, breve raccordo su Via Garibaldi, Via Circonvallazione, Via Umberto Primo e arrivo in zona chiesa.",
+    "length_m": 1007,
+    "preview": true,
+    "real_world_access_verified": false,
+    "directed_graph_exceptions": [
+      [
+        "3088506703",
+        "3088506710"
+      ],
+      [
+        "3088506710",
+        "1395159126"
+      ]
+    ],
+    "note": "Percorso narrativo richiesto: direzioni e accessi reali non verificati. Un tratto di Via Garibaldi contrasta con il senso unico OSM; altre eccezioni possono riflettere esclusioni conservative del grafo.",
+    "attribution": "OpenStreetMap contributors",
+    "license": "ODbL 1.0"
+  }
+}

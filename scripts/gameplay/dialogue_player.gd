@@ -14,16 +14,22 @@ const BARK_COOLDOWN_MS := 4500
 func _ready() -> void:
 	profile = Family.load_profile()
 	lines = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/school.json"))
-	lines.merge(JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/race.json")))
+	lines.merge(JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/gino.json")))
+	lines.merge(JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/wash.json")))
 
-func format_line(line: Dictionary) -> String:
+## `values`: segnaposto in più per le battute, per esempio {"fruit": "arance", "customer": "Nonna Rina"}.
+func format_line(line: Dictionary, values: Dictionary = {}) -> String:
 	var text := str(line.text).replace("{cats}", str(profile.cats.name)).replace("{grandmother}", str(profile.grandmother.name))
+	for key in values:
+		text = text.replace("{%s}" % key, str(values[key]))
 	return str(profile[line.speaker].name) + ": «" + text + "»"
 
-func begin(key: String, extra: String = "") -> void:
+func begin(key: String, extra: String = "", tail: String = "") -> void:
 	sequence = lines[key].duplicate()
 	if extra != "":
 		sequence.append_array(lines[extra])
+	if tail != "":
+		sequence.append_array(lines[tail])
 	index = 0
 	current_text = format_line(sequence[index])
 	line_changed.emit()
@@ -46,21 +52,22 @@ func say(key: String) -> void:
 	current_text = format_line(lines[key])
 	line_changed.emit()
 
-## Battuta ripetibile durante la gara: una variante a caso, non più di una ogni pochi secondi.
-func bark(key: String) -> void:
+## Battuta ripetibile durante la guida: una variante a caso, non più di una ogni pochi secondi.
+## `important` scavalca l'attesa fra due battute (consegne fatte o mancate).
+func bark(key: String, values: Dictionary = {}, important: bool = false) -> void:
 	var now := Time.get_ticks_msec()
-	if now - last_bark_ms < BARK_COOLDOWN_MS or not lines.has(key):
+	if (now - last_bark_ms < BARK_COOLDOWN_MS and not important) or not lines.has(key):
 		return
 	last_bark_ms = now
 	var entry: Variant = lines[key]
 	if entry is Array:
 		entry = entry.pick_random()
-	current_text = format_line(entry)
+	current_text = format_line(entry, values)
 	line_changed.emit()
 
-## Battuta finale scelta a caso per la schermata dei risultati.
-func lines_for_result(won: bool, clean: bool) -> String:
-	var key := "race_win_clean" if clean else ("race_win" if won else "race_loss")
+## Battuta finale di Gino scelta a caso per la schermata dei risultati delle consegne.
+func lines_for_delivery(stars: int, all_delivered: bool) -> String:
+	var key := "gino_end_fast" if stars >= 3 else ("gino_end_all" if all_delivered else "gino_end_some")
 	var entry: Array = lines[key]
 	var picked: Dictionary = entry.pick_random()
 	current_text = format_line(picked)

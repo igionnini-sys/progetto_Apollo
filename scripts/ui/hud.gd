@@ -5,6 +5,7 @@ signal park_requested(id: String)
 signal search_requested(index: int)
 signal story_requested(id: String)
 signal race_requested(id: String)
+signal wash_requested
 signal dialogue_requested
 signal resume_requested
 signal restart_requested
@@ -20,16 +21,30 @@ var overlay: ColorRect
 var card: PanelContainer
 var content: VBoxContainer
 var speed_lines: Control
-var splash_overlay: Control
 var status_label: Label
+var hint_drive: Label
+var hint_extra: Label
+var hints_for_gamepad: bool = false
 var elapsed: float = 0.0
 var base: Control
 var bold: FontVariation
 var card_centered: bool = true
+var menu_backdrop: ShaderMaterial
+var touch_controls: Control
+var driving_controls_toggle: Button
+var dialogue_view_toggle: Button
+var wash_targets: Control
+const Controls = preload("res://scripts/utilities/controls.gd")
 const GOLD = Color("ffd27a")
+const KEYBOARD_DRIVE := "WASD / Frecce  guida    SPAZIO  frena    R  riposiziona    ESC  pausa"
+const KEYBOARD_EXTRA := "L  fari     H  clacson     C  visuale     Pag↑ / Pag↓  distanza telecamera"
+const PAD_DRIVE := "RT / A  accelera    LT / B  retro    Stick  sterza    X  frena    Y  riposiziona    Start  pausa"
+const PAD_EXTRA := "RB  fari     LB  clacson     R3  visuale     Stick destro ↑ ↓  distanza telecamera"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Controls.touch_mode = Controls.use_touch()
+	Controls.clear_touch()
 	var theme := build_theme()
 	base = Control.new()
 	base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -47,11 +62,8 @@ func _ready() -> void:
 	speed_lines = Control.new()
 	speed_lines.set_script(load("res://scripts/ui/speed_lines.gd"))
 	base.add_child(speed_lines)
-	splash_overlay = Control.new()
-	splash_overlay.set_script(load("res://scripts/ui/splash_overlay.gd"))
-	base.add_child(splash_overlay)
 	var top := panel(base, Vector2(48, 38), Vector2(640, 150))
-	var title := label(top, "APOLLO  /  VOLPIANO" if mission.route_mode else "APOLLO  /  IL PRIMO GIRO", 22, Color("eccb82"))
+	var title := label(top, "APOLLO  /  AUTOLAVAGGIO" if "wash_mode" in mission else ("APOLLO  /  VOLPIANO" if mission.route_mode else "APOLLO  /  IL PRIMO GIRO"), 22, Color("eccb82"))
 	title.tooltip_text = "Esplorazione geografica" if mission.route_mode else "Circuito di prova della Fase 1"
 	mission_label = label(top, "", 31)
 	mission_label.add_theme_font_override("font", bold)
@@ -64,14 +76,55 @@ func _ready() -> void:
 	dialogue_label = label(bottom, "Nonno: «Allacciamo le cinture e via!»", 28, Color("eccb82"))
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_label.custom_minimum_size.x = 1250
-	label(bottom, "WASD / Frecce  guida    SPAZIO  frena    R  riposiziona    ESC  pausa", 24)
-	label(bottom, "L  fari     H  clacson     C  visuale     Pag↑ / Pag↓  distanza telecamera", 21, Color("c1dcdb"))
+	hint_drive = label(bottom, KEYBOARD_DRIVE, 24)
+	hint_extra = label(bottom, KEYBOARD_EXTRA, 21, Color("c1dcdb"))
 	var pause := Button.new()
 	pause.text = "Pausa  Ⅱ"
+	# Senza focus: con il controller A accelera e non deve premere per errore "Pausa".
+	pause.focus_mode = Control.FOCUS_NONE
 	pause.position = Vector2(1670, 948)
 	pause.size = Vector2(200, 70)
 	base.add_child(pause)
 	pause.pressed.connect(func(): get_parent().toggle_pause())
+	if Controls.touch_mode:
+		# Le istruzioni da tastiera lasciano spazio ai comandi e al dialogo.
+		bottom.get_parent().position = Vector2(435, 850)
+		dialogue_label.custom_minimum_size.x = 790
+		hint_drive.hide()
+		hint_extra.hide()
+		bottom.get_parent().size = Vector2(850, 100)
+		bottom.get_parent().add_theme_stylebox_override("panel", style(Color(0.04, 0.12, 0.15, 0.48)))
+		pause.text = "Ⅱ"
+		pause.tooltip_text = "Pausa"
+		pause.position = Vector2(1770, 220)
+		pause.size = Vector2(82, 82)
+		pause.add_theme_font_size_override("font_size", 32)
+		var pause_style := StyleBoxFlat.new()
+		pause_style.bg_color = Color(0.05, 0.10, 0.12, 0.20)
+		pause_style.border_color = Color(1, 1, 1, 0.38)
+		pause_style.set_border_width_all(2)
+		pause_style.set_corner_radius_all(41)
+		pause.add_theme_stylebox_override("normal", pause_style)
+		pause.add_theme_stylebox_override("hover", pause_style)
+		var pause_pressed: StyleBoxFlat = pause_style.duplicate()
+		pause_pressed.bg_color = Color(1, 1, 1, 0.24)
+		pause.add_theme_stylebox_override("pressed", pause_pressed)
+		pause.add_theme_stylebox_override("hover_pressed", pause_pressed)
+		touch_controls = Control.new()
+		touch_controls.name = "ComandiTouch"
+		touch_controls.set_script(load("res://scripts/ui/touch_controls.gd"))
+		base.add_child(touch_controls)
+		touch_controls.set_active(false)
+		touch_controls.shortcut_requested.connect(_touch_shortcut)
+		driving_controls_toggle = Button.new()
+		driving_controls_toggle.name = "VisibilitaComandi"
+		driving_controls_toggle.text = "Nascondi comandi"
+		driving_controls_toggle.position = Vector2(775, 45)
+		driving_controls_toggle.size = Vector2(370, 82)
+		driving_controls_toggle.focus_mode = Control.FOCUS_NONE
+		driving_controls_toggle.add_theme_font_size_override("font_size", 27)
+		base.add_child(driving_controls_toggle)
+		driving_controls_toggle.pressed.connect(_toggle_driving_controls)
 	overlay = ColorRect.new()
 	overlay.color = Color(0.035, 0.105, 0.14, 0.80)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -79,6 +132,7 @@ func _ready() -> void:
 	var backdrop := ShaderMaterial.new()
 	backdrop.shader = load("res://assets/shaders/menu_backdrop.gdshader")
 	overlay.material = backdrop
+	menu_backdrop = backdrop
 	base.add_child(overlay)
 	card = PanelContainer.new()
 	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -96,6 +150,20 @@ func _ready() -> void:
 	content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 20)
 	card.add_child(content)
+	if Controls.touch_mode:
+		dialogue_view_toggle = Button.new()
+		dialogue_view_toggle.name = "VisibilitaDialogo"
+		dialogue_view_toggle.text = "Nascondi testo"
+		dialogue_view_toggle.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		dialogue_view_toggle.offset_left = -340
+		dialogue_view_toggle.offset_right = -45
+		dialogue_view_toggle.offset_top = 72
+		dialogue_view_toggle.offset_bottom = 155
+		dialogue_view_toggle.focus_mode = Control.FOCUS_NONE
+		dialogue_view_toggle.add_theme_font_size_override("font_size", 27)
+		overlay.add_child(dialogue_view_toggle)
+		dialogue_view_toggle.pressed.connect(_toggle_dialogue_view)
+		dialogue_view_toggle.hide()
 	show_menu()
 
 func style(color: Color = Color(0.08, 0.19, 0.24, 0.84)) -> StyleBoxFlat:
@@ -216,6 +284,8 @@ func panel(parent: Control, pos: Vector2, dimensions: Vector2) -> VBoxContainer:
 func label(parent: Node, text: String, size: int, color: Color = Color("fff5df")) -> Label:
 	var result := Label.new()
 	result.text = text
+	if Controls.touch_mode:
+		result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	result.add_theme_font_size_override("font_size", size)
 	result.add_theme_color_override("font_color", color)
 	parent.add_child(result)
@@ -241,6 +311,16 @@ func button(text: String, callback: Callable, target: Node = null) -> Button:
 	return result
 
 func clear_card(title: String, subtitle: String) -> void:
+	if is_instance_valid(wash_targets):
+		wash_targets.get_parent().remove_child(wash_targets)
+		wash_targets.queue_free()
+		wash_targets = null
+	if is_instance_valid(dialogue_view_toggle):
+		dialogue_view_toggle.hide()
+	card.show()
+	overlay.material = menu_backdrop
+	set_gameplay_visible(true)
+	content.add_theme_constant_override("separation", 20)
 	# Altezza adattata al contenuto, sempre centrata sullo schermo.
 	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -273,12 +353,15 @@ func show_menu() -> void:
 	if resumable:
 		button("Riprendi", func(): resume_requested.emit())
 	button("Ricomincia" if resumable else "Avvia gioco", func():
-		if main.selected_story == "school":
+		if resumable and main.selected_wash:
+			restart_requested.emit()
+		elif main.selected_story == "school":
 			play_requested.emit()
 		else:
 			story_requested.emit("school")
 	)
-	button("Sfida con Gino", func(): race_requested.emit("level2_race"))
+	button("Le consegne di Gino", func(): race_requested.emit("level2_race"))
+	button("Missione 3 - L'autolavaggio di Apollo", func(): wash_requested.emit())
 	button("Impostazioni", func(): show_settings(false))
 	button("Esci", func(): quit_requested.emit())
 	if resumable:
@@ -286,7 +369,114 @@ func show_menu() -> void:
 	var store: RefCounted = main.save_store
 	if store != null and (store.recovered or not store.last_error.is_empty()):
 		label(content, "Recuperata la copia di sicurezza." if store.last_error.is_empty() else store.last_error, 20, Color("eccb82"))
-	label(content, "© OpenStreetMap contributors · ODbL 1.0" if mission.route_mode else "Controller: A accelera · B retro · X frena · Y riposiziona", 20, Color("c1dcdb"))
+	if "apollo_splendente" in store.achievements:
+		label(content, "Adesivo sbloccato: Apollo Splendente", 20, Color("eccb82"))
+	var footer := "Tocca i pulsanti per guidare" if Controls.touch_mode else "Controller: RT o A accelera · LT o B retro · X frena · Y riposiziona · Start pausa"
+	label(content, "© OpenStreetMap contributors · ODbL 1.0" if mission.route_mode else footer, 20, Color("c1dcdb"))
+
+func show_wash_question(wrong: bool = false) -> void:
+	var entry: Dictionary = mission.current_question()
+	var prompt: String = entry.question
+	if wrong:
+		prompt += "\nNon importa, rileggi con calma e riprova!"
+	clear_card("Indovinello - " + str(entry.item), prompt)
+	for i in entry.choices.size():
+		var choice: int = i
+		var answer_button := button(str(entry.choices[i]), func(): get_parent().answer_wash(choice))
+		# Tutte le alternative hanno lo stesso aspetto; il bordo indica solo il focus.
+		paint_button(answer_button, Color("2f8c8f"))
+		if i == 0:
+			answer_button.grab_focus()
+	button("Menu principale", func(): menu_requested.emit())
+
+func show_wash_obtained() -> void:
+	clear_card("Ben fatto!", "Hai ottenuto: " + str(mission.collected.back()) + "!\nRaccolti %d / %d: " % [mission.collected.size(), mission.items.size()] + ", ".join(mission.collected))
+	button("Continua", func(): get_parent().continue_wash_drive())
+	button("Menu principale", func(): menu_requested.emit())
+
+func show_wash_church_arrival() -> void:
+	clear_card("La chiesa di Volpiano", "Siamo arrivati vicino alla chiesa! Con tutti gli oggetti raccolti possiamo preparare il nostro punto di lavaggio.")
+	button("Prepariamo il lavaggio", func(): get_parent().begin_wash())
+	button("Menu principale", func(): menu_requested.emit())
+	park_layout()
+	# Apollo e' fermo: senza i pannelli di guida la scena resta libera.
+	set_gameplay_visible(false)
+
+func show_wash_activity() -> void:
+	var texts := [
+		["Sapone", "Nipotina: Prepariamo tanta schiuma con il sapone!", "Prepara la schiuma"],
+		["Spugna", "Nonno: Passiamo delicatamente la spugna su Apollo.", "Passa la spugna"],
+		["Acqua", "Nipotina: Sciacquiamo la schiuma con l'acqua del secchio!", "Sciacqua Apollo"],
+		["Asciugamano", "Nonno: Ora asciughiamolo per farlo brillare!", "Asciuga Apollo"],
+	]
+	var main: Node = get_parent()
+	var step: Array = texts[main.wash_step]
+	var description: String = step[1]
+	var action: String = step[2]
+	if main.wash_step == 1:
+		var remaining: int = main.wash_visual.spots_remaining()
+		description = "Tocca le macchie su Apollo o usa il pulsante. Macchie pulite: %d / 5" % (5 - remaining)
+		action = "Pulisci una macchia"
+	clear_card("All'autolavaggio - " + step[0], description)
+	button(action, func(): main.advance_wash())
+	button("Menu principale", func(): menu_requested.emit())
+	park_layout()
+	set_gameplay_visible(false)
+	if main.wash_step == 1:
+		show_wash_targets()
+
+## Bersagli sovrapposti alle macchie 3D; il pulsante nel pannello resta disponibile per il controller.
+func show_wash_targets() -> void:
+	var main: Node = get_parent()
+	wash_targets = Control.new()
+	wash_targets.name = "BersagliMacchie"
+	wash_targets.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wash_targets.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(wash_targets)
+	for i in main.wash_visual.dirt.get_child_count():
+		var spot: Node3D = main.wash_visual.dirt.get_child(i)
+		if not spot.visible or main.park_camera.is_position_behind(spot.global_position):
+			continue
+		var target := Button.new()
+		target.name = "Macchia%d" % (i + 1)
+		target.set_meta("spot_index", i)
+		target.text = str(i + 1)
+		target.tooltip_text = "Pulisci questa macchia"
+		target.focus_mode = Control.FOCUS_NONE
+		target.size = Vector2(64, 64)
+		var screen: Vector2 = main.park_camera.unproject_position(spot.global_position)
+		target.position = overlay.get_global_transform_with_canvas().affine_inverse() * screen - target.size * 0.5
+		target.add_theme_font_size_override("font_size", 24)
+		paint_button(target, Color("db963e"))
+		wash_targets.add_child(target)
+		var index: int = i
+		target.pressed.connect(func(): main.scrub_wash(index))
+		# I tocchi sono eventi distinti: non dipendiamo dalla sola emulazione del mouse.
+		target.gui_input.connect(func(event: InputEvent):
+			if event is InputEventScreenTouch and event.pressed:
+				target.accept_event()
+				main.scrub_wash(index)
+		)
+
+## Mantiene i bersagli sulle macchie anche se la finestra cambia dimensione.
+func update_wash_target_positions() -> void:
+	var main: Node = get_parent()
+	if not is_instance_valid(main.wash_visual) or not is_instance_valid(main.park_camera):
+		return
+	for target: Button in wash_targets.get_children():
+		var spot: Node3D = main.wash_visual.dirt.get_child(int(target.get_meta("spot_index")))
+		target.visible = spot.visible and not main.park_camera.is_position_behind(spot.global_position)
+		if target.visible:
+			var screen: Vector2 = main.park_camera.unproject_position(spot.global_position)
+			target.position = overlay.get_global_transform_with_canvas().affine_inverse() * screen - target.size * 0.5
+
+func show_wash_completed() -> void:
+	clear_card("APOLLO SPLENDE!", "Nipotina: Ce l'abbiamo fatta insieme!\nHai sbloccato l'adesivo: Apollo Splendente!")
+	button("Un altro giro!", func(): restart_requested.emit())
+	button("Menu principale", func(): menu_requested.emit())
+	show_save_warning()
+	park_layout()
+	set_gameplay_visible(false)
 
 func show_stories() -> void:
 	clear_card("Le storie di Apollo", "Missione Scuola · versione racconto\nPartenza pubblica su Via Trento; sosta su Via Brandizzo.\nL'ultima parte a piedi è raccontata, non guidata.")
@@ -312,18 +502,68 @@ func show_collection() -> void:
 	label(content, medals, 24, Color("eccb82"))
 	label(content, ("★ " if "school" in rewards else "☆ ") + "Compagni di viaggio    " + ("★ " if "parking" in rewards else "☆ ") + "Pilota gentile", 23)
 	var gained: Array = store.achievements
-	label(content, "TRAGUARDI · %d / 4" % gained.size(), 24, Color("eccb82"))
+	label(content, "TRAGUARDI · %d / 5" % gained.size(), 24, Color("eccb82"))
 	label(content, ("★ " if "wallet" in gained else "☆ ") + "Portafoglio salvato    " + ("★ " if "all_money" in gained else "☆ ") + "Nemmeno un centesimo perso", 23)
-	label(content, ("★ " if "beat_gino" in gained else "☆ ") + "Battuto Gino    " + ("★ " if "clean_race" in gained else "☆ ") + "Gara pulita", 23)
+	label(content, ("★ " if "gino_helper" in gained else "☆ ") + "Aiutante di Gino    " + ("★ " if "gino_express" in gained else "☆ ") + "Consegna lampo", 23)
+	label(content, ("\u2605 " if "apollo_splendente" in gained else "\u2606 ") + "Apollo Splendente", 23)
 	button("Menu principale", show_menu)
 
 func show_story_dialogue() -> void:
 	var storyteller: Node = get_parent().dialogue
-	clear_card("Sfida con Gino" if get_parent().selected_race != "" else ("Il Parcheggio Perfetto" if get_parent().selected_story == "parking" else "Missione Scuola"), storyteller.current_text)
-	button("Si parte!" if get_parent().story_state == "intro" and storyteller.index == storyteller.sequence.size()-1 else "Avanti", func(): dialogue_requested.emit())
+	clear_card("L'autolavaggio di Apollo" if get_parent().selected_wash else ("Le consegne di Gino" if get_parent().selected_race != "" else ("Il Parcheggio Perfetto" if get_parent().selected_story == "parking" else "Missione Scuola")), storyteller.current_text)
+	button("Si parte!" if get_parent().story_state in ["intro", "wash_intro"] and storyteller.index == storyteller.sequence.size()-1 else "Avanti", func(): dialogue_requested.emit())
 	button("Menu principale", func(): menu_requested.emit())
 	label(content, "%d / %d · Leggiamo con calma" % [storyteller.index+1, storyteller.sequence.size()], 22, Color("c1dcdb"))
-	park_layout()
+	if get_parent().cutscene.has_slides():
+		set_gameplay_visible(false)
+		# L'illustrazione copre i pannelli di guida ma resta sotto ai comandi del dialogo.
+		(content.get_child(0) as Label).text = get_parent().cutscene.scenes[get_parent().cutscene.scene_id].title
+		(content.get_child(5) as Label).text = "Immagine %d / %d · Battuta %d / %d" % [get_parent().cutscene.current_shot + 1, get_parent().cutscene.shots.size(), storyteller.index + 1, storyteller.sequence.size()]
+		var shot: Dictionary = get_parent().cutscene.shots[get_parent().cutscene.current_shot]
+		if shot.get("dialogue_layout", "bottom") == "side":
+			park_layout()
+		else:
+			slide_layout()
+		overlay.material = null
+		overlay.color.a = 0.0
+	else:
+		park_layout()
+		if get_parent().selected_wash:
+			set_gameplay_visible(false)
+	if is_instance_valid(dialogue_view_toggle):
+		dialogue_view_toggle.text = "Nascondi testo"
+		dialogue_view_toggle.show()
+		(content.get_child(2) as Label).add_theme_font_size_override("font_size", 34)
+
+func slide_layout() -> void:
+	# Fascia in basso: lascia visibili i volti anche nelle immagini della cabina.
+	card_centered = false
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	card.offset_left = 60
+	card.offset_right = -60
+	card.offset_top = -330
+	card.offset_bottom = -24
+	content.add_theme_constant_override("separation", 6)
+	for child in content.get_children():
+		if child is Label:
+			child.custom_minimum_size.x = 0
+			child.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if child is Button:
+			child.custom_minimum_size.y = 82 if Controls.touch_mode else 42
+			child.add_theme_font_size_override("font_size", 30 if Controls.touch_mode else 22)
+	(content.get_child(0) as Label).add_theme_font_size_override("font_size", 18)
+	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 36 if Controls.touch_mode else 30)
+	(content.get_child(5) as Label).add_theme_font_size_override("font_size", 18)
+	fit_slide_card.call_deferred()
+
+func fit_slide_card() -> void:
+	if card_centered or not get_parent().cutscene.has_slides():
+		return
+	card.offset_left = 60
+	card.offset_right = -60
+	card.offset_bottom = -24
+	card.offset_top = -24 - card.get_combined_minimum_size().y
 
 func show_story_completed() -> void:
 	var challenge: bool = get_parent().selected_story == "parking"
@@ -428,16 +668,19 @@ func park_layout() -> void:
 	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 38)
 	fit_side_card.call_deferred()
 
-func show_race_result(player_won: bool, clean: bool = false, seconds: float = 0.0, gained: Array = []) -> void:
+func show_delivery_result(stars: int, delivered: int, total: int, seconds: float = 0.0, par: float = 0.0, gained: Array = []) -> void:
 	var talk: String = get_parent().dialogue.current_text
-	clear_card("HAI BATTUTO GINO!" if player_won else "GINO HA VINTO!", talk if talk != "" else ("Bel sorpasso, pilota!" if player_won else "Per un soffio! La rivincita è subito qui."))
-	var results: Dictionary = get_parent().save_store.race_results
-	label(content, "Tempo: %.1f s%s" % [seconds, ("  ·  Record: %.1f s" % results.best_time) if results.best_time > 0.0 else ""], 28, Color("eccb82"))
-	label(content, "Vittorie: %d su %d gare" % [results.wins, results.races], 22, Color("c1dcdb"))
-	if player_won:
-		label(content, "★ Battuto Gino" + ("  ·  nuovo traguardo!" if "beat_gino" in gained else ""), 26, Color("eccb82"))
-		label(content, ("★ Gara pulita" + ("  ·  nuovo traguardo!" if "clean_race" in gained else "")) if clean else "☆ Gara pulita: nessun urto e nessuna frutta addosso", 24, Color("eccb82"))
-	button("Rivincita!", func(): restart_requested.emit())
+	var heading := "TUTTO CONSEGNATO!" if delivered >= total else "CONSEGNE FATTE: %d SU %d" % [delivered, total]
+	clear_card(heading, talk if talk != "" else "Grazie dell'aiuto! Gino è contentissimo.")
+	label(content, "★".repeat(stars) + "☆".repeat(3 - stars), 54, GOLD)
+	var results: Dictionary = get_parent().save_store.gino_results
+	label(content, "Tempo: %.1f s (per la terza stella: %d s)%s" % [seconds, roundi(par), ("  ·  Record: %.1f s" % results.best_time) if results.best_time > 0.0 else ""], 24, Color("eccb82"))
+	label(content, "Consegne: %d / %d  ·  Miglior risultato: %d stelle" % [delivered, total, results.best_stars], 22, Color("c1dcdb"))
+	if "gino_helper" in gained:
+		label(content, "★ Aiutante di Gino  ·  nuovo traguardo!", 26, Color("eccb82"))
+	if "gino_express" in gained:
+		label(content, "★ Consegna lampo  ·  nuovo traguardo!", 26, Color("eccb82"))
+	button("Un altro giro di consegne!", func(): restart_requested.emit())
 	button("Menu principale", func(): menu_requested.emit())
 	show_save_warning()
 
@@ -447,18 +690,28 @@ func show_completed() -> void:
 	button("Menu principale", func(): menu_requested.emit())
 
 func _process(delta: float) -> void:
+	if is_instance_valid(wash_targets):
+		update_wash_target_positions()
 	if not is_instance_valid(vehicle):
 		return
+	if is_instance_valid(touch_controls):
+		var driving_visible := not overlay.visible and not get_tree().paused
+		touch_controls.set_active(driving_visible)
+		driving_controls_toggle.visible = driving_visible
+	if hints_for_gamepad != Controls.gamepad:
+		hints_for_gamepad = Controls.gamepad
+		hint_drive.text = PAD_DRIVE if hints_for_gamepad else KEYBOARD_DRIVE
+		hint_extra.text = PAD_EXTRA if hints_for_gamepad else KEYBOARD_EXTRA
 	speed_label.text = "%d km/h" % roundi(absf(vehicle.speed) * 3.6)
 	var boosting: bool = vehicle.effects.is_boosting()
 	speed_lines.intensity = 1.0 if boosting else (0.3 if vehicle.effects.draft_time > 0.0 else 0.0)
-	if "rival" in mission:
-		var held: String = mission.items.player_item
-		status_label.text = "TURBO!" if boosting else ("SCIA · RISUCCHIO" if mission.player_drafting else ("E · " + mission.items.NAMES[held] if held != "" else "SFIDA CON GINO"))
-		if vehicle.effects.shield_time > 0.0 and not boosting:
-			status_label.text = "GUANTI ISOLANTI"
-	if "rival" in mission:
-		mission_label.text = "SFIDA CON GINO  ·  %d / %d m" % [mini(roundi(mission.player_distance), roundi(mission.total_length())), roundi(mission.total_length())]
+	if "wash_mode" in mission:
+		status_label.text = "OGGETTI  -  %d / %d" % [mission.collected.size(), mission.items.size()]
+		mission_label.text = "L'AUTOLAVAGGIO DI APOLLO"
+	elif "delivery_mode" in mission:
+		status_label.text = "TURBO!" if boosting else ("SCIA · RISUCCHIO" if mission.player_drafting else mission.cargo_text())
+		mission_label.text = "CONSEGNE  ·  %d / %d  ·  %d / %d m" % [mission.delivered_count(), mission.customers_total(),
+			mini(roundi(mission.player_distance), roundi(mission.total_length())), roundi(mission.total_length())]
 	elif mission.story_mode:
 		mission_label.text = "TRE SOSTE" if get_parent().selected_story == "parking" else "MISSIONE SCUOLA"
 		mission_label.text += "  ·  ★ %d / 3" % mission.collected_stars
@@ -469,15 +722,34 @@ func _process(delta: float) -> void:
 	else:
 		mission_label.text = "VOLPIANO  ·  %d / %d" % [mission.stage + 1, mission.points.size()] if mission.route_mode else "PROVA DI GUIDA  ·  %d / 4" % mini(mission.stage + 1, 4)
 	guidance_label.text = mission.instructions()
-	if mission.story_mode:
+	if mission.story_mode or "wash_mode" in mission:
 		dialogue_label.text = get_parent().dialogue.current_text if is_instance_valid(get_parent().dialogue) else ""
-	elif "rival" in mission:
+	elif "delivery_mode" in mission:
 		var talker: Node = get_parent().dialogue
-		dialogue_label.text = talker.current_text if is_instance_valid(talker) and talker.bark_active() else "W accelera · E usa l'oggetto (cassetta rossa con il fulmine) · strisce azzurre = turbo · stai dietro a Gino per la scia"
+		dialogue_label.text = talker.current_text if is_instance_valid(talker) and talker.bark_active() else "Passa sulle cassette cadute da Gino · consegna entrando piano nel cerchio giallo · strisce azzurre = turbo"
 	elif not get_tree().paused:
 		elapsed += delta
 		var lines := ["Nonno: «Allacciamo le cinture e via!»", "Nipotina: «Si parte con Apollo!»", "Nonno: «Piano piano, comandante. Ci godiamo il viaggio!»"]
 		dialogue_label.text = lines[mini(int(elapsed / 7), 2)]
+
+func _touch_shortcut(action: String) -> void:
+	if get_tree().paused or not vehicle.enabled:
+		return
+	match action:
+		"reset": vehicle.reset_vehicle()
+		"lights": vehicle.lights_on = not vehicle.lights_on
+		"camera": get_parent().camera_rig.alternate = not get_parent().camera_rig.alternate
+		"horn": get_parent().audio.horn()
+
+func _toggle_driving_controls() -> void:
+	if not is_instance_valid(touch_controls):
+		return
+	touch_controls.set_controls_hidden(not touch_controls.controls_hidden)
+	driving_controls_toggle.text = "Mostra comandi" if touch_controls.controls_hidden else "Nascondi comandi"
+
+func _toggle_dialogue_view() -> void:
+	card.visible = not card.visible
+	dialogue_view_toggle.text = "Nascondi testo" if card.visible else "Mostra testo"
 
 func show_settings(from_pause: bool = false) -> void:
 	clear_card("Viaggiamo a modo tuo", "Regola audio e guida. I cambiamenti si applicano subito.")
@@ -501,7 +773,7 @@ func show_settings(from_pause: bool = false) -> void:
 	assist_button.custom_minimum_size.y = 48
 	var assist_names := ["Più aiuto", "Normale", "Sfida"]
 	var refresh_assist := func():
-		assist_button.text = "Aiuto in gara con Gino: " + assist_names[roundi(float(settings.race_assist) * 2.0)] + "  (clicca per cambiare)"
+		assist_button.text = "Aiuto con Gino: " + assist_names[roundi(float(settings.race_assist) * 2.0)] + "  (clicca per cambiare)"
 	refresh_assist.call()
 	assist_button.pressed.connect(func():
 		settings.race_assist = float((roundi(float(settings.race_assist) * 2.0) + 1) % 3) / 2.0
@@ -559,5 +831,5 @@ func show_garage() -> void:
 
 func set_gameplay_visible(value: bool) -> void:
 	for child in base.get_children():
-		if child != overlay and child is CanvasItem:
+		if child != overlay and child != touch_controls and child is CanvasItem:
 			child.visible = value

@@ -21,7 +21,8 @@ func run() -> void:
 	var stats: Dictionary = world.town_stats
 	print("CITTA: ", stats)
 	check(stats.buildings > 50 and stats.windows > 100, "Facciate generate sulle impronte OSM")
-	check(stats.landmarks == 3, "Municipio, chiesa e plesso scolastico nelle impronte reali")
+	check(stats.landmarks == 4, "Municipio, chiesa, santuario e plesso scolastico nelle impronte reali")
+	check(world.has_node("PiazzaMadonnaDelleGrazie/Autobloccanti") and world.has_node("SantuarioMadonnaDelleGrazie/CupolaRame") and world.has_node("Parco_madonna/AreaGiochiFoto"), "Piazza Madonna e area giochi visibili anche nell'esplorazione della città")
 	check(stats.trees > 0 and stats.lamps > 0 and stats.benches > 0, "Verde e arredi cittadini presenti")
 	check(stats.crossings > 0, "Attraversamenti derivati dai punti OSM")
 	check(stats.signals == 2 and stats.cars == 0 and stats.street_signs > 0, "Semafori mappati, nessuna auto parcheggiata e targhe stradali")
@@ -52,6 +53,34 @@ func run() -> void:
 	check(world.get_node("MunicipioVolpiano").position.distance_to(world.geo(45.201835, 7.775600)) < 0.01, "Municipio conserva coordinate geografiche")
 	check(world.get_node("ChiesaSantiPietroPaolo").position.distance_to(world.geo(45.201633, 7.775481)) < 0.01, "Chiesa conserva coordinate geografiche")
 	check(world.get_node("PlessoViaTrieste").position.distance_to(world.geo(45.1993144, 7.781281)) < 0.01, "Plesso sul punto mappa della scuola, senza attivare accesso carrabile")
+	var school: RefCounted = world.town.school_model
+	var school_node: Node3D = world.get_node("PlessoViaTrieste")
+	check(school_node.has_node("CopertureLamiera") and school_node.has_node("InsegnaVerde") and school_node.get_node("Benvenuti").text == "BENVENUTI", "Scuola dalle foto: copertura dedicata e insegna sull'ingresso")
+	var roof: MeshInstance3D = school_node.get_node("CopertureLamiera")
+	var roof_arrays: Array = roof.mesh.surface_get_arrays(0)
+	var roof_vertices: PackedVector3Array = roof_arrays[Mesh.ARRAY_VERTEX]
+	var roof_normals: PackedVector3Array = roof_arrays[Mesh.ARRAY_NORMAL]
+	var low := INF
+	var high := -INF
+	var sound := roof.global_transform.is_equal_approx(Transform3D.IDENTITY)
+	for i in roof_vertices.size():
+		low = minf(low, roof_vertices[i].y)
+		high = maxf(high, roof_vertices[i].y)
+		sound = sound and roof_vertices[i].is_finite() and roof_normals[i].y > 0.0
+	check(sound and high - low > 0.5, "Falde non piatte, normali verso l'alto e vertici nelle coordinate del mondo")
+	check(school_node.get_node("Benvenuti").global_position.distance_to(school.at(0, 3.35, 4.04)) < 0.02, "L'insegna segue l'ingresso invece di fluttuare sopra l'edificio")
+	check(not world.town.clear_position(school.at(0, 0, 10), 0.1), "Piazzale riservato: esclusi siepi e arredi automatici davanti all'ingresso")
+	var clear_forecourt := true
+	var frontage := PackedVector2Array()
+	var entrance: Vector3 = school.at(0, 0, 10)
+	for candidate: PackedVector2Array in world.town.reserved_frontages:
+		if Geometry2D.is_point_in_polygon(Vector2(entrance.x, entrance.z), candidate):
+			frontage = candidate
+	var tufts: MultiMesh = world.get_node("ArrediCittadini/Town_cone_foliage").multimesh
+	for i in tufts.instance_count:
+		var p := tufts.get_instance_transform(i).origin
+		clear_forecourt = clear_forecourt and not Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), frontage)
+	check(clear_forecourt, "Nessun ciuffo d'erba attraversa il piazzale asfaltato")
 	await physics_frame
 	check(world.town.parked_colliders.is_empty(), "Nessun collider di auto parcheggiate")
 	if DisplayServer.get_name() != "headless":

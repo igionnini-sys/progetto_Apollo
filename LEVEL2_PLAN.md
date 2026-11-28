@@ -1,4 +1,12 @@
-# Livello 2 · La sfida con Gino — piano di sviluppo
+# Livello 2 · Le consegne di Gino
+
+> **Aggiornamento del 14 novembre 2026.** Su richiesta dell'utente («la parte di Gino è noiosa») la gara è stata sostituita da un livello di consegne. Il piano originale della gara resta sotto come storico; i sistemi riusati sono percorso, strisce turbo, scia, partenza lanciata, urti morbidi e modello di Gino.
+>
+> **Come funziona ora.** Gino fa strada (`gino_driver.gd`) e sulle buche perde dal tetto le cassette di frutta. Apollo le raccoglie passandoci sopra (massimo 3 sul tetto) e le consegna ai 5 clienti entrando piano nel loro cerchio giallo con la frutta giusta (`delivery_mission.gd`, `fruit_crate.gd`, `delivery_stop.gd`). Clienti, cassette e tempi per la terza stella sono in `data/levels/level2_race.json`, generati da `tools/build_race_route.py`. Stelle: 1 = almeno 3 consegne, 2 = tutte, 3 = tutte entro il tempo. Test: `tests/delivery_logic_test.gd`, `tests/delivery_test.gd`.
+>
+> **Da collaudare a mano:** distanza di Gino, tempo per la terza stella (un giro automatico pulito impiega ~81 s contro 120 s), leggibilità dei cartelli dei clienti vicino alle case, posizione delle cassette rispetto alla curva a 190 m.
+
+## Storico: piano della gara (superato)
 
 Stato: **preparazione iniziata**. Scritta e verificata (`tests/race_logic_test.gd`, 11 controlli) la logica pura: `vehicle_effects.gd`, `race_track.gd`, `rival_driver.gd`, `race_mission.gd`, azione `use_item` (tasto E), scheletro `data/levels/level2_race.json`. Fasi L2-0, L2-1 e L2-2 (versione base) fatte: percorso OSM, modello di Gino (`gino_fiorino.gd`), gara collegata a `main.gd`/HUD con voce di menu "Sfida con Gino" (test `tests/race_test.gd`). L2-3 fatta: strisce turbo sulle rette, partenza lanciata (W negli ultimi 0,9 s), scia (2,2 s dietro Gino = mini-turbo), FOV/linee di velocità/scintille/motore, Gino con frenata in curva, cambio corsia e griglia di partenza affiancata. Strisce ridotte a 3 (una ogni ~320 m). L2-4 fatta con urto "virtuale" lungo il percorso (non fisico), rallentamento del 12% e rimbalzo laterale di 0,45 m. L2-5 fatta (tutti gli 8 oggetti, rigenerazione 8 s). L2-6 fatta: voce "Aiuto in gara" (Più aiuto/Normale/Sfida) nelle impostazioni, adattamento dopo 2 sconfitte (sessione), rubber banding asimmetrico + turbo di rimonta; simulazione `tests/race_balance_test.gd`. L2-7 fatta: presentazione 3D, dialoghi e battute, traguardi, record nel salvataggio e documentazione. Il livello 2 è completo; resta il tuo collaudo a mano e il livello 3. Si basa sul piano generale a livelli (livello 1 portafoglio, livello 2 Gino, livello 3 attrezzi con Mario). Il livello 3 si pianifica dopo che il 2 è giocabile.
 
@@ -111,7 +119,7 @@ Prerequisito: Fase A del piano generale (livelli come dati, con il livello 1 ide
 | L2-6 | Equilibratura: rubber banding, adattamento dopo sconfitte, impostazione "Aiuto in gara" | Simulazioni con guida automatica di Apollo a bassa e alta abilità: la vittoria è facile ma non scontata |
 | L2-7 | Storia: dialoghi, battute di Gino, traguardi ("Battuto Gino", "Gara pulita"), salvataggio, documentazione | Test dei salvataggi e dei dialoghi |
 
-Le cutscene fra i livelli (inquadrature 3D con piccola animazione) si inseriscono nella fase A2 e coprono la presentazione di Gino prima della gara.
+Le cutscene (inquadrature 3D su binari) sono implementate in prima versione per i livelli 1 e 2: presentazione di Gino, arrivo della gara, introduzione ed epilogo della Missione Scuola. Vedi `CUTSCENES.md`.
 
 ## 9. Cosa mi serve da te
 

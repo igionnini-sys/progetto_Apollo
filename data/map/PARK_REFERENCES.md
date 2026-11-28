@@ -1,17 +1,19 @@
 # Fase 4 — parchi e prima attività facoltativa
 
-Verifica delle fonti: 17 ottobre 2026. Catalogo offline in `parks.json`, fonti selezionate in `park_sources.json`, conversione riproducibile in `tools/import_parks.py`.
+Verifica delle fonti: 17 ottobre 2026. Revisione fotografica di Piazza Madonna delle Grazie: 21 novembre 2026, dalle immagini dell'utente. Catalogo offline in `parks.json`, fonti selezionate in `park_sources.json`, conversione riproducibile in `tools/import_parks.py`.
 
 ## Luoghi attivi
 
 | Parco | Riferimento | Posizionamento e limiti |
 | --- | --- | --- |
-| Madonna delle Grazie | [Scheda comunale](https://www.comune.volpiano.to.it/it-it/vivere-il-comune/cosa-vedere/area-giochi-piazza-madonna-delle-grazie-23802-1-6c13d3e1a5604c456988a0fedf287c3b), piazza di fronte al civico 27; OSM way **375496621**, `leisure=playground`, accesso `yes` | L'allestimento si trova nel centroide dell'impronta OSM, circa **45.2003872, 7.7819301**. Il rettangolo illustrativo di 8×13 m rientra nel perimetro mappato; non si usa il pin comunale come centro geometrico, perché è vicino a un edificio della piazza. |
+| Madonna delle Grazie | [Scheda comunale](https://www.comune.volpiano.to.it/it-it/vivere-il-comune/cosa-vedere/area-giochi-piazza-madonna-delle-grazie-23802-1-6c13d3e1a5604c456988a0fedf287c3b), piazza di fronte al civico 27; OSM way **375496621**, `leisure=playground`, accesso `yes` | Centro sull'impronta OSM, circa **45.2003872, 7.7819301**. La revisione fotografica usa il poligono mappato per pavimento e recinto; il vecchio rettangolo 8×13 m resta nel catalogo riproducibile come riferimento storico. Il pin comunale non è usato come centro geometrico. |
 | San Grato | [Scheda comunale](https://www.comune.volpiano.to.it/it-it/vivere-il-comune/cosa-vedere/area-giochi-san-grato-23803-1-591faac194ac2357330ae2c7618db30b), Via San Grato 4; il Comune descrive altalene, scivoli e accesso dalla strada | Il centro resta sul pin comunale **45.1918597, 7.7734769**. Non è stato trovato un perimetro OSM associabile con certezza: ingombro, orientamento e disposizione dei giochi sono **approssimati**, adattati allo spazio libero rispetto alle strade e alle impronte edilizie. Non è una ricostruzione esatta del lotto. |
 
-I parchi non sono spostati sulla rotta scolastica. Dal menu si seleziona una gita con viaggio rapido: viene caricato un diorama di 200×200 m nella rispettiva posizione geografica, con strade ed edifici estratti dalla mappa. Un breve avvicinamento percorre un arco stradale OSM accessibile. Non è ancora un itinerario continuo dal centro di Volpiano al parco.
+I parchi non sono spostati sulla rotta scolastica. Dal menu si seleziona una gita con viaggio rapido: viene caricato un diorama di base 200×200 m nella rispettiva posizione geografica, con strade ed edifici estratti dalla mappa; Piazza Madonna viene allargata per comprendere i palazzi e l'intera piazza. Un breve avvicinamento percorre un arco stradale OSM accessibile. Piazza Madonna e il suo parco sono visibili anche nella città esplorabile.
 
 Il cerchio di sosta è un obiettivo di gioco su un nodo stradale, **non un posto auto censito o una verifica della sosta consentita nella realtà**. La ricerca si svolge osservando il parco con una telecamera dedicata; Apollo rimane fermo fuori dal recinto. Non si guida tra i giochi e non è stato aggiunto un personaggio a piedi.
+
+Nella revisione del 21 novembre la camera della ricerca di Madonna guarda dal lato aperto della piazza, evitando i tetti dei palazzi più alti. Il fascio della sosta viene nascosto durante la ricerca e ripristinato rigiocando.
 
 ## Luoghi ancora da verificare
 
@@ -29,7 +31,7 @@ Estratto parchi: **2026-10-17T05:47:51Z**, bounding box 45.18, 7.75, 45.22, 7.80
 
 ## Modello e attività
 
-`scripts/environment/playground.gd` genera altalena e dondolo animati, castello con scivolo, struttura per arrampicarsi, panchina, alberi, pavimentazione colorata e recinto con collisioni. Dotazioni, colori e proporzioni sono illustrativi, senza dichiarare che ogni attrezzatura esista attualmente in entrambi i parchi.
+`scripts/environment/playground.gd` conserva l'allestimento illustrativo di San Grato. A Madonna usa `madonna_playground.gd`: castello rosso/arancio, ponte, scivolo aperto, tubo, altalena zincata e panchina, con recinto in legno sul perimetro mappato. I collider separano il furgone dai giochi. La piazza e il santuario sono ricostruiti dalle fotografie nei moduli dedicati; [riferimenti e limiti](TOWN_REFERENCES.md).
 
 “La Stella Perduta” si apre dopo un secondo di arresto nella zona obiettivo. Tre pulsanti permettono di cercare vicino a scivolo, altalena o panchina, con un indizio e tentativi illimitati. La scelta corretta rivela una stella 3D e l'adesivo “Apollo Esploratore”. Una stella per parco, senza duplicazioni rigiocando. Raccolta e adesivo restano nella **partita corrente**, anche cambiando ambiente; si azzerano chiudendo il gioco. Il salvataggio su disco appartiene alla Fase 6.
 

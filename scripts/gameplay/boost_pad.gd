@@ -1,5 +1,6 @@
 extends Node3D
 ## Striscia turbo sulla strada: pannello scuro con tre frecce luminose nel senso di marcia (-Z).
+## Il nodo sta alla quota dell'asfalto: pannello e frecce sporgono di pochi millimetri.
 const Materials = preload("res://scripts/utilities/materials.gd")
 const G = preload("res://scripts/utilities/geometry.gd")
 const WIDTH := 4.0
@@ -8,12 +9,12 @@ var arrows: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	name = "StrisciaTurbo"
-	var base := G.box(self, Vector3(0, 0.07, 0), Vector3(WIDTH, 0.02, LENGTH), Color("142a3a"))
+	var base := G.box(self, Vector3(0, 0.01, 0), Vector3(WIDTH, 0.012, LENGTH), Color("142a3a"))
 	base.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in 3:
 		var arrow := MeshInstance3D.new()
 		arrow.mesh = chevron(WIDTH * 0.78, 1.25, 0.5)
-		arrow.position = Vector3(0, 0.09, 1.6 - i * 1.6)
+		arrow.position = Vector3(0, 0.02, 1.6 - i * 1.6)
 		arrow.material_override = Materials.glow(Color("3fe6ff"), 1.7)
 		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(arrow)

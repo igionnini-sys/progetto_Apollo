@@ -3,6 +3,7 @@ extends Node3D
 const G = preload("res://scripts/utilities/geometry.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
 const Meshes = preload("res://scripts/utilities/meshes.gd")
+const MadonnaEquipment = preload("res://scripts/environment/madonna_playground.gd")
 var park_data: Dictionary
 var swing: Node3D
 var seesaw: Node3D
@@ -13,6 +14,11 @@ var hiding_place: int = 0
 func _ready() -> void:
 	name = "Parco_" + str(park_data.id)
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if park_data.id == "madonna":
+		MadonnaEquipment.new().build(self)
+		hiding_place = 0
+		make_star(Vector3(-0.8, 2.6, 0.0))
+		return
 	scale = Vector3(float(park_data.size[0])/14, 1, float(park_data.size[1])/18)
 	rotation.y = float(park_data.yaw)
 	G.box(self, Vector3(0, 0.02, 0), Vector3(14, 0.08, 18), Color("6fc2b0"))
@@ -78,8 +84,11 @@ func _ready() -> void:
 	var title := G.label(self, str(park_data.name), Vector3(0, 4.5, 0), 28)
 	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	hiding_place = ["madonna", "riviera", "san_grato"].find(str(park_data.id))
+	make_star([Vector3(3, 2.8, -3), Vector3(-3, 1.5, -4), Vector3(0, 1.5, 7)][hiding_place])
+
+func make_star(star_position: Vector3) -> void:
 	star = Node3D.new()
-	star.position = [Vector3(3, 2.8, -3), Vector3(-3, 1.5, -4), Vector3(0, 1.5, 7)][hiding_place]
+	star.position = star_position
 	add_child(star)
 	var shape := MeshInstance3D.new()
 	shape.mesh = Meshes.star()

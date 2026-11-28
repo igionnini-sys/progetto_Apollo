@@ -5,12 +5,14 @@ const Materials = preload("res://scripts/utilities/materials.gd")
 const Batch = preload("res://scripts/environment/town_batch.gd")
 var batch = Batch.new()
 var reference: RefCounted
+var square: RefCounted
 var school_model: RefCounted = preload("res://scripts/environment/school_building.gd").new()
 var road_segments: Array = []
 var road_index: Dictionary = {}
 var detail_route: Array[Vector2] = []
 var detail_streets: Array = []
 var footprints: Array[PackedVector2Array] = []
+var reserved_frontages: Array[PackedVector2Array] = []
 var parked_colliders: Array = []
 var entrances: Array[Transform3D] = []
 var stats: Dictionary = {"buildings": 0, "windows": 0, "trees": 0, "lamps": 0, "benches": 0, "crossings": 0, "signals": 0, "landmarks": 0, "cars": 0, "street_signs": 0, "shopfronts": 0, "portals": 0, "detailed_facades": 0, "paved_frontages": 0}
@@ -34,6 +36,8 @@ func local(pos: Vector3, yaw: float, offset: Vector3) -> Vector3:
 	return pos + Basis(Vector3.UP, yaw) * offset
 
 func height(building: Dictionary) -> float:
+	if square != null and square.height(int(building.id)) > 0.0:
+		return square.height(int(building.id))
 	if reference != null:
 		var profile: Dictionary = reference.building_profile(building)
 		if profile.has("height"):
@@ -52,6 +56,10 @@ func height(building: Dictionary) -> float:
 	return clampf(float(levels) * 3.0, 3, 24) if levels > 0 else 6.2
 
 func wall_color(building: Dictionary) -> Color:
+	if int(building.id) == 215468969:
+		return Color("dfded3")
+	if int(building.id) in [215469008, 215469040]:
+		return Color("b1876b")
 	if reference != null:
 		var profile: Dictionary = reference.building_profile(building)
 		if not profile.is_empty():
@@ -93,6 +101,9 @@ func nearby_roads(pos: Vector2, radius: float) -> Array:
 
 func clear_position(pos: Vector3, radius: float) -> bool:
 	var xy := Vector2(pos.x, pos.z)
+	for frontage: PackedVector2Array in reserved_frontages:
+		if Geometry2D.is_point_in_polygon(xy, frontage):
+			return false
 	for segment: Array in nearby_roads(xy, radius):
 		if Geometry2D.get_closest_point_to_segment(xy, segment[0], segment[1]).distance_to(xy) < segment[2] + radius:
 			return false
@@ -145,16 +156,27 @@ func portal(pos: Vector3, tangent: Vector3, normal: Vector3, yaw: float, seed_va
 	var stone := Color("d6b79c")
 	box(pos + Vector3.UP * 1.28 + normal * 0.075, Vector3(1.65, 2.56, 0.08), wood.darkened(0.24), yaw)
 	for side in [-1.0, 1.0]:
-		box(pos + tangent * side * 0.9 + Vector3.UP * 1.33 + normal * 0.12, Vector3(0.14, 2.66, 0.15), stone, yaw)
-	box(pos + Vector3.UP * 2.68 + normal * 0.12, Vector3(1.94, 0.14, 0.15), stone, yaw)
-	box(pos + Vector3.UP * 1.05 + normal * 0.14, Vector3(0.035, 2.1, 0.055), wood.darkened(0.45), yaw)
+		box(pos + tangent * side * 0.9 + Vector3.UP * 1.33 + normal * 0.12, Vector3(0.16, 2.66, 0.17), stone, yaw, "stone")
+		box(pos + tangent * side * 0.9 + Vector3.UP * 0.24 + normal * 0.14, Vector3(0.22, 0.48, 0.20), stone.darkened(0.08), yaw, "stone")
+	box(pos + Vector3.UP * 2.68 + normal * 0.14, Vector3(2.02, 0.16, 0.20), stone, yaw, "stone")
+	box(pos + Vector3.UP * 2.81 + normal * 0.17, Vector3(2.14, 0.09, 0.26), stone.lightened(0.08), yaw)
+	box(pos + Vector3.UP * 2.74 + normal * 0.18, Vector3(0.22, 0.24, 0.24), stone.lightened(0.1), yaw)
+	# Sopraluce vetrato sopra i battenti e montante centrale.
+	box(pos + Vector3.UP * 2.34 + normal * 0.11, Vector3(1.48, 0.34, 0.06), Color("4f7282"), yaw, "window")
+	box(pos + Vector3.UP * 2.13 + normal * 0.13, Vector3(1.56, 0.07, 0.10), wood.darkened(0.28), yaw)
+	box(pos + Vector3.UP * 1.05 + normal * 0.14, Vector3(0.04, 2.1, 0.06), wood.darkened(0.45), yaw)
 	for side in [-1.0, 1.0]:
-		for y in [0.48, 1.21, 1.88]:
+		for y in [0.46, 1.16, 1.78]:
 			var p: Vector3 = pos + tangent * side * 0.31 + Vector3.UP * y + normal * 0.13
-			box(p, Vector3(0.49, 0.55, 0.065), wood.lightened(0.08), yaw)
-			box(p + normal * 0.04, Vector3(0.37, 0.42, 0.025), wood, yaw)
-		sphere(pos + tangent * side * 0.1 + Vector3.UP * 1.09 + normal * 0.23, Vector3(0.065, 0.065, 0.065), Color("b89957"), "metal")
-	box(pos + Vector3.UP * 0.01 + normal * 0.31, Vector3(1.9, 0.14, 0.65), Color("b2aea0"), yaw)
+			box(p, Vector3(0.49, 0.50, 0.065), wood.lightened(0.08), yaw)
+			box(p + normal * 0.04, Vector3(0.37, 0.38, 0.025), wood, yaw)
+		sphere(pos + tangent * side * 0.1 + Vector3.UP * 1.05 + normal * 0.23, Vector3(0.065, 0.065, 0.065), Color("b89957"), "metal")
+	# Lanterna a muro accanto al portone e soglia in pietra a due alzate.
+	var lantern := pos + tangent * 1.18 + Vector3.UP * 2.22 + normal * 0.24
+	box(lantern - normal * 0.08, Vector3(0.06, 0.18, 0.18), Color("363b3a"), yaw, "metal")
+	sphere(lantern + Vector3.UP * 0.08, Vector3(0.18, 0.24, 0.18), Color("ffe6a3"), "glow")
+	box(pos + Vector3.UP * 0.04 + normal * 0.28, Vector3(2.04, 0.12, 0.58), Color("b8b3a4"), yaw, "stone")
+	box(pos + Vector3.UP * 0.11 + normal * 0.18, Vector3(1.86, 0.08, 0.36), Color("c8c3b4"), yaw)
 	stats.portals += 1
 
 func window_stonework(pos: Vector3, tangent: Vector3, normal: Vector3, yaw: float, frame: Color, variant: int) -> void:
@@ -202,6 +224,8 @@ func shopfront(pos: Vector3, tangent: Vector3, normal: Vector3, yaw: float, seed
 
 func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void:
 	stats.buildings += 1
+	if square != null and square.facade(self, outline, building, h):
+		return
 	var id := int(building.id)
 	var center := Vector2.ZERO
 	for p in outline:
@@ -224,8 +248,8 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 			return
 	var shed: bool = building.get("kind", "") in ["garage", "garages", "shed"]
 	var shutter: Color = Color("5f8a72") if landmark else shutter_palette[posmod(id * 3, shutter_palette.size())]
-	var frame := Color("d6d1c5")
-	var trim_color := wall_color(building).lerp(Color("eedbc4"), 0.55)
+	var frame := Color("ded9cd")
+	var trim_color := wall_color(building).lerp(Color("f2e2cc"), 0.58)
 	for i in outline.size():
 		var a := outline[i]
 		var b := outline[(i + 1) % outline.size()]
@@ -240,25 +264,44 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 		var yaw := atan2(-tangent.z, tangent.x)
 		var street_side := faces_street(middle, normal) if not shed else false
 		var detailed := not landmark and not school and not shed and street_side and near_route(middle)
-		var shutters := landmark or id % 3 == 0
+		var shutters := landmark or id % 3 != 1
 		if detailed:
 			stats.detailed_facades += 1
 			paved_frontage(a, b, normal, yaw)
-		# Zoccolo in pietra e cornicione sotto la gronda.
-		box(middle + Vector3.UP * 0.35 + normal * 0.05, Vector3(length, 0.7, 0.12), Color("b3a48a"), yaw)
-		box(middle + Vector3.UP * (h - 0.2) + normal * 0.13, Vector3(length + 0.2, 0.24, 0.32), trim_color, yaw)
-		box(middle + Vector3.UP * (h - 0.42) + normal * 0.08, Vector3(length + 0.1, 0.1, 0.18), trim_color, yaw)
-		# Fasce tra i piani, grondaia e pluviale nei gruppi MultiMesh condivisi.
+		# Zoccolo bugnato in pietra con toro superiore e cornicione modanato sotto la gronda.
+		box(middle + Vector3.UP * 0.36 + normal * 0.055, Vector3(length, 0.72, 0.14), Color("b0a189"), yaw, "stone")
+		box(middle + Vector3.UP * 0.75 + normal * 0.08, Vector3(length + 0.06, 0.08, 0.19), trim_color.darkened(0.06), yaw)
+		box(middle + Vector3.UP * (h - 0.19) + normal * 0.14, Vector3(length + 0.22, 0.24, 0.34), trim_color, yaw)
+		box(middle + Vector3.UP * (h - 0.38) + normal * 0.09, Vector3(length + 0.12, 0.11, 0.22), trim_color.darkened(0.05), yaw)
+		if detailed:
+			# Mensoline sottogronda e bugnato d'angolo (cantonali) sui fronti stradali.
+			var corbels := maxi(2, floori(length / 0.95))
+			for k in corbels:
+				var cp := Vector3(a.x, h - 0.30, a.y) + tangent * (length * (k + 0.5) / corbels) + normal * 0.16
+				box(cp, Vector3(0.11, 0.16, 0.22), trim_color.lightened(0.05), yaw)
+			var quoins := floori((h - 1.1) / 0.52)
+			for q in quoins:
+				var qy := 0.98 + q * 0.52
+				var qw := 0.42 if q % 2 == 0 else 0.26
+				for end_sign in [-1.0, 1.0]:
+					var corner_p: Vector3 = middle + tangent * (float(end_sign) * (length * 0.5 - qw * 0.5)) + Vector3.UP * qy + normal * 0.055
+					box(corner_p, Vector3(qw, 0.40, 0.13), trim_color, yaw, "stone")
+		# Fasce marcapiano, grondaia e pluviale nei gruppi MultiMesh condivisi.
 		var floors := maxi(1, floori(h / 3.0))
 		for level in range(1, floors):
-			box(middle + Vector3.UP * (2.85 + (level - 1) * 2.8) + normal * 0.07, Vector3(length, 0.14, 0.18), trim_color, yaw)
-		box(middle + Vector3.UP * (h - 0.03) + normal * 0.25, Vector3(length + 0.3, 0.12, 0.15), Color("71847f"), yaw, "metal")
+			box(middle + Vector3.UP * (2.85 + (level - 1) * 2.8) + normal * 0.075, Vector3(length + 0.06, 0.16, 0.20), trim_color, yaw)
+		box(middle + Vector3.UP * (h - 0.03) + normal * 0.26, Vector3(length + 0.3, 0.12, 0.15), Color("6c7f7a"), yaw, "metal")
 		if length > 5.0 and not shed:
 			var pipe := Vector3(b.x, 0, b.y) - tangent * 0.3 + normal * 0.23
 			cylinder(pipe + Vector3.UP * (h - 0.15) * 0.5, 0.105, h - 0.15, Color("788c85"), "metal")
 			for y in [0.5, h * 0.5, h - 0.6]:
 				box(pipe + Vector3.UP * y, Vector3(0.18, 0.07, 0.18), Color("586f69"), yaw, "metal")
-		if id == 417795500 or shed:
+		if shed:
+			if length > 3.2 and street_side:
+				box(middle + Vector3.UP * 1.15 + normal * 0.07, Vector3(2.3, 2.15, 0.11), frame, yaw)
+				box(middle + Vector3.UP * 1.12 + normal * 0.11, Vector3(2.1, 2.05, 0.08), Color("9a978e"), yaw, "roller")
+			continue
+		if id == 417795500:
 			continue
 		var columns := mini(12, maxi(1, floori(length / 3.3)))
 		var has_shop: bool = building.get("commercial", false) and length > 7.0 and street_side
@@ -276,38 +319,57 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 					continue
 				if floor_index == 0 and not school and serial == 0:
 					box(pos - Vector3.UP * 0.45 + normal * 0.02, Vector3(1.45, 2.5, 0.12), frame, yaw)
-					box(pos - Vector3.UP * 0.5 + normal * 0.08, Vector3(1.15, 2.3, 0.1), Color("6e4b33"), yaw)
-					box(pos - Vector3.UP * 1.6 + normal * 0.3, Vector3(1.6, 0.14, 0.5), Color("b9ad98"), yaw)
+					box(pos - Vector3.UP * 0.5 + normal * 0.08, Vector3(1.15, 2.3, 0.1), Color("6e4b33"), yaw, "shutter")
+					box(pos - Vector3.UP * 1.6 + normal * 0.3, Vector3(1.6, 0.14, 0.5), Color("b9ad98"), yaw, "stone")
 					continue
-				box(pos, Vector3(1.15, 1.55, 0.13), frame, yaw)
-				box(pos + normal * 0.08, Vector3(0.91, 1.31, 0.12), Color("658fa4").darkened(float(serial % 4) * 0.035), yaw, "window")
-				box(pos + normal * 0.16, Vector3(0.07, 1.32, 0.05), frame, yaw)
-				box(pos + normal * 0.16, Vector3(0.92, 0.06, 0.05), frame, yaw)
+				var has_balcony := not school and floor_index >= 1 and col % 3 == id % 3
+				var win_h := 1.95 if has_balcony else 1.55
+				var win_pos := pos - Vector3.UP * (0.20 if has_balcony else 0.0)
+				box(win_pos, Vector3(1.18, win_h, 0.13), frame, yaw)
+				box(win_pos + Vector3.UP * (win_h * 0.5 + 0.06) + normal * 0.04, Vector3(1.34, 0.11, 0.21), frame.lightened(0.04), yaw)
+				box(win_pos + normal * 0.08, Vector3(0.92, win_h - 0.22, 0.12), Color("5b859c").darkened(float(serial % 4) * 0.035), yaw, "window")
+				box(win_pos + normal * 0.16, Vector3(0.065, win_h - 0.22, 0.05), frame, yaw)
+				box(win_pos + Vector3.UP * (0.12 if has_balcony else 0.0) + normal * 0.16, Vector3(0.92, 0.055, 0.05), frame, yaw)
 				if landmark:
-					window_stonework(pos, tangent, normal, yaw, frame, id)
+					window_stonework(win_pos, tangent, normal, yaw, frame, id)
 				if not school and shutters:
 					if serial in [3, 8]:
 						# Persiane chiuse: un tocco di vita sulle facciate.
-						box(pos + normal * 0.2, Vector3(0.95, 1.36, 0.06), shutter, yaw, "shutter")
+						box(win_pos + normal * 0.2, Vector3(0.96, win_h - 0.16, 0.06), shutter, yaw, "shutter")
 					else:
 						for side in [-1, 1]:
-							box(pos + tangent * side * 0.77 + normal * 0.08, Vector3(0.37, 1.49, 0.14), shutter, yaw, "shutter")
-				box(pos - Vector3.UP * 0.81 + normal * 0.15, Vector3(1.4, 0.12, 0.4), frame, yaw)
+							box(win_pos + tangent * side * 0.78 + normal * 0.09, Vector3(0.39, win_h - 0.06, 0.14), shutter, yaw, "shutter")
+				if not has_balcony:
+					box(pos - Vector3.UP * 0.81 + normal * 0.16, Vector3(1.42, 0.12, 0.42), frame, yaw)
+					if detailed:
+						for side in [-1.0, 1.0]:
+							box(pos + tangent * side * 0.46 - Vector3.UP * 0.91 + normal * 0.13, Vector3(0.12, 0.14, 0.26), frame.darkened(0.06), yaw)
 				stats.windows += 1
-				if not school and floor_index >= 1 and col % 3 == id % 3:
-					box(pos - Vector3.UP * 0.83 + normal * 0.45, Vector3(1.8, 0.16, 1.0), Color("d8c6a6"), yaw)
-					box(pos - Vector3.UP * 0.35 + normal * 0.91, Vector3(1.8, 0.06, 0.06), Color("3c4b4a"), yaw, "metal")
-					for rail in 7:
-						box(pos + tangent * (rail - 3) * 0.28 - Vector3.UP * 0.59 + normal * 0.91, Vector3(0.04, 0.48, 0.04), Color("3c4b4a"), yaw, "metal")
+				if has_balcony:
+					var slab_pos := pos - Vector3.UP * 1.18 + normal * 0.48
+					box(slab_pos, Vector3(1.92, 0.16, 1.06), Color("dfd2b8"), yaw)
+					for side in [-1.0, 1.0]:
+						box(slab_pos + tangent * side * 0.68 - Vector3.UP * 0.20 - normal * 0.14, Vector3(0.15, 0.28, 0.62), Color("d1c2a5"), yaw, "stone")
+					box(slab_pos + Vector3.UP * 0.92 + normal * 0.48, Vector3(1.92, 0.055, 0.055), Color("364443"), yaw, "metal")
+					box(slab_pos + Vector3.UP * 0.16 + normal * 0.48, Vector3(1.92, 0.04, 0.04), Color("364443"), yaw, "metal")
+					for side in [-1.0, 1.0]:
+						box(slab_pos + tangent * side * 0.93 + Vector3.UP * 0.92, Vector3(0.05, 0.05, 0.98), Color("364443"), yaw, "metal")
+						box(slab_pos + tangent * side * 0.93 + Vector3.UP * 0.50 + normal * 0.48, Vector3(0.06, 0.86, 0.06), Color("2f3b3a"), yaw, "metal")
+					for rail in 9:
+						box(slab_pos + tangent * (rail - 4) * 0.21 + Vector3.UP * 0.52 + normal * 0.48, Vector3(0.032, 0.76, 0.032), Color("3c4b4a"), yaw, "metal")
 					# Vasi fioriti sul balcone.
 					if serial % 2 == 0:
-						var pot := pos - Vector3.UP * 0.62 + normal * 0.62 + tangent * 0.5
-						box(pot, Vector3(0.5, 0.26, 0.24), Color("c0714d"), yaw)
-						batch.add("blob", pot + Vector3.UP * 0.22, Vector3(0.55, 0.35, 0.32), [Color("e5566a"), Color("f2c14e"), Color("e98ab4")][serial % 3], yaw, "foliage")
+						var pot := slab_pos + Vector3.UP * 0.21 + normal * 0.34 + tangent * 0.48
+						box(pot, Vector3(0.54, 0.26, 0.24), Color("bd6c47"), yaw)
+						batch.add("blob", pot + Vector3.UP * 0.22, Vector3(0.58, 0.38, 0.34), [Color("e5566a"), Color("f2c14e"), Color("e98ab4")][serial % 3], yaw, "foliage")
 
 func chimney(pos: Vector3, height_above: float) -> void:
-	box(pos + Vector3.UP * height_above * 0.5, Vector3(0.55, height_above, 0.55), Color("b56a50"))
-	box(pos + Vector3.UP * height_above, Vector3(0.75, 0.12, 0.75), Color("8e5440"))
+	box(pos + Vector3.UP * height_above * 0.5, Vector3(0.56, height_above, 0.56), Color("b56a50"), 0.0, "stone")
+	box(pos + Vector3.UP * height_above, Vector3(0.76, 0.12, 0.76), Color("d6c8b0"))
+	for sx in [-0.22, 0.22]:
+		for sz in [-0.22, 0.22]:
+			box(pos + Vector3(sx, height_above + 0.18, sz), Vector3(0.09, 0.24, 0.09), Color("9e5b44"))
+	box(pos + Vector3.UP * (height_above + 0.34), Vector3(0.78, 0.09, 0.78), Color("8e5440"))
 
 func tree(pos: Vector3, seed_value: int) -> void:
 	var size := 0.85 + float(posmod(seed_value * 13, 5)) * 0.09
@@ -346,12 +408,13 @@ func grass_tuft(pos: Vector3, seed_value: int) -> void:
 		batch.add("blob", pos + Vector3(-0.08, 0.42, 0.05) * s, Vector3.ONE * 0.16 * s, petal, 0.0, "foliage")
 
 func lamp(pos: Vector3, yaw: float) -> void:
-	var pole := Color("747873")
-	cylinder(pos + Vector3.UP * 0.25, 0.32, 0.5, pole, "metal")
-	cylinder(pos + Vector3.UP * 2.8, 0.13, 5.6, pole, "metal")
+	var pole := Color("6d726d")
+	cylinder(pos + Vector3.UP * 0.28, 0.32, 0.56, pole.darkened(0.12), "metal")
+	cylinder(pos + Vector3.UP * 0.58, 0.22, 0.10, pole, "metal")
+	cylinder(pos + Vector3.UP * 2.85, 0.13, 5.6, pole, "metal")
 	box(local(pos, yaw, Vector3(0.45, 5.55, 0)), Vector3(0.9, 0.1, 0.1), pole, yaw, "metal")
-	box(local(pos, yaw, Vector3(0.85, 5.35, 0)), Vector3(0.42, 0.18, 0.42), pole, yaw, "metal")
-	box(local(pos, yaw, Vector3(0.85, 5.24, 0)), Vector3(0.36, 0.025, 0.36), Color("dddcd3"), yaw)
+	box(local(pos, yaw, Vector3(0.85, 5.36, 0)), Vector3(0.44, 0.18, 0.44), pole, yaw, "metal")
+	box(local(pos, yaw, Vector3(0.85, 5.25, 0)), Vector3(0.36, 0.04, 0.36), Color("ffe9af"), yaw, "glow")
 	stats.lamps += 1
 
 func bollard(pos: Vector3) -> void:
@@ -429,16 +492,6 @@ func landmarks(parent: Node3D, ids: Dictionary) -> void:
 		facade_shape.rotation.y = PI / 2
 		facade_shape.material = G.material(Color("ecd6ab"))
 		root.add_child(facade_shape)
-		G.box(root, Vector3(-0.65, 2.3, 0), Vector3(0.2, 4.6, 2.8), Color("6e4b33"))
-		G.box(root, Vector3(-0.6, 4.75, 0), Vector3(0.3, 0.3, 3.4), Color("f6e8c8"))
-		# Rosone e portali laterali, semplificati dalla fotografia comunale.
-		var rose := G.sphere(root, Vector3(-0.65, 8, 0), 1.3, Color("4f7690"))
-		rose.scale = Vector3(0.08, 1, 1)
-		rose.material_override = Materials.glass(Color(0.3, 0.46, 0.56, 0.95))
-		var rose_frame := G.cylinder(root, Vector3(-0.6, 8, 0), 1.45, 0.12, Color("f6e8c8"))
-		rose_frame.rotation.z = PI / 2
-		for z in [-7.5, 7.5]:
-			G.box(root, Vector3(-0.65, 2, z), Vector3(0.2, 4, 1.6), Color("7a5a40"))
 		for z in [-9.5, -5.5, 5.5, 9.5]:
 			G.cylinder(root, Vector3(-0.7, 5.8, z), 0.15, 11.6, Color("f6e8c8"))
 			var spire := CylinderMesh.new()
@@ -449,6 +502,7 @@ func landmarks(parent: Node3D, ids: Dictionary) -> void:
 		var cross := G.box(root, Vector3(-0.3, 17.0, 0), Vector3(0.12, 1.4, 0.12), Color("e3c27a"))
 		cross.material_override = Materials.metal(Color("e3c27a"), 0.3)
 		G.box(root, Vector3(-0.3, 17.2, 0), Vector3(0.12, 0.12, 0.8), Color("e3c27a")).material_override = cross.material_override
+		preload("res://scripts/environment/church_reference.gd").decorate(root)
 		G.label(root, "SANTI PIETRO E PAOLO", Vector3(-1, 18.5, 0), 28).billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		stats.landmarks += 1
 	if ids.has(215468999):
@@ -457,24 +511,7 @@ func landmarks(parent: Node3D, ids: Dictionary) -> void:
 		root.position = ids[215468999].origin
 		root.scale = Vector3.ONE * float(ids[215468999].scale)
 		parent.add_child(root)
-		var text := G.label(root, "PLESSO DI VIA TRIESTE\nGuglielmo da Volpiano · Arcobaleno", Vector3(0, 8, 0), 32)
-		text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		# Arcobaleno decorativo sopra l'insegna, simbolo cartoon della scuola.
-		var colors := [Color("e2574c"), Color("f2b33d"), Color("f5df5a"), Color("63c2a5"), Color("4f8fd6"), Color("8f74d1")]
-		# Due archi incrociati: visibili da ogni lato, metà inferiore nascosta nel tetto.
-		for turn in [0.0, PI / 2.0]:
-			for i in colors.size():
-				var arc := MeshInstance3D.new()
-				var torus := TorusMesh.new()
-				torus.inner_radius = 3.4 - i * 0.26
-				torus.outer_radius = 3.66 - i * 0.26
-				torus.rings = 40
-				torus.ring_segments = 6
-				arc.mesh = torus
-				arc.material_override = Materials.plastic(colors[i], 0.4)
-				arc.position = Vector3(0, 6.4, 0)
-				arc.rotation = Vector3(PI / 2, turn, 0)
-				root.add_child(arc)
+		school_model.attach_details(root)
 		stats.landmarks += 1
 	if ids.has(897476177):
 		var pos: Vector3 = ids[897476177].origin

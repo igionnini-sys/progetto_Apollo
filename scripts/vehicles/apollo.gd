@@ -1,5 +1,6 @@
 extends CharacterBody3D
 const Effects = preload("res://scripts/gameplay/vehicle_effects.gd")
+const Controls = preload("res://scripts/utilities/controls.gd")
 ## Arcade sul piano XZ: fronte locale -Z; velocità in metri/secondo.
 
 @export var max_speed: float = 15.0
@@ -30,10 +31,10 @@ func _physics_process(delta: float) -> void:
 	if enabled and Input.is_action_just_pressed("lights"):
 		lights_on = not lights_on
 	effects.update(delta)
-	var throttle := Input.get_axis("reverse", "accelerate") if enabled else 0.0
+	var throttle := Controls.axis("reverse", "accelerate") if enabled else 0.0
 	if enabled and effects.is_boosting():
 		throttle = 1.0
-	var stopping := Input.is_action_pressed("brake") or not enabled
+	var stopping := Controls.pressed("brake") or not enabled
 	var target := throttle * (max_speed if throttle >= 0.0 else reverse_speed) * (effects.speed_multiplier() if throttle > 0.0 else 1.0)
 	var rate := acceleration
 	if stopping:
@@ -48,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	if effects.is_stunned():
 		rate = braking
 	speed = move_toward(speed, target, rate * delta)
-	var turn := Input.get_axis("right", "left") if enabled else 0.0
+	var turn := Controls.axis("right", "left") if enabled else 0.0
 	steering = move_toward(steering, turn, steering_response * delta)
 	var speed_factor := lerpf(1.0, 0.5, clampf(absf(speed) / max_speed, 0.0, 1.0))
 	rotate_y(steering * speed * 0.12 * speed_factor * delta)

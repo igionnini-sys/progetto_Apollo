@@ -1,12 +1,37 @@
+# Livello 3 - L'autolavaggio di Apollo
+
+La precedente proposta sugli attrezzi di Mario, conservata sotto per riferimento, è stata sostituita dalla nuova missione.
+
+Nonno e nipotina aiutano Apollo a lavarsi. Il percorso di gioco di circa 1007 m parte da Via Trento (zona Via Pasubio), prosegue verso il centro con un breve raccordo di Via Garibaldi, svolta in Via Circonvallazione e poi in Via Umberto I fino all'incrocio accanto alla chiesa dei Santi Pietro e Paolo. Le quattro soste per gli oggetti sono distribuite sul tragitto; il lavaggio avviene in un punto narrativo provvisorio vicino alla chiesa, non in un autolavaggio reale identificato.
+
+Il tracciato segue le geometrie OSM locali. Il breve raccordo diritto da Via Trento a Via Circonvallazione percorre Via Garibaldi nel verso opposto al senso unico indicato nell'estratto OSM del 17 ottobre 2026. Il tragitto rispecchia la richiesta per il gioco e non costituisce un itinerario verificato per la circolazione reale. La sosta avviene sulla strada presso l'incrocio, fuori dalla piazza pedonale; la facciata si osserva con una vista dedicata.
+
+Un segnale dorato indica la prossima tappa; la distanza mostrata è in linea d'aria. A ogni sosta si risolve un indovinello a scelta multipla per ottenere un oggetto: sapone, spugna, secchio d'acqua e asciugamano. I 27 indovinelli forniti dall'utente sono raccolti in `data/levels/level3_riddles.json` (tolti il n. 22 e il n. 25; gli altri tengono il numero originale): quattro diversi per ogni partita, con risposte mescolate. Il mazzo continua a ruotare tra le partite della stessa sessione. Non ci sono limiti di tempo; in caso di errore si può riprovare.
+
+Apollo presenta macchie di pomodoro fin dalla partenza; dopo ogni indovinello risolto, il riposizionamento torna all'ultima tappa raggiunta, mentre un nuovo giro riparte da Via Trento. All'arrivo si insapona, si strofina, si sciacqua e si asciuga Apollo; il punto narrativo mostra sapone, spugna, secchio e asciugamano. Per la spugna si possono toccare le cinque macchie sul furgone o usare il pulsante alternativo, adatto anche al controller. Una telecamera mostra il furgone e gli effetti delle operazioni: macchie, schiuma, gocce e brillantezza. Al termine si sblocca l'adesivo Apollo Splendente, registrato nel salvataggio e mostrato nel menu. Gli effetti di gocce e brillantezza rispettano l'opzione Movimenti ridotti. Il percorso e le attività potranno essere ampliati in seguito.
+
+
+## Verifica e limiti attuali
+
+- Il percorso completo e' stato percorso in un test con input di guida simulati, senza teletrasporti; sono stati verificati anche gli ingombri lungo la linea centrale.
+- Indovinelli, ripresa dalle tappe, lavaggio, tocchi e clic sulle macchie, cutscene, salvataggio del premio e Movimenti ridotti sono coperti dai test. Il controllo touch e' simulato e non sostituisce una prova su un dispositivo fisico.
+- Il punto di lavaggio vicino alla chiesa e' immaginario; non e' stata identificata una sede reale. Le facciate e le animazioni del lavaggio restano stilizzate.
+- Gli oggetti raccolti e la posizione valgono per la partita in corso: chiudendo il gioco si conserva il premio ottenuto, ma non una missione parzialmente completata. Il mazzo degli indovinelli ruota nella sessione e si reinizializza riavviando l'app.
+- La strada contro il senso unico indicato nell'estratto OSM resta una scelta narrativa richiesta per il gioco, da non usare come indicazione per la circolazione reale.
+
+---
+
+## Proposta precedente superata
+
 # Livello 3 · Gli attrezzi di Mario — proposta di sviluppo
 
 Stato: **proposta, nessun codice scritto**. Le parti segnate come *ipotesi* sono mie e vanno confermate. L'unica informazione data finora è "livello 3 = attrezzi con Mario"; il resto è costruito sui sistemi già presenti nel livello 1 (portafoglio) e nel livello 2 (Gino).
 
 ## 1. Idea in breve
 
-Apollo è il furgone di un elettricista. Mario (*ipotesi*: un artigiano amico del nonno, con un furgone o un'officina) ha bisogno di attrezzi sparsi per Volpiano prima che arrivi la pioggia. Il livello è **cooperativo e rilassato**, il contrario della gara con Gino: si ritirano gli attrezzi in più punti, si trasportano senza farli cadere e si consegnano a Mario.
+Apollo è il furgone di un elettricista. Mario (*ipotesi*: un artigiano amico del nonno, con un furgone o un'officina) ha bisogno di attrezzi sparsi per Volpiano prima che arrivi la pioggia. Il livello è **cooperativo e rilassato**: si ritirano gli attrezzi in più punti, si trasportano senza farli cadere e si consegnano a Mario.
 
-Perché funziona dopo il livello 2: gli attrezzi che Apollo lanciava come oggetti (forbici, trapano, multimetro, batteria, guanti) diventano qui il carico da proteggere. Tono: gentile, adatto a una bambina, senza punizioni lunghe.
+Nota del 14 novembre 2026: il livello 2 è diventato a sua volta un livello di consegne (cassette di frutta di Gino). Il livello 3 deve differenziarsi, per esempio puntando sul carico da non far cadere e sulla pioggia invece che sulla raccolta per strada. Gli attrezzi dell'elettricista (forbici, trapano, multimetro, batteria, guanti) restano il carico da proteggere. Tono: gentile, adatto a una bambina, senza punizioni lunghe.
 
 ## 2. Meccaniche (*ipotesi*)
 
@@ -26,9 +51,9 @@ Proposta: partire dal centro di Volpiano e arrivare vicino alla ferramenta lungo
 | Esistente | Uso nel livello 3 |
 |---|---|
 | `story_mission.gd` | soste sui cerchi, stelle, dialoghi agli eventi |
-| `item_pickup.gd` | forma delle cassette degli attrezzi nei punti di ritiro |
+| `fruit_crate.gd`, `delivery_stop.gd`, `delivery_mission.gd` | carico sul tetto, punti di ritiro/consegna e cerchi da raggiungere andando piano (livello 2) |
 | `vehicle_effects.gd` | stato di carico instabile (rallentamento leggero, mai stordimento) |
-| `dialogue_player.gd`, `race.json` | nuove battute di Mario in `data/dialogue/` |
+| `dialogue_player.gd`, `gino.json` | nuove battute di Mario in `data/dialogue/` |
 | `save_store.gd` | stelle del livello, nuovi traguardi, record |
 | cutscene 3D di `main.gd` | presentazione di Mario |
 

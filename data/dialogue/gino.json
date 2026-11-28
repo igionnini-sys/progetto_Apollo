@@ -1,0 +1,72 @@
+{
+  "delivery_intro": [
+    {"speaker": "gino", "text": "Ehi, Apollo! Buongiorno! Oggi ho un sacco di consegne e il furgoncino è pieno fino al tetto!"},
+    {"speaker": "grandfather", "text": "Ecco Gino, il fruttivendolo. Porta la frutta a mezza Volpiano, da qui fino a Via Pinetti."},
+    {"speaker": "gino", "text": "Il guaio è che sulle buche le cassette mi saltano giù dal tetto! Mi date una mano?"},
+    {"speaker": "granddaughter", "text": "Certo! Sul tetto di Apollo c'è posto per tre cassette. Raccogliamo quelle che cadono!"},
+    {"speaker": "grandfather", "text": "Poi le portiamo ai clienti: ognuno vuole la sua frutta. Si entra nel cerchio giallo andando piano piano."},
+    {"speaker": "granddaughter", "text": "Le strisce azzurre danno il turbo e dietro a Gino c'è la scia. Ma per consegnare si rallenta!"},
+    {"speaker": "gino", "text": "Io faccio strada. Al tre si parte: tieni premuto W appena prima del Via!"}
+  ],
+  "gino_drop": [
+    {"speaker": "gino", "text": "Ops! Mi è caduta una cassetta di {fruit}!"},
+    {"speaker": "gino", "text": "Che buca! Addio {fruit}… Apollo, pensaci tu!"},
+    {"speaker": "granddaughter", "text": "Guarda, nonno: è volata giù una cassetta di {fruit}!"}
+  ],
+  "gino_pick": [
+    {"speaker": "granddaughter", "text": "Presa la cassetta di {fruit}! Viaggia con noi sul tetto."},
+    {"speaker": "grandfather", "text": "Ben fatto, comandante. Cassetta caricata."}
+  ],
+  "gino_delivered": [
+    {"speaker": "granddaughter", "text": "Consegnata! {customer} ringrazia tanto!"},
+    {"speaker": "gino", "text": "Grazie, Apollo! {customer} aspettava proprio {the_fruit}."},
+    {"speaker": "grandfather", "text": "Consegna perfetta. Puntuali come un orologio."}
+  ],
+  "gino_too_fast": [
+    {"speaker": "grandfather", "text": "Troppo veloce, comandante! Per consegnare si rallenta dentro il cerchio."},
+    {"speaker": "granddaughter", "text": "Piano piano, sennò la cassetta vola via!"}
+  ],
+  "gino_wrong_fruit": [
+    {"speaker": "granddaughter", "text": "Qui vogliono {the_fruit}: dobbiamo raccogliere la cassetta giusta!"}
+  ],
+  "gino_full": [
+    {"speaker": "grandfather", "text": "Il tetto è pieno: prima consegniamo qualche cassetta."}
+  ],
+  "gino_missed": [
+    {"speaker": "gino", "text": "Tranquilli, quella consegna la faccio io dopo!"},
+    {"speaker": "grandfather", "text": "Niente paura: {customer} avrà la sua frutta da Gino."}
+  ],
+  "gino_waiting": [
+    {"speaker": "gino", "text": "Vi aspetto qui, fate con calma!"},
+    {"speaker": "gino", "text": "Ehi, Apollo! Sono qui davanti, vi aspetto!"}
+  ],
+  "gino_bump": [
+    {"speaker": "gino", "text": "Ehi, piano! Così mi fai cadere tutta la frutta!"},
+    {"speaker": "grandfather", "text": "Una toccatina da gentiluomini. Teniamo le distanze."}
+  ],
+  "gino_draft": [
+    {"speaker": "grandfather", "text": "Stiamo nella scia di Gino, così il vento lavora per noi."}
+  ],
+  "gino_launch": [
+    {"speaker": "granddaughter", "text": "Partenza lanciata! Siamo partiti col razzo!"}
+  ],
+  "gino_boost": [
+    {"speaker": "granddaughter", "text": "Turbo! Reggiti forte, Apollo!"}
+  ],
+  "delivery_ending": [
+    {"speaker": "gino", "text": "Grazie per l'aiuto! Festeggiamo insieme con una bella mela."},
+    {"speaker": "granddaughter", "text": "Mmm, buonissima! Una fetta per ciascuno!"},
+    {"speaker": "grandfather", "text": "Oh, guarda Apollo: è tutto sporco di pomodoro! Prossima missione: laviamo Apollo!"}
+  ],
+  "gino_end_fast": [
+    {"speaker": "gino", "text": "Tutto consegnato e in un lampo! Vi nomino fattorini ufficiali di Volpiano!"}
+  ],
+  "gino_end_all": [
+    {"speaker": "gino", "text": "Tutte le consegne fatte! Siete il miglior equipaggio di Volpiano."},
+    {"speaker": "grandfather", "text": "Frutta consegnata e clienti contenti: una giornata perfetta."}
+  ],
+  "gino_end_some": [
+    {"speaker": "gino", "text": "Grazie dell'aiuto! Qualche cassetta è rimasta per strada, ma domani si riprova."},
+    {"speaker": "granddaughter", "text": "La prossima volta le prendiamo tutte, promesso!"}
+  ]
+}

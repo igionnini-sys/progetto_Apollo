@@ -6,10 +6,11 @@ var closed: bool = true
 var cumulative: Array[float] = []
 var length: float = 0.0
 
-func setup(line: Array, is_closed: bool) -> void:
+## `ground_y`: quota dell'asfalto visibile, così oggetti e veicoli posati sul percorso non galleggiano.
+func setup(line: Array, is_closed: bool, ground_y: float = 0.0) -> void:
 	points.clear()
 	for p in line:
-		points.append(p if p is Vector3 else Vector3(p[0], 0.0, p[1]))
+		points.append(p if p is Vector3 else Vector3(p[0], ground_y, p[1]))
 	closed = is_closed
 	cumulative = [0.0]
 	for i in range(1, points.size()):
@@ -63,3 +64,21 @@ func lateral(position: Vector3, s: float) -> float:
 	var here: Dictionary = sample(s)
 	var right: Vector3 = (here["direction"] as Vector3).cross(Vector3.UP)
 	return (position - (here["position"] as Vector3)).dot(right)
+
+## Direzione levigata su una finestra di ±`span` metri: senza scatti ai vertici della polilinea.
+func smooth_direction(s: float, span: float = 5.0) -> Vector3:
+	var a: Vector3 = sample(s - span)["position"]
+	var b: Vector3 = sample(s + span)["position"]
+	var flat := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	return flat.normalized() if flat.length() > 0.01 else (sample(s)["direction"] as Vector3)
+
+## Asse levigato: media di cinque punti su ±`span`/2 metri, così le curve secche diventano archi.
+func smooth_position(s: float, span: float = 5.0) -> Vector3:
+	var total := Vector3.ZERO
+	for k in 5:
+		total += sample(s + span * (k - 2) * 0.25)["position"]
+	return total / 5.0
+
+## Punto a `lane` metri a destra dell'asse levigato: la corsia non salta e non fa spigoli nelle curve.
+func lane_point(s: float, lane: float, span: float = 5.0) -> Vector3:
+	return smooth_position(s, span) + smooth_direction(s, span).cross(Vector3.UP) * lane

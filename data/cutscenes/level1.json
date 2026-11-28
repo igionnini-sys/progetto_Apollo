@@ -1,0 +1,44 @@
+{
+  "level1_intro": {
+    "title": "Livello 1 · La mattina di Apollo",
+    "mode": "lines",
+    "dialogue": "intro",
+    "lines": 11,
+    "shots": [
+      {"id": "apollo_assonnato", "image": "res://assets/cutscenes/level1-01-risveglio.png", "from_line": 0, "anchor": "apollo", "fov": 48, "duration": 12,
+       "from": [-5.0, 2.4, -7.5], "to": [-4.0, 2.2, -5.8], "look": [0, 1.2, -1.5]},
+      {"id": "cabina_carezza", "image": "res://assets/cutscenes/level1-02-carezza.png", "from_line": 4, "anchor": "apollo", "fov": 55, "duration": 9, "h_offset": 1.25,
+       "from": [0, 2.15, -5.5], "to": [0.3, 2.0, -4.6], "look": [0, 1.65, -1.55]},
+      {"id": "strada_davanti", "image": "res://assets/cutscenes/level1-03-portafoglio.png", "from_line": 7, "anchor": "apollo", "fov": 58, "duration": 12,
+       "from": [-3.2, 2.6, 3.5], "to": [-2.6, 2.9, 1.0], "look": [0, 1.2, -9]},
+      {"id": "cabina_cinture", "image": "res://assets/cutscenes/level1-04-partenza.png", "from_line": 10, "anchor": "apollo", "fov": 52, "duration": 8, "h_offset": 1.25,
+       "from": [0.5, 2.0, -4.8], "to": [0, 1.9, -4.0], "look": [0, 1.6, -1.2]}
+    ]
+  },
+  "level1_outro": {
+    "title": "Livello 1 · Ciao Ludo, un passaggio per le gatte",
+    "mode": "lines",
+    "dialogue": "ending",
+    "dialogue_extra": ["ending_win", "ending_ok", "ending_lose"],
+    "dialogue_tail": "ending_cats",
+    "lines": 3,
+    "shots": [
+      {"id": "nonno_saluta_ludo", "image": "res://assets/cutscenes/level1-05-saluto-ludo.png", "from_line": 0, "anchor": "school", "fov": 55, "duration": 10,
+       "from": [-48, 22, 10], "to": [-43, 20, 8], "look": [20, 2, 0]},
+      {"id": "gatte_chiedono_passaggio", "image": "res://assets/cutscenes/level1-06-passaggio-gatte.png", "dialogue_layout": "side", "from_line": 5, "anchor": "apollo", "fov": 50, "duration": 10,
+       "from": [-5.5, 1.5, -7.5], "to": [-4.2, 1.7, -6.0], "look": [0, 1.2, -1]}
+    ]
+  },
+  "level1_parking_outro": {
+    "title": "Livello 1 · Il Parcheggio Perfetto",
+    "mode": "lines",
+    "dialogue": "parking_ending",
+    "lines": 2,
+    "shots": [
+      {"id": "sosta_perfetta", "from_line": 0, "anchor": "apollo", "fov": 50, "duration": 8,
+       "from": [-5.5, 1.5, -7.5], "to": [-4.2, 1.7, -6.0], "look": [0, 1.2, -1]},
+      {"id": "medaglia", "from_line": 1, "anchor": "apollo", "fov": 55, "duration": 8,
+       "from": [-4, 2.2, 6], "to": [-6, 4.5, 11], "look": [0, 1.2, -3]}
+    ]
+  }
+}

@@ -35,6 +35,10 @@ func run() -> void:
 		await frames(60)
 		check(main.vehicle.is_on_floor(), str(park.name) + ": partenza sul terreno")
 		check(main.world.playground.global_position.distance_to(main.world.geo(park.lat, park.lon)) < 0.01, str(park.name) + ": posizione geografica conservata")
+		if park.id == "madonna":
+			check(main.world.has_node("PiazzaMadonnaDelleGrazie/Autobloccanti") and main.world.has_node("SantuarioMadonnaDelleGrazie/CupolaRame"), "Piazza e santuario fotografici presenti anche nella gita")
+			check(main.world.playground.has_node("AreaGiochiFoto") and main.world.playground.scale == Vector3.ONE, "Recinto e giochi usano il perimetro mappato senza la vecchia scala del rettangolo")
+			check(main.world.madonna.stats.apartments == 2, "Entrambi i palazzi della piazza sono compresi nel diorama")
 		check(not main.world.playground.star.visible, "Stella nascosta prima della ricerca")
 		var playground: Node3D = main.world.playground
 		var fence_ray := PhysicsRayQueryParameters3D.create(playground.to_global(Vector3(10, 0.5, 0)), playground.to_global(Vector3(0, 0.5, 0)))
@@ -61,10 +65,16 @@ func run() -> void:
 		await frames(120)
 		Input.action_release("brake")
 		check(main.mission.finished and main.search_open and paused, "Sosta apre la ricerca, con Apollo fermo")
+		check(not main.world.get_node("Arrivo").visible, "Il fascio dell'arrivo non copre la vista dei giochi durante la ricerca")
 		if not main.search_open:
 			main.queue_free()
 			await process_frame
 			continue
+		if park.id == "madonna":
+			var view_origin: Vector3 = main.park_camera.global_position + main.park_camera.global_basis.x * main.park_camera.h_offset
+			var view_ray := PhysicsRayQueryParameters3D.create(view_origin, playground.star.global_position)
+			var obstruction: Dictionary = main.world.get_world_3d().direct_space_state.intersect_ray(view_ray)
+			check(obstruction.is_empty() or obstruction.collider.name != "EdificiCollisione", "La camera della ricerca vede il castello senza attraversare il tetto dei palazzi")
 		await capture("fase4-" + str(park.id) + "-ricerca")
 		var correct: int = main.world.playground.hiding_place
 		var count: int = main.park_rewards().size()
@@ -83,6 +93,7 @@ func run() -> void:
 		main.hud.show()
 		main.start()
 		check(not paused and not main.search_open and not main.world.playground.star.visible and main.vehicle.enabled, "Rigioca ripristina guida e nascondiglio")
+		check(main.world.get_node("Arrivo").visible, "Rigioca ripristina il segnale della sosta")
 		main.vehicle.position = main.mission.destination()
 		await frames(90)
 		main.search_place(correct)

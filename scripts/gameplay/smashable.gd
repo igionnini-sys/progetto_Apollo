@@ -45,4 +45,6 @@ func _process(delta: float) -> void:
 			piece.velocity = Vector3(piece.velocity.x * 0.5, absf(piece.velocity.y) * 0.3, piece.velocity.z * 0.5)
 			piece.spin *= 0.5
 	if age > 3.0:
-		queue_free()
+		# La missione tiene i riferimenti alle casse e le libera al riavvio: qui basta sparire.
+		hide()
+		set_process(false)

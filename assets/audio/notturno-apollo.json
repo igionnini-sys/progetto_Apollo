@@ -1,0 +1,4913 @@
+{
+  "title": "Notturno per Apollo",
+  "date": "2026-11-21",
+  "method": "Original composition and offline procedural piano synthesis",
+  "influence": "Romantic piano nocturne: cantabile line, extended arpeggios, chromatic harmony and gentle rubato; inspired by Rachmaninov and Liszt",
+  "provenance": "Original melody and performance; no existing compositions, recordings, samples, soundfonts or external generation service used",
+  "key": "D-flat major; B-flat minor middle section",
+  "meter": "3/4",
+  "tempo_bpm": 68,
+  "form": "A A-variation B A-reprise",
+  "bars": 64,
+  "duration_seconds": 170.57646258503402,
+  "sample_rate": 44100,
+  "channels": 2,
+  "seed": 20261121,
+  "note_count": 679,
+  "peak_dbfs": -1.500000020140368,
+  "rms_dbfs": -16.944510169743353,
+  "loop_seam_step": 0.001396678388118744,
+  "loop_method": "Circular overlap-add of piano release and stereo room tails; no silent end gap",
+  "files": [
+    "notturno-apollo.ogg",
+    "notturno-apollo.mid"
+  ],
+  "generator": "tools/generate_piano_music.py",
+  "harmony": [
+    "Dbmaj9",
+    "Ab/C",
+    "Bbm9",
+    "Fm/Ab",
+    "Gbmaj9",
+    "Db/F",
+    "Ebm9",
+    "Ab7",
+    "Dbmaj9",
+    "F7/A",
+    "Bbm9",
+    "Bbm/Ab",
+    "Gbmaj7",
+    "Ebm/Gb",
+    "Ab7",
+    "Db6",
+    "Dbmaj9",
+    "Ab/C",
+    "Bbm9",
+    "Fm/Ab",
+    "Gbmaj9",
+    "Db/F",
+    "Ebm9",
+    "Ab7",
+    "Dbmaj9",
+    "F7/A",
+    "Bbm9",
+    "Bbm/Ab",
+    "Gbmaj7",
+    "Ebm/Gb",
+    "Ab7",
+    "Db6",
+    "Bbm9",
+    "Ebm9",
+    "Ab7",
+    "Dbmaj7",
+    "Gbmaj9",
+    "C_halfdim",
+    "F7",
+    "Bbm9",
+    "Gbmaj7",
+    "Ddim7",
+    "Ebm9",
+    "Ab13",
+    "Fm/Ab",
+    "Gbmaj7",
+    "Ab7",
+    "Ab7",
+    "Dbmaj9",
+    "Ab/C",
+    "Bbm9",
+    "Fm/Ab",
+    "Gbmaj9",
+    "Db/F",
+    "Ebm9",
+    "Ab7",
+    "Dbmaj9",
+    "F7/A",
+    "Bbm9",
+    "Bbm/Ab",
+    "Gbmaj7",
+    "Ebm/Gb",
+    "Ab7",
+    "Db6"
+  ],
+  "bar_seconds": [
+    2.6470588235294117,
+    2.672383462435925,
+    2.693852654637345,
+    2.708197910239717,
+    2.7132352941176467,
+    2.708197910239717,
+    2.693852654637345,
+    2.8179716977300426,
+    2.6470588235294117,
+    2.6217341846228983,
+    2.6002649924214785,
+    2.585919736819106,
+    2.580882352941176,
+    2.585919736819106,
+    2.6002649924214785,
+    2.767322419917016,
+    2.6470588235294117,
+    2.672383462435925,
+    2.693852654637345,
+    2.708197910239717,
+    2.7132352941176467,
+    2.708197910239717,
+    2.693852654637345,
+    2.8179716977300426,
+    2.6470588235294117,
+    2.6217341846228983,
+    2.6002649924214785,
+    2.585919736819106,
+    2.580882352941176,
+    2.585919736819106,
+    2.600264992421478,
+    2.767322419917016,
+    2.6470588235294117,
+    2.672383462435925,
+    2.693852654637345,
+    2.708197910239717,
+    2.7132352941176467,
+    2.708197910239717,
+    2.693852654637345,
+    2.8179716977300426,
+    2.6470588235294117,
+    2.6217341846228983,
+    2.6002649924214785,
+    2.585919736819106,
+    2.580882352941176,
+    2.585919736819106,
+    2.600264992421478,
+    2.767322419917016,
+    2.6470588235294117,
+    2.672383462435925,
+    2.693852654637345,
+    2.708197910239717,
+    2.7132352941176467,
+    2.708197910239717,
+    2.693852654637345,
+    2.8179716977300426,
+    2.6470588235294117,
+    2.6217341846228983,
+    2.6002649924214785,
+    2.585919736819106,
+    2.580882352941176,
+    2.585919736819106,
+    2.600264992421478,
+    2.767322419917016
+  ],
+  "notes": [
+    {
+      "start": 0.0,
+      "duration": 2.7270588235294118,
+      "pitch": 37,
+      "velocity": 0.4001534260774763,
+      "hand": "bass"
+    },
+    {
+      "start": 0.0,
+      "duration": 2.7270588235294118,
+      "pitch": 56,
+      "velocity": 0.3202591167703713,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 0.04274807737588104,
+      "duration": 2.691764705882353,
+      "pitch": 49,
+      "velocity": 0.23237863305845322,
+      "hand": "bass"
+    },
+    {
+      "start": 0.08266979186578041,
+      "duration": 1.341764705882353,
+      "pitch": 77,
+      "velocity": 0.5393809572269628,
+      "hand": "melody"
+    },
+    {
+      "start": 0.4550931429575942,
+      "duration": 2.2726470588235292,
+      "pitch": 61,
+      "velocity": 0.22288298730921977,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 0.882825241267434,
+      "duration": 1.8447058823529412,
+      "pitch": 65,
+      "velocity": 0.24875089343721302,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 1.3332072566835858,
+      "duration": 1.390294117647059,
+      "pitch": 68,
+      "velocity": 0.2976353763356426,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 1.4106361850323277,
+      "duration": 0.45941176470588235,
+      "pitch": 75,
+      "velocity": 0.49490038166391054,
+      "hand": "melody"
+    },
+    {
+      "start": 1.764723159891552,
+      "duration": 0.9623529411764705,
+      "pitch": 65,
+      "velocity": 0.22518408838432563,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 1.8601178492713295,
+      "duration": 0.9005882352941176,
+      "pitch": 73,
+      "velocity": 0.4824315163340038,
+      "hand": "melody"
+    },
+    {
+      "start": 2.224065969370749,
+      "duration": 0.5079411764705881,
+      "pitch": 61,
+      "velocity": 0.24173230970503284,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 2.6470588235294117,
+      "duration": 2.752383462435925,
+      "pitch": 48,
+      "velocity": 0.3984256270754983,
+      "hand": "bass"
+    },
+    {
+      "start": 2.6470588235294117,
+      "duration": 2.752383462435925,
+      "pitch": 55,
+      "velocity": 0.3254836622269184,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 2.733968149987153,
+      "duration": 0.9084388733551366,
+      "pitch": 72,
+      "velocity": 0.5878372916193383,
+      "hand": "melody"
+    },
+    {
+      "start": 3.1070952972230748,
+      "duration": 2.2936243013844244,
+      "pitch": 60,
+      "velocity": 0.2600241296619037,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 3.535819072875464,
+      "duration": 1.8615889749572834,
+      "pitch": 63,
+      "velocity": 0.2337907630495767,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 3.621108205570256,
+      "duration": 0.9084388733551366,
+      "pitch": 75,
+      "velocity": 0.5130795029086115,
+      "hand": "melody"
+    },
+    {
+      "start": 3.9991544661030627,
+      "duration": 1.402829813905783,
+      "pitch": 68,
+      "velocity": 0.2912258349907096,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 4.434347522380848,
+      "duration": 0.9707944874786416,
+      "pitch": 63,
+      "velocity": 0.2687622216839898,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 4.521085573089387,
+      "duration": 0.9084388733551366,
+      "pitch": 80,
+      "velocity": 0.4982576898532103,
+      "hand": "melody"
+    },
+    {
+      "start": 4.88088869879308,
+      "duration": 0.5120353264271411,
+      "pitch": 60,
+      "velocity": 0.26911962490408314,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 5.319442285965337,
+      "duration": 2.773852654637345,
+      "pitch": 34,
+      "velocity": 0.3996265752871284,
+      "hand": "bass"
+    },
+    {
+      "start": 5.319442285965337,
+      "duration": 2.773852654637345,
+      "pitch": 53,
+      "velocity": 0.3061278695797053,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 5.351975033678316,
+      "duration": 2.7379346192421803,
+      "pitch": 46,
+      "velocity": 0.2309754030132465,
+      "hand": "bass"
+    },
+    {
+      "start": 5.410684503836198,
+      "duration": 0.9150943229375769,
+      "pitch": 77,
+      "velocity": 0.5797107779375053,
+      "hand": "melody"
+    },
+    {
+      "start": 5.784700236898575,
+      "duration": 2.3114079489246007,
+      "pitch": 56,
+      "velocity": 0.26753365844496685,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 6.214966668257924,
+      "duration": 1.87590176975823,
+      "pitch": 61,
+      "velocity": 0.24506964417283697,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 6.312630971126662,
+      "duration": 0.46611888049801947,
+      "pitch": 75,
+      "velocity": 0.5315873292945043,
+      "hand": "melody"
+    },
+    {
+      "start": 6.6743535792094155,
+      "duration": 1.413457064045486,
+      "pitch": 65,
+      "velocity": 0.3008624692075001,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 6.758801280895148,
+      "duration": 0.46611888049801947,
+      "pitch": 73,
+      "velocity": 0.5164644178567802,
+      "hand": "melody"
+    },
+    {
+      "start": 7.121612190736318,
+      "duration": 0.977950884879115,
+      "pitch": 61,
+      "velocity": 0.2702497091463359,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 7.208584290746569,
+      "duration": 0.9150943229375769,
+      "pitch": 72,
+      "velocity": 0.5146997412022735,
+      "hand": "melody"
+    },
+    {
+      "start": 7.582243538751656,
+      "duration": 0.5155061791663706,
+      "pitch": 56,
+      "velocity": 0.24176615073942925,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 8.013294940602682,
+      "duration": 2.788197910239717,
+      "pitch": 44,
+      "velocity": 0.4072490204343313,
+      "hand": "bass"
+    },
+    {
+      "start": 8.013294940602682,
+      "duration": 2.788197910239717,
+      "pitch": 53,
+      "velocity": 0.3186597956696558,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 8.103890285012987,
+      "duration": 1.8222739889208845,
+      "pitch": 68,
+      "velocity": 0.5891077358240644,
+      "hand": "melody"
+    },
+    {
+      "start": 8.485668310041214,
+      "duration": 2.3232906023152324,
+      "pitch": 56,
+      "velocity": 0.24855826847908755,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 8.911681995553117,
+      "duration": 1.8854652734931447,
+      "pitch": 60,
+      "velocity": 0.2386091731390849,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 9.380406176053976,
+      "duration": 1.42055796556866,
+      "pitch": 65,
+      "velocity": 0.29744153651309774,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 9.81998752465443,
+      "duration": 0.9827326367465723,
+      "pitch": 60,
+      "velocity": 0.27449943890295353,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 9.903527180791771,
+      "duration": 0.9195413521743122,
+      "pitch": 72,
+      "velocity": 0.5496357550200183,
+      "hand": "melody"
+    },
+    {
+      "start": 10.282361093751755,
+      "duration": 0.5178253288220874,
+      "pitch": 56,
+      "velocity": 0.2451451944888063,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 10.721492850842399,
+      "duration": 2.793235294117647,
+      "pitch": 42,
+      "velocity": 0.4234329881723553,
+      "hand": "bass"
+    },
+    {
+      "start": 10.721492850842399,
+      "duration": 2.793235294117647,
+      "pitch": 53,
+      "velocity": 0.3054281076671502,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 10.762518563816615,
+      "duration": 2.7570588235294116,
+      "pitch": 54,
+      "velocity": 0.2107673862902177,
+      "hand": "bass"
+    },
+    {
+      "start": 10.804849374580542,
+      "duration": 0.9211029411764704,
+      "pitch": 70,
+      "velocity": 0.593881673786051,
+      "hand": "melody"
+    },
+    {
+      "start": 11.190911829655382,
+      "duration": 2.3274632352941174,
+      "pitch": 58,
+      "velocity": 0.2686278352642041,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 11.63001058707244,
+      "duration": 1.8888235294117646,
+      "pitch": 61,
+      "velocity": 0.26596451327097725,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 11.717900179338512,
+      "duration": 0.9211029411764704,
+      "pitch": 73,
+      "velocity": 0.5508550304250843,
+      "hand": "melody"
+    },
+    {
+      "start": 12.092052720283801,
+      "duration": 1.4230514705882353,
+      "pitch": 65,
+      "velocity": 0.33861348595292173,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 12.533049536375973,
+      "duration": 0.9844117647058822,
+      "pitch": 61,
+      "velocity": 0.26046316379357126,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 12.618978270509652,
+      "duration": 0.9211029411764704,
+      "pitch": 77,
+      "velocity": 0.5242772289155744,
+      "hand": "melody"
+    },
+    {
+      "start": 12.989636174882675,
+      "duration": 0.5186397058823528,
+      "pitch": 58,
+      "velocity": 0.25777671240695726,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 13.434728144960046,
+      "duration": 2.788197910239717,
+      "pitch": 41,
+      "velocity": 0.4445249975597192,
+      "hand": "bass"
+    },
+    {
+      "start": 13.434728144960046,
+      "duration": 2.788197910239717,
+      "pitch": 56,
+      "velocity": 0.3249513375642393,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 13.521501256988218,
+      "duration": 1.3709076705475984,
+      "pitch": 80,
+      "velocity": 0.6075793659030658,
+      "hand": "melody"
+    },
+    {
+      "start": 13.892555192919232,
+      "duration": 2.3232906023152324,
+      "pitch": 61,
+      "velocity": 0.26357528586564566,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 14.340090476579213,
+      "duration": 1.8854652734931447,
+      "pitch": 65,
+      "velocity": 0.2606996834332864,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 14.807744174526274,
+      "duration": 1.42055796556866,
+      "pitch": 68,
+      "velocity": 0.3061558736926433,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 14.886400825471819,
+      "duration": 0.4681750338010261,
+      "pitch": 77,
+      "velocity": 0.5273026313096191,
+      "hand": "melody"
+    },
+    {
+      "start": 15.247139592528393,
+      "duration": 0.9827326367465723,
+      "pitch": 65,
+      "velocity": 0.23976360544349284,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 15.33366823103882,
+      "duration": 0.9195413521743122,
+      "pitch": 73,
+      "velocity": 0.5320452575655805,
+      "hand": "melody"
+    },
+    {
+      "start": 15.710391767857852,
+      "duration": 0.5178253288220874,
+      "pitch": 61,
+      "velocity": 0.2818333971122637,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 16.142926055199762,
+      "duration": 2.773852654637345,
+      "pitch": 39,
+      "velocity": 0.39276798446806455,
+      "hand": "bass"
+    },
+    {
+      "start": 16.142926055199762,
+      "duration": 2.773852654637345,
+      "pitch": 54,
+      "velocity": 0.3308851760962125,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 16.18292951589008,
+      "duration": 2.7379346192421803,
+      "pitch": 51,
+      "velocity": 0.20960386740333764,
+      "hand": "bass"
+    },
+    {
+      "start": 16.236935454753706,
+      "duration": 0.9150943229375769,
+      "pitch": 75,
+      "velocity": 0.5667136041711665,
+      "hand": "melody"
+    },
+    {
+      "start": 16.604839578936197,
+      "duration": 2.3114079489246007,
+      "pitch": 58,
+      "velocity": 0.2571677383106726,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 17.04412088244463,
+      "duration": 1.87590176975823,
+      "pitch": 61,
+      "velocity": 0.2630562729148605,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 17.12468216836195,
+      "duration": 0.9150943229375769,
+      "pitch": 77,
+      "velocity": 0.5484043450793233,
+      "hand": "melody"
+    },
+    {
+      "start": 17.503898174600046,
+      "duration": 1.413457064045486,
+      "pitch": 65,
+      "velocity": 0.2934038889132476,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 17.93786970475371,
+      "duration": 0.977950884879115,
+      "pitch": 61,
+      "velocity": 0.26665677593084863,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 18.026600462413473,
+      "duration": 0.9150943229375769,
+      "pitch": 78,
+      "velocity": 0.5247100942162474,
+      "hand": "melody"
+    },
+    {
+      "start": 18.402031358374064,
+      "duration": 0.5155061791663706,
+      "pitch": 58,
+      "velocity": 0.23834169795085391,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 18.836778709837105,
+      "duration": 2.8979716977300427,
+      "pitch": 44,
+      "velocity": 0.3833568979680969,
+      "hand": "bass"
+    },
+    {
+      "start": 18.836778709837105,
+      "duration": 2.8979716977300427,
+      "pitch": 54,
+      "velocity": 0.3287568739774593,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 18.923697471815345,
+      "duration": 1.423233175917987,
+      "pitch": 77,
+      "velocity": 0.5684133026007923,
+      "hand": "melody"
+    },
+    {
+      "start": 19.32248369407886,
+      "duration": 2.414219889619719,
+      "pitch": 60,
+      "velocity": 0.2558353349109013,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 19.781685690112038,
+      "duration": 1.9586477984866952,
+      "pitch": 63,
+      "velocity": 0.22722259768714181,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 20.253149230391756,
+      "duration": 1.4748959903763714,
+      "pitch": 68,
+      "velocity": 0.287691341364319,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 20.33817866856213,
+      "duration": 0.48390927667463945,
+      "pitch": 75,
+      "velocity": 0.531468235377723,
+      "hand": "melody"
+    },
+    {
+      "start": 20.714606446296983,
+      "duration": 1.0193238992433475,
+      "pitch": 63,
+      "velocity": 0.2634921723380007,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 20.722598315925108,
+      "duration": 0.7844929244325106,
+      "pitch": 63,
+      "velocity": 0.2282445737808728,
+      "hand": "inner"
+    },
+    {
+      "start": 20.807129965467794,
+      "duration": 0.9535712262963132,
+      "pitch": 72,
+      "velocity": 0.5134289026520413,
+      "hand": "melody"
+    },
+    {
+      "start": 21.19434593437442,
+      "duration": 0.5355720911330234,
+      "pitch": 60,
+      "velocity": 0.23327228871246358,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 21.65475040756715,
+      "duration": 2.7270588235294118,
+      "pitch": 37,
+      "velocity": 0.3820129420161117,
+      "hand": "bass"
+    },
+    {
+      "start": 21.65475040756715,
+      "duration": 2.7270588235294118,
+      "pitch": 56,
+      "velocity": 0.30020702912615504,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 21.693565496783823,
+      "duration": 2.691764705882353,
+      "pitch": 49,
+      "velocity": 0.21314095773316608,
+      "hand": "bass"
+    },
+    {
+      "start": 21.74369335084792,
+      "duration": 1.7829411764705883,
+      "pitch": 73,
+      "velocity": 0.5509494340532841,
+      "hand": "melody"
+    },
+    {
+      "start": 22.11197311758969,
+      "duration": 2.2726470588235292,
+      "pitch": 61,
+      "velocity": 0.2529732438028212,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 22.536310862336776,
+      "duration": 1.8447058823529412,
+      "pitch": 65,
+      "velocity": 0.2514162050822057,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 22.99119263215109,
+      "duration": 1.390294117647059,
+      "pitch": 68,
+      "velocity": 0.2729841568226151,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 23.426667148751214,
+      "duration": 0.9623529411764705,
+      "pitch": 65,
+      "velocity": 0.26065691763144055,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 23.50069984735865,
+      "duration": 0.9005882352941176,
+      "pitch": 77,
+      "velocity": 0.49404266921710094,
+      "hand": "melody"
+    },
+    {
+      "start": 23.86775574323011,
+      "duration": 0.5079411764705881,
+      "pitch": 61,
+      "velocity": 0.26329098574318355,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 24.301809231096563,
+      "duration": 2.7017341846228984,
+      "pitch": 45,
+      "velocity": 0.38899360261387983,
+      "hand": "bass"
+    },
+    {
+      "start": 24.301809231096563,
+      "duration": 2.7017341846228984,
+      "pitch": 53,
+      "velocity": 0.31249517122711146,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 24.39121927341801,
+      "duration": 0.8927375972330984,
+      "pitch": 75,
+      "velocity": 0.5315803025589432,
+      "hand": "melody"
+    },
+    {
+      "start": 24.75959132604376,
+      "duration": 2.251669816262634,
+      "pitch": 57,
+      "velocity": 0.21817497321906246,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 25.176032568206256,
+      "duration": 1.827822789748599,
+      "pitch": 60,
+      "velocity": 0.2366026133341556,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 25.25830582201371,
+      "duration": 0.8927375972330984,
+      "pitch": 72,
+      "velocity": 0.5111734328504371,
+      "hand": "melody"
+    },
+    {
+      "start": 25.619963720362403,
+      "duration": 1.377758421388335,
+      "pitch": 63,
+      "velocity": 0.2722879164091146,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 26.043330685031954,
+      "duration": 0.9539113948742994,
+      "pitch": 60,
+      "velocity": 0.22035967249564098,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 26.140060506625737,
+      "duration": 0.8927375972330984,
+      "pitch": 69,
+      "velocity": 0.5046926006291367,
+      "hand": "melody"
+    },
+    {
+      "start": 26.492873527558235,
+      "duration": 0.5038470265140351,
+      "pitch": 57,
+      "velocity": 0.2627621965474626,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 26.92354341571946,
+      "duration": 2.6802649924214785,
+      "pitch": 34,
+      "velocity": 0.37606301676413506,
+      "hand": "bass"
+    },
+    {
+      "start": 26.92354341571946,
+      "duration": 2.6802649924214785,
+      "pitch": 53,
+      "velocity": 0.3064377110723307,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 26.963173975689013,
+      "duration": 2.6455947925225254,
+      "pitch": 46,
+      "velocity": 0.2275315849734737,
+      "hand": "bass"
+    },
+    {
+      "start": 27.00404878120836,
+      "duration": 1.3194596463875714,
+      "pitch": 70,
+      "velocity": 0.52171171434786,
+      "hand": "melody"
+    },
+    {
+      "start": 27.369907977113492,
+      "duration": 2.233886168722458,
+      "pitch": 56,
+      "velocity": 0.2190641047903985,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 27.794055863388525,
+      "duration": 1.8135099949476523,
+      "pitch": 61,
+      "velocity": 0.25541715455057545,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 28.23895243054463,
+      "duration": 1.367131171248632,
+      "pitch": 65,
+      "velocity": 0.2614187754811209,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 28.30411453845137,
+      "duration": 0.45270464891374523,
+      "pitch": 73,
+      "velocity": 0.4573384135428422,
+      "hand": "melody"
+    },
+    {
+      "start": 28.661788268445765,
+      "duration": 0.9467549974738261,
+      "pitch": 61,
+      "velocity": 0.24447655445562794,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 28.75103413885667,
+      "duration": 0.8860821476506582,
+      "pitch": 77,
+      "velocity": 0.45590955693231955,
+      "hand": "melody"
+    },
+    {
+      "start": 29.095603758654377,
+      "duration": 0.5003761737748056,
+      "pitch": 56,
+      "velocity": 0.2105976825092566,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 29.52380840814094,
+      "duration": 2.665919736819106,
+      "pitch": 44,
+      "velocity": 0.34873719856900004,
+      "hand": "bass"
+    },
+    {
+      "start": 29.52380840814094,
+      "duration": 2.665919736819106,
+      "pitch": 53,
+      "velocity": 0.2702311962013478,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 29.609251152375037,
+      "duration": 0.8816351184139227,
+      "pitch": 75,
+      "velocity": 0.5446020310103031,
+      "hand": "melody"
+    },
+    {
+      "start": 29.974328335804632,
+      "duration": 2.222003515331826,
+      "pitch": 56,
+      "velocity": 0.2315822450552726,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 30.378369772805655,
+      "duration": 1.8039464912127372,
+      "pitch": 58,
+      "velocity": 0.24623679877985916,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 30.475557697466446,
+      "duration": 0.8816351184139227,
+      "pitch": 73,
+      "velocity": 0.474290752864123,
+      "hand": "melody"
+    },
+    {
+      "start": 30.833122753337346,
+      "duration": 1.3600302697254574,
+      "pitch": 61,
+      "velocity": 0.26977068038771335,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 31.24292436529412,
+      "duration": 0.9419732456063685,
+      "pitch": 58,
+      "velocity": 0.24875089167431474,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 31.32791255707748,
+      "duration": 0.8816351184139227,
+      "pitch": 72,
+      "velocity": 0.4881415784433258,
+      "hand": "melody"
+    },
+    {
+      "start": 31.69744093282413,
+      "duration": 0.49805702411908864,
+      "pitch": 56,
+      "velocity": 0.20617020842287012,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 32.109728144960044,
+      "duration": 2.6608823529411763,
+      "pitch": 42,
+      "velocity": 0.3603062709673128,
+      "hand": "bass"
+    },
+    {
+      "start": 32.109728144960044,
+      "duration": 2.6608823529411763,
+      "pitch": 54,
+      "velocity": 0.2943218932971801,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 32.142066791007146,
+      "duration": 2.626470588235294,
+      "pitch": 54,
+      "velocity": 0.2103502238288017,
+      "hand": "bass"
+    },
+    {
+      "start": 32.190521252235214,
+      "duration": 0.8800735294117645,
+      "pitch": 70,
+      "velocity": 0.49852341005789796,
+      "hand": "melody"
+    },
+    {
+      "start": 32.55763601173408,
+      "duration": 2.217830882352941,
+      "pitch": 58,
+      "velocity": 0.21206953912393373,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 32.97057577885272,
+      "duration": 1.8005882352941176,
+      "pitch": 61,
+      "velocity": 0.22314321345101837,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 33.05595066615911,
+      "duration": 0.8800735294117645,
+      "pitch": 77,
+      "velocity": 0.4794912717145752,
+      "hand": "melody"
+    },
+    {
+      "start": 33.40515989396834,
+      "duration": 1.3575367647058825,
+      "pitch": 65,
+      "velocity": 0.2688045560912837,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 33.83098774624296,
+      "duration": 0.9402941176470587,
+      "pitch": 61,
+      "velocity": 0.2437197838278729,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 33.92406805791963,
+      "duration": 0.8800735294117645,
+      "pitch": 80,
+      "velocity": 0.4668647866485625,
+      "hand": "melody"
+    },
+    {
+      "start": 34.26790950245071,
+      "duration": 0.49724264705882343,
+      "pitch": 58,
+      "velocity": 0.24382965849658983,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 34.69061049790122,
+      "duration": 2.665919736819106,
+      "pitch": 42,
+      "velocity": 0.34605670433845565,
+      "hand": "bass"
+    },
+    {
+      "start": 34.69061049790122,
+      "duration": 2.665919736819106,
+      "pitch": 54,
+      "velocity": 0.26773177764926936,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 34.77766694970902,
+      "duration": 1.312621741217107,
+      "pitch": 78,
+      "velocity": 0.5151406750998722,
+      "hand": "melody"
+    },
+    {
+      "start": 35.13053484548808,
+      "duration": 2.222003515331826,
+      "pitch": 58,
+      "velocity": 0.23274834476541176,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 35.54508470422625,
+      "duration": 1.8039464912127372,
+      "pitch": 63,
+      "velocity": 0.23041433126718155,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 36.00291685558414,
+      "duration": 1.3600302697254574,
+      "pitch": 66,
+      "velocity": 0.2717379504955424,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 36.06404606244235,
+      "duration": 0.4506484956107385,
+      "pitch": 77,
+      "velocity": 0.496113790812274,
+      "hand": "melody"
+    },
+    {
+      "start": 36.412752496686736,
+      "duration": 0.9419732456063685,
+      "pitch": 63,
+      "velocity": 0.23595385088941945,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 36.505986062379144,
+      "duration": 0.8816351184139227,
+      "pitch": 75,
+      "velocity": 0.4752232100096298,
+      "hand": "melody"
+    },
+    {
+      "start": 36.8598032612417,
+      "duration": 0.49805702411908864,
+      "pitch": 58,
+      "velocity": 0.2465123787213862,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 37.276530234720326,
+      "duration": 2.6802649924214785,
+      "pitch": 44,
+      "velocity": 0.3649533236492253,
+      "hand": "bass"
+    },
+    {
+      "start": 37.276530234720326,
+      "duration": 2.6802649924214785,
+      "pitch": 54,
+      "velocity": 0.2962451024265417,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 37.30532793076853,
+      "duration": 2.6455947925225254,
+      "pitch": 56,
+      "velocity": 0.2219921618386513,
+      "hand": "bass"
+    },
+    {
+      "start": 37.36512110806197,
+      "duration": 0.8860821476506582,
+      "pitch": 73,
+      "velocity": 0.539368324352122,
+      "hand": "melody"
+    },
+    {
+      "start": 37.71938111876527,
+      "duration": 2.233886168722458,
+      "pitch": 60,
+      "velocity": 0.22429437324308582,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 38.14156997018837,
+      "duration": 1.8135099949476523,
+      "pitch": 63,
+      "velocity": 0.25167958866586454,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 38.224891350321194,
+      "duration": 0.8860821476506582,
+      "pitch": 72,
+      "velocity": 0.4885192284363594,
+      "hand": "melody"
+    },
+    {
+      "start": 38.586132773998386,
+      "duration": 1.367131171248632,
+      "pitch": 68,
+      "velocity": 0.2771755605289074,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 39.00636966567808,
+      "duration": 0.9467549974738261,
+      "pitch": 63,
+      "velocity": 0.23904594035750173,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 39.090138304753154,
+      "duration": 0.8860821476506582,
+      "pitch": 70,
+      "velocity": 0.4959363210664034,
+      "hand": "melody"
+    },
+    {
+      "start": 39.450025571898166,
+      "duration": 0.5003761737748056,
+      "pitch": 60,
+      "velocity": 0.25595233055400596,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 39.876795227141805,
+      "duration": 2.847322419917016,
+      "pitch": 37,
+      "velocity": 0.3892793036956036,
+      "hand": "bass"
+    },
+    {
+      "start": 39.876795227141805,
+      "duration": 2.847322419917016,
+      "pitch": 56,
+      "velocity": 0.3011677392547891,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 39.97552789671498,
+      "duration": 1.8603107568132802,
+      "pitch": 68,
+      "velocity": 0.5326159263929663,
+      "hand": "melody"
+    },
+    {
+      "start": 40.34989946751789,
+      "duration": 2.372265404497928,
+      "pitch": 58,
+      "velocity": 0.2131386472309096,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 40.80409108466088,
+      "duration": 1.9248816132780107,
+      "pitch": 61,
+      "velocity": 0.24581803529964824,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 41.28187387435859,
+      "duration": 1.449824597858923,
+      "pitch": 65,
+      "velocity": 0.30633596900266574,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 41.72015872169694,
+      "duration": 0.7718306049792539,
+      "pitch": 61,
+      "velocity": 0.22385027455376422,
+      "hand": "inner"
+    },
+    {
+      "start": 41.72125000996051,
+      "duration": 1.0024408066390054,
+      "pitch": 61,
+      "velocity": 0.2174517966497802,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 42.202481535902635,
+      "duration": 0.5273837912199174,
+      "pitch": 58,
+      "velocity": 0.2420177993403446,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 42.64411764705882,
+      "duration": 2.7270588235294118,
+      "pitch": 37,
+      "velocity": 0.4144956877792021,
+      "hand": "bass"
+    },
+    {
+      "start": 42.64411764705882,
+      "duration": 2.7270588235294118,
+      "pitch": 56,
+      "velocity": 0.30481491888545087,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 42.68223050415332,
+      "duration": 2.691764705882353,
+      "pitch": 49,
+      "velocity": 0.2520278706457796,
+      "hand": "bass"
+    },
+    {
+      "start": 42.73491069189235,
+      "duration": 1.341764705882353,
+      "pitch": 77,
+      "velocity": 0.5792068667391479,
+      "hand": "melody"
+    },
+    {
+      "start": 43.102011350736156,
+      "duration": 2.2726470588235292,
+      "pitch": 61,
+      "velocity": 0.24609677902169474,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 43.52589340174178,
+      "duration": 1.8447058823529412,
+      "pitch": 65,
+      "velocity": 0.28062749926020086,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 43.98130068627983,
+      "duration": 1.390294117647059,
+      "pitch": 68,
+      "velocity": 0.3007127356766284,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 44.05135716009935,
+      "duration": 0.45941176470588235,
+      "pitch": 75,
+      "velocity": 0.5588882776485402,
+      "hand": "melody"
+    },
+    {
+      "start": 44.4107532788357,
+      "duration": 0.9623529411764705,
+      "pitch": 65,
+      "velocity": 0.2723115207728943,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 44.49415865870428,
+      "duration": 0.9005882352941176,
+      "pitch": 73,
+      "velocity": 0.5395145400067536,
+      "hand": "melody"
+    },
+    {
+      "start": 44.86044212462289,
+      "duration": 0.5079411764705881,
+      "pitch": 61,
+      "velocity": 0.23568563691265923,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 45.29117647058823,
+      "duration": 2.752383462435925,
+      "pitch": 48,
+      "velocity": 0.4112610810578781,
+      "hand": "bass"
+    },
+    {
+      "start": 45.29117647058823,
+      "duration": 2.752383462435925,
+      "pitch": 55,
+      "velocity": 0.3393164666838858,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 45.386814407738335,
+      "duration": 0.9084388733551366,
+      "pitch": 72,
+      "velocity": 0.6178424225092721,
+      "hand": "melody"
+    },
+    {
+      "start": 45.742855440434326,
+      "duration": 2.2936243013844244,
+      "pitch": 60,
+      "velocity": 0.24630376337182797,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 46.1849949717073,
+      "duration": 1.8615889749572834,
+      "pitch": 63,
+      "velocity": 0.25056129168947705,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 46.27255144059748,
+      "duration": 0.9084388733551366,
+      "pitch": 75,
+      "velocity": 0.568234941028237,
+      "hand": "melody"
+    },
+    {
+      "start": 46.640088276778634,
+      "duration": 1.402829813905783,
+      "pitch": 68,
+      "velocity": 0.3187745143081316,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 47.065819458608026,
+      "duration": 0.9707944874786416,
+      "pitch": 63,
+      "velocity": 0.2462805046306075,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 47.15435239233058,
+      "duration": 0.9084388733551366,
+      "pitch": 80,
+      "velocity": 0.5546430864768132,
+      "hand": "melody"
+    },
+    {
+      "start": 47.52738105066668,
+      "duration": 0.5120353264271411,
+      "pitch": 60,
+      "velocity": 0.2724949121532265,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 47.96355993302416,
+      "duration": 2.773852654637345,
+      "pitch": 34,
+      "velocity": 0.4469945987827425,
+      "hand": "bass"
+    },
+    {
+      "start": 47.96355993302416,
+      "duration": 2.773852654637345,
+      "pitch": 53,
+      "velocity": 0.3351336356847193,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 47.99742034561188,
+      "duration": 2.7379346192421803,
+      "pitch": 46,
+      "velocity": 0.25395110572079127,
+      "hand": "bass"
+    },
+    {
+      "start": 48.05860529294217,
+      "duration": 0.9150943229375769,
+      "pitch": 77,
+      "velocity": 0.6172676656386744,
+      "hand": "melody"
+    },
+    {
+      "start": 48.43321564716233,
+      "duration": 2.3114079489246007,
+      "pitch": 56,
+      "velocity": 0.2529739136194065,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 48.86878564011231,
+      "duration": 1.87590176975823,
+      "pitch": 61,
+      "velocity": 0.24981668727376322,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 48.95165662880982,
+      "duration": 0.46611888049801947,
+      "pitch": 75,
+      "velocity": 0.5911797405674838,
+      "hand": "melody"
+    },
+    {
+      "start": 49.32913206328241,
+      "duration": 1.413457064045486,
+      "pitch": 65,
+      "velocity": 0.3362250824233043,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 49.39379532030426,
+      "duration": 0.46611888049801947,
+      "pitch": 73,
+      "velocity": 0.5716006796149158,
+      "hand": "melody"
+    },
+    {
+      "start": 49.76338693070476,
+      "duration": 0.977950884879115,
+      "pitch": 61,
+      "velocity": 0.2914718956476776,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 49.8420838497143,
+      "duration": 0.9150943229375769,
+      "pitch": 72,
+      "velocity": 0.5892172199801551,
+      "hand": "melody"
+    },
+    {
+      "start": 50.2205780938759,
+      "duration": 0.5155061791663706,
+      "pitch": 56,
+      "velocity": 0.25579522904140983,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 50.657412587661504,
+      "duration": 2.788197910239717,
+      "pitch": 44,
+      "velocity": 0.4328739550418622,
+      "hand": "bass"
+    },
+    {
+      "start": 50.657412587661504,
+      "duration": 2.788197910239717,
+      "pitch": 53,
+      "velocity": 0.3565972045616509,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 50.752882771421085,
+      "duration": 1.8222739889208845,
+      "pitch": 68,
+      "velocity": 0.6338611556791118,
+      "hand": "melody"
+    },
+    {
+      "start": 51.118708722746184,
+      "duration": 2.3232906023152324,
+      "pitch": 56,
+      "velocity": 0.29831572579108057,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 51.554534086612925,
+      "duration": 1.8854652734931447,
+      "pitch": 60,
+      "velocity": 0.2844273914839081,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 52.02664575488228,
+      "duration": 1.42055796556866,
+      "pitch": 68,
+      "velocity": 0.3245124451160269,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 52.459104644003745,
+      "duration": 0.9827326367465723,
+      "pitch": 65,
+      "velocity": 0.2949939848728857,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 52.54612517447141,
+      "duration": 0.9195413521743122,
+      "pitch": 72,
+      "velocity": 0.5928685197724631,
+      "hand": "melody"
+    },
+    {
+      "start": 52.93328453304158,
+      "duration": 0.5178253288220874,
+      "pitch": 56,
+      "velocity": 0.26636214981719214,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 53.36561049790122,
+      "duration": 2.793235294117647,
+      "pitch": 42,
+      "velocity": 0.4290551337083296,
+      "hand": "bass"
+    },
+    {
+      "start": 53.36561049790122,
+      "duration": 2.793235294117647,
+      "pitch": 53,
+      "velocity": 0.32013436115148997,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 53.40182975343329,
+      "duration": 2.7570588235294116,
+      "pitch": 54,
+      "velocity": 0.2716475718499304,
+      "hand": "bass"
+    },
+    {
+      "start": 53.45935012108954,
+      "duration": 0.1613970588235294,
+      "pitch": 68,
+      "velocity": 0.3112068118449809,
+      "hand": "melody"
+    },
+    {
+      "start": 53.561587564828486,
+      "duration": 0.9211029411764704,
+      "pitch": 70,
+      "velocity": 0.6222005903406432,
+      "hand": "melody"
+    },
+    {
+      "start": 53.82515825327291,
+      "duration": 2.3274632352941174,
+      "pitch": 58,
+      "velocity": 0.2693643417331605,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 54.263121782970295,
+      "duration": 1.8888235294117646,
+      "pitch": 61,
+      "velocity": 0.27475108600758913,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 54.366366798461584,
+      "duration": 0.9211029411764704,
+      "pitch": 73,
+      "velocity": 0.6029568892246564,
+      "hand": "melody"
+    },
+    {
+      "start": 54.74370468545281,
+      "duration": 1.4230514705882353,
+      "pitch": 65,
+      "velocity": 0.31894298800824866,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 55.17376849751878,
+      "duration": 0.9844117647058822,
+      "pitch": 61,
+      "velocity": 0.30183810431402563,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 55.25995845956414,
+      "duration": 0.9211029411764704,
+      "pitch": 77,
+      "velocity": 0.5666678393548596,
+      "hand": "melody"
+    },
+    {
+      "start": 55.637755912079825,
+      "duration": 0.5186397058823528,
+      "pitch": 58,
+      "velocity": 0.26280116638738565,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 56.07884579201887,
+      "duration": 2.788197910239717,
+      "pitch": 41,
+      "velocity": 0.4284094827419916,
+      "hand": "bass"
+    },
+    {
+      "start": 56.07884579201887,
+      "duration": 2.788197910239717,
+      "pitch": 56,
+      "velocity": 0.320667244559763,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 56.17388142519506,
+      "duration": 1.3709076705475984,
+      "pitch": 80,
+      "velocity": 0.6481044068553671,
+      "hand": "melody"
+    },
+    {
+      "start": 56.539093288996504,
+      "duration": 2.3232906023152324,
+      "pitch": 61,
+      "velocity": 0.2737812227892935,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 56.977958940421026,
+      "duration": 1.8854652734931447,
+      "pitch": 65,
+      "velocity": 0.29276551120465316,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 57.444297256948325,
+      "duration": 1.42055796556866,
+      "pitch": 68,
+      "velocity": 0.3149194199767723,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 57.52737850839219,
+      "duration": 0.4681750338010261,
+      "pitch": 77,
+      "velocity": 0.6009297364965066,
+      "hand": "melody"
+    },
+    {
+      "start": 57.88155231664908,
+      "duration": 0.9827326367465723,
+      "pitch": 65,
+      "velocity": 0.29974918564078873,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 57.9710127992925,
+      "duration": 0.9195413521743122,
+      "pitch": 73,
+      "velocity": 0.596648275668365,
+      "hand": "melody"
+    },
+    {
+      "start": 58.35181606558068,
+      "duration": 0.5178253288220874,
+      "pitch": 61,
+      "velocity": 0.26362985374688863,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 58.787043702258586,
+      "duration": 2.773852654637345,
+      "pitch": 39,
+      "velocity": 0.4639497989510547,
+      "hand": "bass"
+    },
+    {
+      "start": 58.787043702258586,
+      "duration": 2.773852654637345,
+      "pitch": 54,
+      "velocity": 0.349145945929282,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 58.82861647863775,
+      "duration": 2.7379346192421803,
+      "pitch": 51,
+      "velocity": 0.23300425121219182,
+      "hand": "bass"
+    },
+    {
+      "start": 58.87971988014936,
+      "duration": 0.9150943229375769,
+      "pitch": 75,
+      "velocity": 0.6170655679216626,
+      "hand": "melody"
+    },
+    {
+      "start": 59.25489183230922,
+      "duration": 2.3114079489246007,
+      "pitch": 58,
+      "velocity": 0.250844265886351,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 59.69269334707421,
+      "duration": 1.87590176975823,
+      "pitch": 61,
+      "velocity": 0.2603817222596171,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 59.77783345765271,
+      "duration": 0.9150943229375769,
+      "pitch": 77,
+      "velocity": 0.5517535996078236,
+      "hand": "melody"
+    },
+    {
+      "start": 60.15442867182494,
+      "duration": 1.413457064045486,
+      "pitch": 65,
+      "velocity": 0.3418901370806916,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 60.58119317829973,
+      "duration": 0.977950884879115,
+      "pitch": 61,
+      "velocity": 0.2617646732472777,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 60.664769338188414,
+      "duration": 0.9150943229375769,
+      "pitch": 78,
+      "velocity": 0.5632364366445974,
+      "hand": "melody"
+    },
+    {
+      "start": 61.03805904272905,
+      "duration": 0.5155061791663706,
+      "pitch": 58,
+      "velocity": 0.2805287032110871,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 61.48089635689593,
+      "duration": 2.8979716977300427,
+      "pitch": 44,
+      "velocity": 0.44570778882234857,
+      "hand": "bass"
+    },
+    {
+      "start": 61.48089635689593,
+      "duration": 2.8979716977300427,
+      "pitch": 54,
+      "velocity": 0.30510682768379555,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 61.57766361645388,
+      "duration": 1.423233175917987,
+      "pitch": 77,
+      "velocity": 0.596666051472283,
+      "hand": "melody"
+    },
+    {
+      "start": 61.965189281400306,
+      "duration": 2.414219889619719,
+      "pitch": 60,
+      "velocity": 0.2647098406943232,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 62.42469222753953,
+      "duration": 1.9586477984866952,
+      "pitch": 63,
+      "velocity": 0.24787841376805192,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 62.901974518738406,
+      "duration": 1.4748959903763714,
+      "pitch": 72,
+      "velocity": 0.31000959836761777,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 62.9844648174342,
+      "duration": 0.48390927667463945,
+      "pitch": 75,
+      "velocity": 0.5702847588803618,
+      "hand": "melody"
+    },
+    {
+      "start": 63.36021672618939,
+      "duration": 0.7844929244325106,
+      "pitch": 63,
+      "velocity": 0.23680448014212363,
+      "hand": "inner"
+    },
+    {
+      "start": 63.36411535643442,
+      "duration": 1.0193238992433475,
+      "pitch": 68,
+      "velocity": 0.24874863609103723,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 63.45961205151959,
+      "duration": 0.9535712262963132,
+      "pitch": 72,
+      "velocity": 0.5331345724231313,
+      "hand": "melody"
+    },
+    {
+      "start": 63.84856462853463,
+      "duration": 0.5355720911330234,
+      "pitch": 60,
+      "velocity": 0.2865338701496459,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 64.29886805462597,
+      "duration": 2.7270588235294118,
+      "pitch": 37,
+      "velocity": 0.43650630113298106,
+      "hand": "bass"
+    },
+    {
+      "start": 64.29886805462597,
+      "duration": 2.7270588235294118,
+      "pitch": 56,
+      "velocity": 0.3125544897423388,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 64.34075054325888,
+      "duration": 2.691764705882353,
+      "pitch": 49,
+      "velocity": 0.22069019804170792,
+      "hand": "bass"
+    },
+    {
+      "start": 64.38964751028516,
+      "duration": 0.15941176470588236,
+      "pitch": 71,
+      "velocity": 0.32379273696481764,
+      "hand": "melody"
+    },
+    {
+      "start": 64.49001204536927,
+      "duration": 1.7829411764705883,
+      "pitch": 73,
+      "velocity": 0.5789408705455129,
+      "hand": "melody"
+    },
+    {
+      "start": 64.74816946220469,
+      "duration": 2.2726470588235292,
+      "pitch": 61,
+      "velocity": 0.2751714172278411,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 65.17380225410542,
+      "duration": 1.8447058823529412,
+      "pitch": 65,
+      "velocity": 0.27223554066605005,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 65.64102247426658,
+      "duration": 1.390294117647059,
+      "pitch": 68,
+      "velocity": 0.3238975799507412,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 66.0676338834981,
+      "duration": 0.9623529411764705,
+      "pitch": 65,
+      "velocity": 0.2757930322937663,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 66.15231537104009,
+      "duration": 0.9005882352941176,
+      "pitch": 77,
+      "velocity": 0.5281346829273766,
+      "hand": "melody"
+    },
+    {
+      "start": 66.5180715152857,
+      "duration": 0.5079411764705881,
+      "pitch": 61,
+      "velocity": 0.24784959940022777,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 66.94592687815538,
+      "duration": 2.7017341846228984,
+      "pitch": 45,
+      "velocity": 0.4184242576357232,
+      "hand": "bass"
+    },
+    {
+      "start": 66.94592687815538,
+      "duration": 2.7017341846228984,
+      "pitch": 53,
+      "velocity": 0.3063734243935557,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 67.03299541209856,
+      "duration": 0.8927375972330984,
+      "pitch": 75,
+      "velocity": 0.5736641319077481,
+      "hand": "melody"
+    },
+    {
+      "start": 67.40052559230266,
+      "duration": 2.251669816262634,
+      "pitch": 57,
+      "velocity": 0.2387948713093696,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 67.81260449198433,
+      "duration": 1.827822789748599,
+      "pitch": 60,
+      "velocity": 0.26445884934069985,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 67.91141553069377,
+      "duration": 0.8927375972330984,
+      "pitch": 72,
+      "velocity": 0.5021873409385498,
+      "hand": "melody"
+    },
+    {
+      "start": 68.27639276336484,
+      "duration": 1.377758421388335,
+      "pitch": 63,
+      "velocity": 0.317395677506016,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 68.70116175995392,
+      "duration": 0.9539113948742994,
+      "pitch": 60,
+      "velocity": 0.231266279853988,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 68.77663391701218,
+      "duration": 0.8927375972330984,
+      "pitch": 69,
+      "velocity": 0.531429657947449,
+      "hand": "melody"
+    },
+    {
+      "start": 69.13802916082254,
+      "duration": 0.5038470265140351,
+      "pitch": 57,
+      "velocity": 0.2700777763924471,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 69.56766106277827,
+      "duration": 2.6802649924214785,
+      "pitch": 34,
+      "velocity": 0.3816946867023166,
+      "hand": "bass"
+    },
+    {
+      "start": 69.56766106277827,
+      "duration": 2.6802649924214785,
+      "pitch": 53,
+      "velocity": 0.29146143495581434,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 69.60158454075852,
+      "duration": 2.6455947925225254,
+      "pitch": 46,
+      "velocity": 0.22102153235320113,
+      "hand": "bass"
+    },
+    {
+      "start": 69.65588691191874,
+      "duration": 1.3194596463875714,
+      "pitch": 70,
+      "velocity": 0.5853745096023201,
+      "hand": "melody"
+    },
+    {
+      "start": 70.01614171655103,
+      "duration": 2.233886168722458,
+      "pitch": 56,
+      "velocity": 0.26605332911813856,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 70.42973852675114,
+      "duration": 1.8135099949476523,
+      "pitch": 61,
+      "velocity": 0.2708850292998451,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 70.87653364869074,
+      "duration": 1.367131171248632,
+      "pitch": 65,
+      "velocity": 0.2856357139771291,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 70.95141672107037,
+      "duration": 0.45270464891374523,
+      "pitch": 73,
+      "velocity": 0.524705006670432,
+      "hand": "melody"
+    },
+    {
+      "start": 71.30075268710642,
+      "duration": 0.9467549974738261,
+      "pitch": 61,
+      "velocity": 0.22883083966632967,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 71.39349641720142,
+      "duration": 0.8860821476506582,
+      "pitch": 77,
+      "velocity": 0.49984121973479656,
+      "hand": "melody"
+    },
+    {
+      "start": 71.75440337986917,
+      "duration": 0.5003761737748056,
+      "pitch": 56,
+      "velocity": 0.24229348568249615,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 72.16792605519974,
+      "duration": 2.665919736819106,
+      "pitch": 44,
+      "velocity": 0.37941472613516536,
+      "hand": "bass"
+    },
+    {
+      "start": 72.16792605519974,
+      "duration": 2.665919736819106,
+      "pitch": 53,
+      "velocity": 0.3071128219335671,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 72.25389734639296,
+      "duration": 0.8816351184139227,
+      "pitch": 75,
+      "velocity": 0.5665444579341948,
+      "hand": "melody"
+    },
+    {
+      "start": 72.60490452453274,
+      "duration": 2.222003515331826,
+      "pitch": 56,
+      "velocity": 0.23552150240144862,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 73.02939698083826,
+      "duration": 1.8039464912127372,
+      "pitch": 58,
+      "velocity": 0.2268767106180875,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 73.10840086640276,
+      "duration": 0.8816351184139227,
+      "pitch": 73,
+      "velocity": 0.5074640137652164,
+      "hand": "melody"
+    },
+    {
+      "start": 73.47794669435423,
+      "duration": 1.3600302697254574,
+      "pitch": 65,
+      "velocity": 0.27075302695489195,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 73.88784528586532,
+      "duration": 0.9419732456063685,
+      "pitch": 61,
+      "velocity": 0.24082552895764925,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 73.98215430989572,
+      "duration": 0.8816351184139227,
+      "pitch": 72,
+      "velocity": 0.48295846745565135,
+      "hand": "melody"
+    },
+    {
+      "start": 74.33673826960768,
+      "duration": 0.49805702411908864,
+      "pitch": 56,
+      "velocity": 0.24451022006396192,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 74.75384579201885,
+      "duration": 2.6608823529411763,
+      "pitch": 42,
+      "velocity": 0.38117363233464663,
+      "hand": "bass"
+    },
+    {
+      "start": 74.75384579201885,
+      "duration": 2.6608823529411763,
+      "pitch": 54,
+      "velocity": 0.30074079256378045,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 74.78245540337198,
+      "duration": 2.626470588235294,
+      "pitch": 54,
+      "velocity": 0.20317358423159468,
+      "hand": "bass"
+    },
+    {
+      "start": 74.83231478654815,
+      "duration": 0.15742647058823528,
+      "pitch": 68,
+      "velocity": 0.2732496353154777,
+      "hand": "melody"
+    },
+    {
+      "start": 74.93681269663456,
+      "duration": 0.8800735294117645,
+      "pitch": 70,
+      "velocity": 0.5520651016363716,
+      "hand": "melody"
+    },
+    {
+      "start": 75.20342092746912,
+      "duration": 2.217830882352941,
+      "pitch": 58,
+      "velocity": 0.23035616818479804,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 75.62112392816736,
+      "duration": 1.8005882352941176,
+      "pitch": 61,
+      "velocity": 0.22984113829990788,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 75.6928735198782,
+      "duration": 0.8800735294117645,
+      "pitch": 77,
+      "velocity": 0.4893572381955933,
+      "hand": "melody"
+    },
+    {
+      "start": 76.04990473244945,
+      "duration": 1.3575367647058825,
+      "pitch": 65,
+      "velocity": 0.2863508560734224,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 76.47619286253179,
+      "duration": 0.9402941176470587,
+      "pitch": 61,
+      "velocity": 0.2398247119909534,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 76.55371364293562,
+      "duration": 0.8800735294117645,
+      "pitch": 80,
+      "velocity": 0.5036173056058407,
+      "hand": "melody"
+    },
+    {
+      "start": 76.92411231085703,
+      "duration": 0.49724264705882343,
+      "pitch": 58,
+      "velocity": 0.2517947515804879,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 77.33472814496002,
+      "duration": 2.665919736819106,
+      "pitch": 42,
+      "velocity": 0.3927312605244923,
+      "hand": "bass"
+    },
+    {
+      "start": 77.33472814496002,
+      "duration": 2.665919736819106,
+      "pitch": 54,
+      "velocity": 0.31572014872380144,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 77.42187012006669,
+      "duration": 1.312621741217107,
+      "pitch": 78,
+      "velocity": 0.5617392841370765,
+      "hand": "melody"
+    },
+    {
+      "start": 77.77305254426956,
+      "duration": 2.222003515331826,
+      "pitch": 58,
+      "velocity": 0.24946225890016033,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 78.20230974150178,
+      "duration": 1.8039464912127372,
+      "pitch": 63,
+      "velocity": 0.26577421173395777,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 78.63637146102754,
+      "duration": 1.3600302697254574,
+      "pitch": 66,
+      "velocity": 0.27444619576161167,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 78.71042426505059,
+      "duration": 0.4506484956107385,
+      "pitch": 77,
+      "velocity": 0.48879773542298743,
+      "hand": "melody"
+    },
+    {
+      "start": 79.06182412282573,
+      "duration": 0.9419732456063685,
+      "pitch": 63,
+      "velocity": 0.22412847803435548,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 79.14266270682225,
+      "duration": 0.8816351184139227,
+      "pitch": 75,
+      "velocity": 0.514272654880917,
+      "hand": "melody"
+    },
+    {
+      "start": 79.5103999625167,
+      "duration": 0.49805702411908864,
+      "pitch": 58,
+      "velocity": 0.25801144194327297,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 79.92064788177913,
+      "duration": 2.680264992421478,
+      "pitch": 44,
+      "velocity": 0.3955221890602817,
+      "hand": "bass"
+    },
+    {
+      "start": 79.92064788177913,
+      "duration": 2.680264992421478,
+      "pitch": 54,
+      "velocity": 0.30423443094398295,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 79.9535019715486,
+      "duration": 2.645594792522525,
+      "pitch": 56,
+      "velocity": 0.22522894615515354,
+      "hand": "bass"
+    },
+    {
+      "start": 80.01224008645005,
+      "duration": 0.8860821476506581,
+      "pitch": 73,
+      "velocity": 0.5678781216613125,
+      "hand": "melody"
+    },
+    {
+      "start": 80.36802078475314,
+      "duration": 2.2338861687224574,
+      "pitch": 60,
+      "velocity": 0.23134303738276302,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 80.78634080506542,
+      "duration": 1.813509994947652,
+      "pitch": 63,
+      "velocity": 0.23513351268798086,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 80.86836195261398,
+      "duration": 0.8860821476506581,
+      "pitch": 72,
+      "velocity": 0.49973961839808184,
+      "hand": "melody"
+    },
+    {
+      "start": 81.22904515689741,
+      "duration": 1.3671311712486318,
+      "pitch": 68,
+      "velocity": 0.317568648901269,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 81.64858375321799,
+      "duration": 0.946754997473826,
+      "pitch": 63,
+      "velocity": 0.22747966314507878,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 81.74253352336028,
+      "duration": 0.8860821476506581,
+      "pitch": 70,
+      "velocity": 0.5069184557443795,
+      "hand": "melody"
+    },
+    {
+      "start": 82.10522356306902,
+      "duration": 0.5003761737748055,
+      "pitch": 60,
+      "velocity": 0.2669020686988187,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 82.5209128742006,
+      "duration": 2.847322419917016,
+      "pitch": 37,
+      "velocity": 0.3878400394434108,
+      "hand": "bass"
+    },
+    {
+      "start": 82.5209128742006,
+      "duration": 2.847322419917016,
+      "pitch": 56,
+      "velocity": 0.2936229814073106,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 82.60621934054552,
+      "duration": 1.8603107568132802,
+      "pitch": 68,
+      "velocity": 0.5980449094455148,
+      "hand": "melody"
+    },
+    {
+      "start": 82.99410599219993,
+      "duration": 2.372265404497928,
+      "pitch": 58,
+      "velocity": 0.2701927359934416,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 83.4376136895952,
+      "duration": 1.9248816132780107,
+      "pitch": 61,
+      "velocity": 0.2611765161374503,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 83.91654816644218,
+      "duration": 1.449824597858923,
+      "pitch": 68,
+      "velocity": 0.2839589279692579,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 84.35875696962842,
+      "duration": 1.0024408066390054,
+      "pitch": 65,
+      "velocity": 0.2585134399321868,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 84.36569251301646,
+      "duration": 0.7718306049792539,
+      "pitch": 61,
+      "velocity": 0.23876871787381593,
+      "hand": "inner"
+    },
+    {
+      "start": 84.84717952027415,
+      "duration": 0.5273837912199174,
+      "pitch": 58,
+      "velocity": 0.2655278340425742,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 85.28823529411763,
+      "duration": 2.7270588235294118,
+      "pitch": 34,
+      "velocity": 0.4370359286828176,
+      "hand": "bass"
+    },
+    {
+      "start": 85.28823529411763,
+      "duration": 2.7270588235294118,
+      "pitch": 53,
+      "velocity": 0.3262544065216586,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 85.31812673784057,
+      "duration": 2.691764705882353,
+      "pitch": 46,
+      "velocity": 0.25315857813378284,
+      "hand": "bass"
+    },
+    {
+      "start": 85.38329026972687,
+      "duration": 1.341764705882353,
+      "pitch": 77,
+      "velocity": 0.6508195716062211,
+      "hand": "melody"
+    },
+    {
+      "start": 85.74754759956046,
+      "duration": 2.2726470588235292,
+      "pitch": 61,
+      "velocity": 0.30376662549344435,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 86.16725053601574,
+      "duration": 1.8447058823529412,
+      "pitch": 56,
+      "velocity": 0.30430182537853795,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 86.62275213365135,
+      "duration": 1.390294117647059,
+      "pitch": 65,
+      "velocity": 0.34159840394716784,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 86.6953474500782,
+      "duration": 0.45941176470588235,
+      "pitch": 73,
+      "velocity": 0.6087932731593516,
+      "hand": "melody"
+    },
+    {
+      "start": 87.05363068915871,
+      "duration": 0.9623529411764705,
+      "pitch": 72,
+      "velocity": 0.28932886369528493,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 87.14494324073134,
+      "duration": 0.9005882352941176,
+      "pitch": 70,
+      "velocity": 0.5823629842965772,
+      "hand": "melody"
+    },
+    {
+      "start": 87.50948869406798,
+      "duration": 0.5079411764705881,
+      "pitch": 61,
+      "velocity": 0.30298045475903074,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 87.93529411764703,
+      "duration": 2.752383462435925,
+      "pitch": 39,
+      "velocity": 0.46082942472653154,
+      "hand": "bass"
+    },
+    {
+      "start": 87.93529411764703,
+      "duration": 2.752383462435925,
+      "pitch": 54,
+      "velocity": 0.35808803190151467,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 88.0175137728065,
+      "duration": 0.9084388733551366,
+      "pitch": 75,
+      "velocity": 0.6460594952313832,
+      "hand": "melody"
+    },
+    {
+      "start": 88.38883474976657,
+      "duration": 2.2936243013844244,
+      "pitch": 61,
+      "velocity": 0.2930863256358264,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 88.82164907942334,
+      "duration": 1.8615889749572834,
+      "pitch": 58,
+      "velocity": 0.3011708952987958,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 88.92312288825151,
+      "duration": 0.9084388733551366,
+      "pitch": 78,
+      "velocity": 0.6026980144682725,
+      "hand": "melody"
+    },
+    {
+      "start": 89.28279746822483,
+      "duration": 1.402829813905783,
+      "pitch": 65,
+      "velocity": 0.358572389769716,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 89.72081568432057,
+      "duration": 0.9707944874786416,
+      "pitch": 70,
+      "velocity": 0.269319281654732,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 89.80243581650394,
+      "duration": 0.9084388733551366,
+      "pitch": 77,
+      "velocity": 0.5943267398864499,
+      "hand": "melody"
+    },
+    {
+      "start": 90.18330821345725,
+      "duration": 0.5120353264271411,
+      "pitch": 61,
+      "velocity": 0.3076399475713087,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 90.60767758008296,
+      "duration": 2.773852654637345,
+      "pitch": 44,
+      "velocity": 0.4786669198638794,
+      "hand": "bass"
+    },
+    {
+      "start": 90.60767758008296,
+      "duration": 2.773852654637345,
+      "pitch": 54,
+      "velocity": 0.35074040149230823,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 90.63573416898282,
+      "duration": 2.7379346192421803,
+      "pitch": 56,
+      "velocity": 0.2615690123496375,
+      "hand": "bass"
+    },
+    {
+      "start": 90.69426274914174,
+      "duration": 0.9150943229375769,
+      "pitch": 75,
+      "velocity": 0.6583994794405371,
+      "hand": "melody"
+    },
+    {
+      "start": 91.06499583955691,
+      "duration": 2.3114079489246007,
+      "pitch": 63,
+      "velocity": 0.3053831508267048,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 91.51179764776005,
+      "duration": 1.87590176975823,
+      "pitch": 60,
+      "velocity": 0.2880182834183289,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 91.59274014201957,
+      "duration": 0.9150943229375769,
+      "pitch": 72,
+      "velocity": 0.6257260921109826,
+      "hand": "melody"
+    },
+    {
+      "start": 91.97402237295789,
+      "duration": 1.413457064045486,
+      "pitch": 68,
+      "velocity": 0.3734105191139557,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 92.41117584897607,
+      "duration": 0.977950884879115,
+      "pitch": 72,
+      "velocity": 0.28338688225878583,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 92.48665533626942,
+      "duration": 0.9150943229375769,
+      "pitch": 70,
+      "velocity": 0.5931506156102874,
+      "hand": "melody"
+    },
+    {
+      "start": 92.8727174131013,
+      "duration": 0.5155061791663706,
+      "pitch": 63,
+      "velocity": 0.31949904078634933,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 93.3015302347203,
+      "duration": 2.788197910239717,
+      "pitch": 37,
+      "velocity": 0.46906975842695375,
+      "hand": "bass"
+    },
+    {
+      "start": 93.3015302347203,
+      "duration": 2.788197910239717,
+      "pitch": 56,
+      "velocity": 0.38218934027243373,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 93.39483132547285,
+      "duration": 1.8222739889208845,
+      "pitch": 68,
+      "velocity": 0.6860597055184595,
+      "hand": "melody"
+    },
+    {
+      "start": 93.76914983048394,
+      "duration": 2.3232906023152324,
+      "pitch": 61,
+      "velocity": 0.3240840619671208,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 94.20457090394446,
+      "duration": 1.8854652734931447,
+      "pitch": 60,
+      "velocity": 0.2821693172149538,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 94.67580414983428,
+      "duration": 1.42055796556866,
+      "pitch": 65,
+      "velocity": 0.3524462154514621,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 95.10516558003879,
+      "duration": 0.9827326367465723,
+      "pitch": 68,
+      "velocity": 0.30738933198927454,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 95.20108901709803,
+      "duration": 0.9195413521743122,
+      "pitch": 73,
+      "velocity": 0.6410177679435064,
+      "hand": "melody"
+    },
+    {
+      "start": 95.57211069327293,
+      "duration": 0.5178253288220874,
+      "pitch": 61,
+      "velocity": 0.2771824835108564,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 96.00972814496002,
+      "duration": 2.793235294117647,
+      "pitch": 42,
+      "velocity": 0.46751769091763873,
+      "hand": "bass"
+    },
+    {
+      "start": 96.00972814496002,
+      "duration": 2.793235294117647,
+      "pitch": 53,
+      "velocity": 0.37627331553861126,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 96.03808605317425,
+      "duration": 2.7570588235294116,
+      "pitch": 54,
+      "velocity": 0.27256146670512815,
+      "hand": "bass"
+    },
+    {
+      "start": 96.10032050195288,
+      "duration": 0.9211029411764704,
+      "pitch": 77,
+      "velocity": 0.706416140300553,
+      "hand": "melody"
+    },
+    {
+      "start": 96.12760491666894,
+      "duration": 0.9844117647058822,
+      "pitch": 65,
+      "velocity": 0.2882670266100706,
+      "hand": "inner"
+    },
+    {
+      "start": 96.47938319961867,
+      "duration": 2.3274632352941174,
+      "pitch": 61,
+      "velocity": 0.28650925990317994,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 96.90796353544535,
+      "duration": 1.8888235294117646,
+      "pitch": 58,
+      "velocity": 0.32119450525005067,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 97.00068400040048,
+      "duration": 0.4688970588235294,
+      "pitch": 78,
+      "velocity": 0.6247205760360326,
+      "hand": "melody"
+    },
+    {
+      "start": 97.37538187009707,
+      "duration": 1.4230514705882353,
+      "pitch": 65,
+      "velocity": 0.360959362070976,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 97.4565712953512,
+      "duration": 0.4688970588235294,
+      "pitch": 80,
+      "velocity": 0.6493992606810618,
+      "hand": "melody"
+    },
+    {
+      "start": 97.82492199797909,
+      "duration": 0.9844117647058822,
+      "pitch": 68,
+      "velocity": 0.31969260685306067,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 97.91191479840529,
+      "duration": 0.9211029411764704,
+      "pitch": 82,
+      "velocity": 0.6311543296059687,
+      "hand": "melody"
+    },
+    {
+      "start": 98.27972403657171,
+      "duration": 0.5186397058823528,
+      "pitch": 61,
+      "velocity": 0.3065672994600723,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 98.72296343907767,
+      "duration": 2.788197910239717,
+      "pitch": 36,
+      "velocity": 0.5050430873764097,
+      "hand": "bass"
+    },
+    {
+      "start": 98.72296343907767,
+      "duration": 2.788197910239717,
+      "pitch": 51,
+      "velocity": 0.35382792531779944,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 98.80665746504302,
+      "duration": 0.9195413521743122,
+      "pitch": 79,
+      "velocity": 0.7056132935730296,
+      "hand": "melody"
+    },
+    {
+      "start": 99.18583598507877,
+      "duration": 2.3232906023152324,
+      "pitch": 58,
+      "velocity": 0.2844663986437968,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 99.6219363323724,
+      "duration": 1.8854652734931447,
+      "pitch": 54,
+      "velocity": 0.32096454470120084,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 99.72024580664481,
+      "duration": 0.9195413521743122,
+      "pitch": 78,
+      "velocity": 0.6195023435362005,
+      "hand": "melody"
+    },
+    {
+      "start": 100.0862102382877,
+      "duration": 1.42055796556866,
+      "pitch": 60,
+      "velocity": 0.3523255436874518,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 100.52574898084092,
+      "duration": 0.9827326367465723,
+      "pitch": 63,
+      "velocity": 0.32279139041965704,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 100.61095011084569,
+      "duration": 0.9195413521743122,
+      "pitch": 75,
+      "velocity": 0.6084771065878958,
+      "hand": "melody"
+    },
+    {
+      "start": 100.98658882037665,
+      "duration": 0.5178253288220874,
+      "pitch": 58,
+      "velocity": 0.3121378950058431,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 101.43116134931739,
+      "duration": 2.773852654637345,
+      "pitch": 41,
+      "velocity": 0.4519920374578902,
+      "hand": "bass"
+    },
+    {
+      "start": 101.43116134931739,
+      "duration": 2.773852654637345,
+      "pitch": 53,
+      "velocity": 0.3371478085030921,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 101.46916862292963,
+      "duration": 2.7379346192421803,
+      "pitch": 53,
+      "velocity": 0.2683169598618926,
+      "hand": "bass"
+    },
+    {
+      "start": 101.51875477925111,
+      "duration": 1.3640697653771345,
+      "pitch": 77,
+      "velocity": 0.6635431944275003,
+      "hand": "melody"
+    },
+    {
+      "start": 101.88681064697606,
+      "duration": 2.3114079489246007,
+      "pitch": 60,
+      "velocity": 0.28796580813160055,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 102.32793002567213,
+      "duration": 1.87590176975823,
+      "pitch": 57,
+      "velocity": 0.31502977390443226,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 102.7871055310591,
+      "duration": 1.413457064045486,
+      "pitch": 63,
+      "velocity": 0.3762717499980176,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 102.87197291153898,
+      "duration": 0.46611888049801947,
+      "pitch": 75,
+      "velocity": 0.6188274709465604,
+      "hand": "melody"
+    },
+    {
+      "start": 103.22794886636215,
+      "duration": 0.977950884879115,
+      "pitch": 69,
+      "velocity": 0.30493503445712866,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 103.32326885971483,
+      "duration": 0.9150943229375769,
+      "pitch": 69,
+      "velocity": 0.6172119151691112,
+      "hand": "melody"
+    },
+    {
+      "start": 103.68316628823264,
+      "duration": 0.5155061791663706,
+      "pitch": 60,
+      "velocity": 0.2966854496654981,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 104.12501400395473,
+      "duration": 2.8979716977300427,
+      "pitch": 34,
+      "velocity": 0.44427089050426866,
+      "hand": "bass"
+    },
+    {
+      "start": 104.12501400395473,
+      "duration": 2.8979716977300427,
+      "pitch": 53,
+      "velocity": 0.3425664712146312,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 104.22333607055288,
+      "duration": 1.8928951255396609,
+      "pitch": 70,
+      "velocity": 0.6461338323200614,
+      "hand": "melody"
+    },
+    {
+      "start": 104.60538447844694,
+      "duration": 2.414219889619719,
+      "pitch": 61,
+      "velocity": 0.3074729831794651,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 105.06894878947068,
+      "duration": 1.9586477984866952,
+      "pitch": 56,
+      "velocity": 0.29417067664353,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 105.54563652189059,
+      "duration": 1.4748959903763714,
+      "pitch": 65,
+      "velocity": 0.32940714069810995,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 106.00855022456231,
+      "duration": 0.7844929244325106,
+      "pitch": 61,
+      "velocity": 0.2497944570179034,
+      "hand": "inner"
+    },
+    {
+      "start": 106.00916071432398,
+      "duration": 1.0193238992433475,
+      "pitch": 72,
+      "velocity": 0.2910999389931716,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 106.09797380535304,
+      "duration": 0.9535712262963132,
+      "pitch": 77,
+      "velocity": 0.6006172054548883,
+      "hand": "melody"
+    },
+    {
+      "start": 106.49037811694411,
+      "duration": 0.5355720911330234,
+      "pitch": 61,
+      "velocity": 0.2668532603000257,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 106.94298570168478,
+      "duration": 2.7270588235294118,
+      "pitch": 42,
+      "velocity": 0.4504868956916758,
+      "hand": "bass"
+    },
+    {
+      "start": 106.94298570168478,
+      "duration": 2.7270588235294118,
+      "pitch": 54,
+      "velocity": 0.3310979176273077,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 106.98436386472224,
+      "duration": 2.691764705882353,
+      "pitch": 54,
+      "velocity": 0.2740150033208207,
+      "hand": "bass"
+    },
+    {
+      "start": 107.02732852497029,
+      "duration": 1.341764705882353,
+      "pitch": 78,
+      "velocity": 0.644541219533753,
+      "hand": "melody"
+    },
+    {
+      "start": 107.04610680183355,
+      "duration": 1.403529411764706,
+      "pitch": 66,
+      "velocity": 0.3047952911923956,
+      "hand": "inner"
+    },
+    {
+      "start": 107.39249110105662,
+      "duration": 2.2726470588235292,
+      "pitch": 61,
+      "velocity": 0.28496514546403184,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 107.82694504847528,
+      "duration": 1.8447058823529412,
+      "pitch": 58,
+      "velocity": 0.2988903715084527,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 108.28076419428021,
+      "duration": 1.390294117647059,
+      "pitch": 65,
+      "velocity": 0.3326103077456391,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 108.35215095066276,
+      "duration": 0.45941176470588235,
+      "pitch": 77,
+      "velocity": 0.5911524988129269,
+      "hand": "melody"
+    },
+    {
+      "start": 108.70863750050931,
+      "duration": 0.9623529411764705,
+      "pitch": 70,
+      "velocity": 0.26317974446684,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 108.80136443601592,
+      "duration": 0.9005882352941176,
+      "pitch": 73,
+      "velocity": 0.6073970991917721,
+      "hand": "melody"
+    },
+    {
+      "start": 109.16879622737797,
+      "duration": 0.5079411764705881,
+      "pitch": 61,
+      "velocity": 0.26272313116799134,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 109.59004452521418,
+      "duration": 2.7017341846228984,
+      "pitch": 38,
+      "velocity": 0.4325960313733233,
+      "hand": "bass"
+    },
+    {
+      "start": 109.59004452521418,
+      "duration": 2.7017341846228984,
+      "pitch": 53,
+      "velocity": 0.32965146123286615,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 109.67738168780357,
+      "duration": 0.8927375972330984,
+      "pitch": 74,
+      "velocity": 0.631328196924698,
+      "hand": "melody"
+    },
+    {
+      "start": 110.04460293886936,
+      "duration": 2.251669816262634,
+      "pitch": 59,
+      "velocity": 0.2651588206420663,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 110.47092995184163,
+      "duration": 1.827822789748599,
+      "pitch": 56,
+      "velocity": 0.2711003948835711,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 110.54942346046391,
+      "duration": 0.8927375972330984,
+      "pitch": 77,
+      "velocity": 0.5471888613822287,
+      "hand": "melody"
+    },
+    {
+      "start": 110.91703545088505,
+      "duration": 1.377758421388335,
+      "pitch": 62,
+      "velocity": 0.32040313375848434,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 111.33237633640469,
+      "duration": 0.9539113948742994,
+      "pitch": 65,
+      "velocity": 0.26569588565390834,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 111.43148447792314,
+      "duration": 0.8927375972330984,
+      "pitch": 80,
+      "velocity": 0.5465978093090129,
+      "hand": "melody"
+    },
+    {
+      "start": 111.79563864405627,
+      "duration": 0.5038470265140351,
+      "pitch": 59,
+      "velocity": 0.27214800405295114,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 112.21177870983708,
+      "duration": 2.6802649924214785,
+      "pitch": 39,
+      "velocity": 0.4216194977888817,
+      "hand": "bass"
+    },
+    {
+      "start": 112.21177870983708,
+      "duration": 2.6802649924214785,
+      "pitch": 54,
+      "velocity": 0.3301720293404885,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 112.24420270169762,
+      "duration": 2.6455947925225254,
+      "pitch": 51,
+      "velocity": 0.22877016064078906,
+      "hand": "bass"
+    },
+    {
+      "start": 112.29949189784679,
+      "duration": 0.8860821476506582,
+      "pitch": 78,
+      "velocity": 0.6303757120283869,
+      "hand": "melody"
+    },
+    {
+      "start": 112.66027619631491,
+      "duration": 2.233886168722458,
+      "pitch": 61,
+      "velocity": 0.26355102863120444,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 113.07982467405166,
+      "duration": 1.8135099949476523,
+      "pitch": 58,
+      "velocity": 0.25691719130812873,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 113.16728083680312,
+      "duration": 0.8860821476506582,
+      "pitch": 75,
+      "velocity": 0.575745032833891,
+      "hand": "melody"
+    },
+    {
+      "start": 113.51810987024227,
+      "duration": 1.367131171248632,
+      "pitch": 65,
+      "velocity": 0.31337011143761284,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 113.94533674946896,
+      "duration": 0.9467549974738261,
+      "pitch": 70,
+      "velocity": 0.2553437155963452,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 114.03720463809765,
+      "duration": 0.8860821476506582,
+      "pitch": 70,
+      "velocity": 0.5419798847288569,
+      "hand": "melody"
+    },
+    {
+      "start": 114.3852685386132,
+      "duration": 0.5003761737748056,
+      "pitch": 61,
+      "velocity": 0.2875038016234397,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 114.81204370225855,
+      "duration": 2.665919736819106,
+      "pitch": 44,
+      "velocity": 0.4018660552502754,
+      "hand": "bass"
+    },
+    {
+      "start": 114.81204370225855,
+      "duration": 2.665919736819106,
+      "pitch": 54,
+      "velocity": 0.29489754777122096,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 114.90257877330272,
+      "duration": 1.312621741217107,
+      "pitch": 72,
+      "velocity": 0.5762648135825138,
+      "hand": "melody"
+    },
+    {
+      "start": 115.25185446257225,
+      "duration": 2.222003515331826,
+      "pitch": 60,
+      "velocity": 0.26396831109979907,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 115.68089200558605,
+      "duration": 1.8039464912127372,
+      "pitch": 58,
+      "velocity": 0.25190389328659635,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 116.11369529877184,
+      "duration": 1.3600302697254574,
+      "pitch": 63,
+      "velocity": 0.3167671408344316,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 116.19002940039222,
+      "duration": 0.4506484956107385,
+      "pitch": 75,
+      "velocity": 0.5580701675993639,
+      "hand": "melody"
+    },
+    {
+      "start": 116.54189416311145,
+      "duration": 0.9419732456063685,
+      "pitch": 65,
+      "velocity": 0.2584943485341988,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 116.61803133674904,
+      "duration": 0.8816351184139227,
+      "pitch": 77,
+      "velocity": 0.5584670998579389,
+      "hand": "melody"
+    },
+    {
+      "start": 116.9806544144102,
+      "duration": 0.49805702411908864,
+      "pitch": 60,
+      "velocity": 0.25546488283920243,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 117.39796343907766,
+      "duration": 2.6608823529411763,
+      "pitch": 44,
+      "velocity": 0.4180775262160769,
+      "hand": "bass"
+    },
+    {
+      "start": 117.39796343907766,
+      "duration": 2.6608823529411763,
+      "pitch": 53,
+      "velocity": 0.30491685574135347,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 117.43118752148051,
+      "duration": 2.626470588235294,
+      "pitch": 56,
+      "velocity": 0.23483199048487777,
+      "hand": "bass"
+    },
+    {
+      "start": 117.48450090121248,
+      "duration": 0.8800735294117645,
+      "pitch": 80,
+      "velocity": 0.5809978086636387,
+      "hand": "melody"
+    },
+    {
+      "start": 117.51298778069604,
+      "duration": 0.9402941176470587,
+      "pitch": 68,
+      "velocity": 0.2746052784879669,
+      "hand": "inner"
+    },
+    {
+      "start": 117.83561002105978,
+      "duration": 2.217830882352941,
+      "pitch": 60,
+      "velocity": 0.27353719099636475,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 118.26559263793645,
+      "duration": 1.8005882352941176,
+      "pitch": 56,
+      "velocity": 0.27797851297431353,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 118.33701299524954,
+      "duration": 0.8800735294117645,
+      "pitch": 77,
+      "velocity": 0.5637757638594902,
+      "hand": "melody"
+    },
+    {
+      "start": 118.69816610269226,
+      "duration": 1.3575367647058825,
+      "pitch": 65,
+      "velocity": 0.32446488268097934,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 119.11115792989798,
+      "duration": 0.9402941176470587,
+      "pitch": 68,
+      "velocity": 0.2712648169147504,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 119.20440829706673,
+      "duration": 0.8800735294117645,
+      "pitch": 75,
+      "velocity": 0.5540948103634604,
+      "hand": "melody"
+    },
+    {
+      "start": 119.55859566988106,
+      "duration": 0.49724264705882343,
+      "pitch": 60,
+      "velocity": 0.26495972477015617,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 119.97884579201883,
+      "duration": 2.665919736819106,
+      "pitch": 42,
+      "velocity": 0.403701929401684,
+      "hand": "bass"
+    },
+    {
+      "start": 119.97884579201883,
+      "duration": 2.665919736819106,
+      "pitch": 54,
+      "velocity": 0.3073512840657671,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 120.06276785330029,
+      "duration": 0.8816351184139227,
+      "pitch": 78,
+      "velocity": 0.5980206506305469,
+      "hand": "melody"
+    },
+    {
+      "start": 120.42245872577494,
+      "duration": 2.222003515331826,
+      "pitch": 61,
+      "velocity": 0.28219318745650496,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 120.84441226253699,
+      "duration": 1.8039464912127372,
+      "pitch": 58,
+      "velocity": 0.2680542139620819,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 120.91948235031859,
+      "duration": 0.8816351184139227,
+      "pitch": 77,
+      "velocity": 0.5268469862331643,
+      "hand": "melody"
+    },
+    {
+      "start": 121.29173026790608,
+      "duration": 1.3600302697254574,
+      "pitch": 65,
+      "velocity": 0.32624959278047655,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 121.70874710348986,
+      "duration": 0.9419732456063685,
+      "pitch": 70,
+      "velocity": 0.2434870374840742,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 121.78099754835952,
+      "duration": 0.8816351184139227,
+      "pitch": 73,
+      "velocity": 0.5272713612546879,
+      "hand": "melody"
+    },
+    {
+      "start": 122.14370997317735,
+      "duration": 0.49805702411908864,
+      "pitch": 61,
+      "velocity": 0.24245264680882456,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 122.56476552883794,
+      "duration": 2.680264992421478,
+      "pitch": 44,
+      "velocity": 0.4356985140668032,
+      "hand": "bass"
+    },
+    {
+      "start": 122.56476552883794,
+      "duration": 2.680264992421478,
+      "pitch": 54,
+      "velocity": 0.3225322632103366,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 122.59942214964212,
+      "duration": 2.645594792522525,
+      "pitch": 56,
+      "velocity": 0.23212494938075284,
+      "hand": "bass"
+    },
+    {
+      "start": 122.65287386902695,
+      "duration": 1.3194596463875712,
+      "pitch": 72,
+      "velocity": 0.5927448764456451,
+      "hand": "melody"
+    },
+    {
+      "start": 123.00834932079623,
+      "duration": 2.2338861687224574,
+      "pitch": 63,
+      "velocity": 0.26490871382250875,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 123.43367613322248,
+      "duration": 1.813509994947652,
+      "pitch": 60,
+      "velocity": 0.25083751551941935,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 123.87095332727843,
+      "duration": 1.3671311712486318,
+      "pitch": 68,
+      "velocity": 0.31714292010235395,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 123.95034294430815,
+      "duration": 0.4527046489137452,
+      "pitch": 70,
+      "velocity": 0.5380071630269871,
+      "hand": "melody"
+    },
+    {
+      "start": 124.29888204648388,
+      "duration": 0.946754997473826,
+      "pitch": 72,
+      "velocity": 0.2617953846963551,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 124.38607527642921,
+      "duration": 0.8860821476506581,
+      "pitch": 68,
+      "velocity": 0.5642221878666365,
+      "hand": "melody"
+    },
+    {
+      "start": 124.73998551823635,
+      "duration": 0.5003761737748055,
+      "pitch": 63,
+      "velocity": 0.27985369444586977,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 125.16503052125941,
+      "duration": 2.847322419917016,
+      "pitch": 44,
+      "velocity": 0.4617465097258736,
+      "hand": "bass"
+    },
+    {
+      "start": 125.16503052125941,
+      "duration": 2.847322419917016,
+      "pitch": 54,
+      "velocity": 0.34865794039822273,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 125.253614791669,
+      "duration": 0.9378699501742749,
+      "pitch": 75,
+      "velocity": 0.6036918885901789,
+      "hand": "melody"
+    },
+    {
+      "start": 125.64098151886108,
+      "duration": 2.372265404497928,
+      "pitch": 63,
+      "velocity": 0.2647068986476729,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 126.08849909129628,
+      "duration": 1.9248816132780107,
+      "pitch": 60,
+      "velocity": 0.25177123356955944,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 126.17661154364805,
+      "duration": 0.9378699501742749,
+      "pitch": 72,
+      "velocity": 0.575553865934805,
+      "hand": "melody"
+    },
+    {
+      "start": 126.56150669683552,
+      "duration": 1.449824597858923,
+      "pitch": 68,
+      "velocity": 0.3149991966988971,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 127.00711604503294,
+      "duration": 0.7718306049792539,
+      "pitch": 63,
+      "velocity": 0.2521925698042178,
+      "hand": "inner"
+    },
+    {
+      "start": 127.01523235983305,
+      "duration": 1.0024408066390054,
+      "pitch": 72,
+      "velocity": 0.27315574536821285,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 127.10472127492392,
+      "duration": 0.9378699501742749,
+      "pitch": 68,
+      "velocity": 0.5625116778375087,
+      "hand": "melody"
+    },
+    {
+      "start": 127.48479105724728,
+      "duration": 0.5273837912199174,
+      "pitch": 63,
+      "velocity": 0.25159569624842565,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 127.93235294117643,
+      "duration": 2.7270588235294118,
+      "pitch": 37,
+      "velocity": 0.408886257061227,
+      "hand": "bass"
+    },
+    {
+      "start": 127.93235294117643,
+      "duration": 2.7270588235294118,
+      "pitch": 56,
+      "velocity": 0.31100388924871764,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 127.97129221376696,
+      "duration": 2.691764705882353,
+      "pitch": 49,
+      "velocity": 0.2229218930977084,
+      "hand": "bass"
+    },
+    {
+      "start": 128.02467766410012,
+      "duration": 1.341764705882353,
+      "pitch": 77,
+      "velocity": 0.5612286107130027,
+      "hand": "melody"
+    },
+    {
+      "start": 128.39424906006218,
+      "duration": 2.2726470588235292,
+      "pitch": 61,
+      "velocity": 0.2522802491640013,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 128.81227617451512,
+      "duration": 1.8447058823529412,
+      "pitch": 65,
+      "velocity": 0.24030495986835626,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 129.2759897427519,
+      "duration": 1.390294117647059,
+      "pitch": 68,
+      "velocity": 0.29666395382866817,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 129.34699284106296,
+      "duration": 0.45941176470588235,
+      "pitch": 75,
+      "velocity": 0.5211793421290241,
+      "hand": "melody"
+    },
+    {
+      "start": 129.69213567302003,
+      "duration": 0.9623529411764705,
+      "pitch": 65,
+      "velocity": 0.230341950800996,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 129.78741325342776,
+      "duration": 0.9005882352941176,
+      "pitch": 73,
+      "velocity": 0.48497518183451654,
+      "hand": "melody"
+    },
+    {
+      "start": 130.15039150256626,
+      "duration": 0.5079411764705881,
+      "pitch": 61,
+      "velocity": 0.24397597143650687,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 130.57941176470584,
+      "duration": 2.752383462435925,
+      "pitch": 48,
+      "velocity": 0.3960390085927722,
+      "hand": "bass"
+    },
+    {
+      "start": 130.57941176470584,
+      "duration": 2.752383462435925,
+      "pitch": 55,
+      "velocity": 0.3060316528497763,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 130.67064224990082,
+      "duration": 0.9084388733551366,
+      "pitch": 72,
+      "velocity": 0.590606687893326,
+      "hand": "melody"
+    },
+    {
+      "start": 131.03995489576735,
+      "duration": 2.2936243013844244,
+      "pitch": 60,
+      "velocity": 0.23601566220128825,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 131.46743294949923,
+      "duration": 1.8615889749572834,
+      "pitch": 63,
+      "velocity": 0.27060264832523584,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 131.56567987919416,
+      "duration": 0.9084388733551366,
+      "pitch": 75,
+      "velocity": 0.5253737512993701,
+      "hand": "melody"
+    },
+    {
+      "start": 131.92374244166302,
+      "duration": 1.402829813905783,
+      "pitch": 68,
+      "velocity": 0.29936391319720157,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 132.35906962213832,
+      "duration": 0.9707944874786416,
+      "pitch": 63,
+      "velocity": 0.2633231628607502,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 132.45067229847868,
+      "duration": 0.9084388733551366,
+      "pitch": 80,
+      "velocity": 0.49910575590640205,
+      "hand": "melody"
+    },
+    {
+      "start": 132.81212737825803,
+      "duration": 0.5120353264271411,
+      "pitch": 60,
+      "velocity": 0.25578590074321284,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 133.25179522714177,
+      "duration": 2.773852654637345,
+      "pitch": 34,
+      "velocity": 0.42040604772437323,
+      "hand": "bass"
+    },
+    {
+      "start": 133.25179522714177,
+      "duration": 2.773852654637345,
+      "pitch": 53,
+      "velocity": 0.3097243273628959,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 133.29169110540025,
+      "duration": 2.7379346192421803,
+      "pitch": 46,
+      "velocity": 0.21388303969263614,
+      "hand": "bass"
+    },
+    {
+      "start": 133.33675339271213,
+      "duration": 0.9150943229375769,
+      "pitch": 77,
+      "velocity": 0.5641756240369666,
+      "hand": "melody"
+    },
+    {
+      "start": 133.71673587158855,
+      "duration": 2.3114079489246007,
+      "pitch": 56,
+      "velocity": 0.2594080637897624,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 134.15637982508932,
+      "duration": 1.87590176975823,
+      "pitch": 61,
+      "velocity": 0.23716004422118667,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 134.24200372560824,
+      "duration": 0.46611888049801947,
+      "pitch": 75,
+      "velocity": 0.5315064776658989,
+      "hand": "melody"
+    },
+    {
+      "start": 134.61281433058852,
+      "duration": 1.413457064045486,
+      "pitch": 65,
+      "velocity": 0.30106524935380297,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 134.6897872003194,
+      "duration": 0.46611888049801947,
+      "pitch": 73,
+      "velocity": 0.5243238008789808,
+      "hand": "melody"
+    },
+    {
+      "start": 135.04785897995245,
+      "duration": 0.977950884879115,
+      "pitch": 61,
+      "velocity": 0.26925936765530734,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 135.14105651660134,
+      "duration": 0.9150943229375769,
+      "pitch": 72,
+      "velocity": 0.5262980843457814,
+      "hand": "melody"
+    },
+    {
+      "start": 135.51342857787012,
+      "duration": 0.5155061791663706,
+      "pitch": 56,
+      "velocity": 0.2571270959289088,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 135.9456478817791,
+      "duration": 2.788197910239717,
+      "pitch": 44,
+      "velocity": 0.41414835642437314,
+      "hand": "bass"
+    },
+    {
+      "start": 135.9456478817791,
+      "duration": 2.788197910239717,
+      "pitch": 53,
+      "velocity": 0.29161621920463277,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 136.04168085256237,
+      "duration": 1.8222739889208845,
+      "pitch": 68,
+      "velocity": 0.5905285059239154,
+      "hand": "melody"
+    },
+    {
+      "start": 136.40962460624556,
+      "duration": 2.3232906023152324,
+      "pitch": 56,
+      "velocity": 0.27384875047883217,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 136.84834140938074,
+      "duration": 1.8854652734931447,
+      "pitch": 60,
+      "velocity": 0.27634668980942617,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 137.3118558397234,
+      "duration": 1.42055796556866,
+      "pitch": 65,
+      "velocity": 0.3246914985978856,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 137.74346884660733,
+      "duration": 0.9827326367465723,
+      "pitch": 60,
+      "velocity": 0.2631933367019077,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 137.8395851885222,
+      "duration": 0.9195413521743122,
+      "pitch": 72,
+      "velocity": 0.5489075517009662,
+      "hand": "melody"
+    },
+    {
+      "start": 138.2159037160126,
+      "duration": 0.5178253288220874,
+      "pitch": 56,
+      "velocity": 0.25298193469437324,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 138.6538457920188,
+      "duration": 2.793235294117647,
+      "pitch": 42,
+      "velocity": 0.4205649955114773,
+      "hand": "bass"
+    },
+    {
+      "start": 138.6538457920188,
+      "duration": 2.793235294117647,
+      "pitch": 53,
+      "velocity": 0.3238981763938704,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 138.6957767309815,
+      "duration": 2.7570588235294116,
+      "pitch": 54,
+      "velocity": 0.2550594676552629,
+      "hand": "bass"
+    },
+    {
+      "start": 138.74400996775907,
+      "duration": 0.9211029411764704,
+      "pitch": 70,
+      "velocity": 0.5802501312213035,
+      "hand": "melody"
+    },
+    {
+      "start": 138.76195769542238,
+      "duration": 0.9844117647058822,
+      "pitch": 58,
+      "velocity": 0.2830928211192109,
+      "hand": "inner"
+    },
+    {
+      "start": 139.11907968451453,
+      "duration": 2.3274632352941174,
+      "pitch": 58,
+      "velocity": 0.2745963826342429,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 139.5588950357364,
+      "duration": 1.8888235294117646,
+      "pitch": 61,
+      "velocity": 0.2416310628841721,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 139.64353508350902,
+      "duration": 0.9211029411764704,
+      "pitch": 73,
+      "velocity": 0.5150555804000267,
+      "hand": "melody"
+    },
+    {
+      "start": 140.02790842886762,
+      "duration": 1.4230514705882353,
+      "pitch": 65,
+      "velocity": 0.308033949456102,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 140.4632559655131,
+      "duration": 0.9844117647058822,
+      "pitch": 61,
+      "velocity": 0.2782375152857624,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 140.55678551202334,
+      "duration": 0.9211029411764704,
+      "pitch": 77,
+      "velocity": 0.5588260345915342,
+      "hand": "melody"
+    },
+    {
+      "start": 140.93382303385448,
+      "duration": 0.5186397058823528,
+      "pitch": 58,
+      "velocity": 0.26493260753330955,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 141.36708108613647,
+      "duration": 2.788197910239717,
+      "pitch": 41,
+      "velocity": 0.4067822640828452,
+      "hand": "bass"
+    },
+    {
+      "start": 141.36708108613647,
+      "duration": 2.788197910239717,
+      "pitch": 56,
+      "velocity": 0.31144900335071185,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 141.4592629916565,
+      "duration": 1.3709076705475984,
+      "pitch": 80,
+      "velocity": 0.5804219856371317,
+      "hand": "melody"
+    },
+    {
+      "start": 141.83556471608802,
+      "duration": 2.3232906023152324,
+      "pitch": 61,
+      "velocity": 0.27015589246743876,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 142.26426832027815,
+      "duration": 1.8854652734931447,
+      "pitch": 65,
+      "velocity": 0.27177393727173743,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 142.72678957697207,
+      "duration": 1.42055796556866,
+      "pitch": 68,
+      "velocity": 0.3220780196698921,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 142.8037390448287,
+      "duration": 0.4681750338010261,
+      "pitch": 77,
+      "velocity": 0.5498072651267275,
+      "hand": "melody"
+    },
+    {
+      "start": 143.17944813636734,
+      "duration": 0.9827326367465723,
+      "pitch": 65,
+      "velocity": 0.2833554222245122,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 143.26344485044655,
+      "duration": 0.9195413521743122,
+      "pitch": 73,
+      "velocity": 0.555736351652979,
+      "hand": "melody"
+    },
+    {
+      "start": 143.6373988684821,
+      "duration": 0.5178253288220874,
+      "pitch": 61,
+      "velocity": 0.2456603381106862,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 144.07527899637617,
+      "duration": 2.773852654637345,
+      "pitch": 39,
+      "velocity": 0.38777545968053556,
+      "hand": "bass"
+    },
+    {
+      "start": 144.07527899637617,
+      "duration": 2.773852654637345,
+      "pitch": 54,
+      "velocity": 0.2952697498555051,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 144.1052219362122,
+      "duration": 2.7379346192421803,
+      "pitch": 51,
+      "velocity": 0.23497708345051674,
+      "hand": "bass"
+    },
+    {
+      "start": 144.1624773575333,
+      "duration": 0.9150943229375769,
+      "pitch": 75,
+      "velocity": 0.5895713832038039,
+      "hand": "melody"
+    },
+    {
+      "start": 144.53422772774792,
+      "duration": 2.3114079489246007,
+      "pitch": 58,
+      "velocity": 0.23762946702747975,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 144.98073781558045,
+      "duration": 1.87590176975823,
+      "pitch": 61,
+      "velocity": 0.23740836814939867,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 145.06709344068796,
+      "duration": 0.9150943229375769,
+      "pitch": 77,
+      "velocity": 0.5231310370876199,
+      "hand": "melody"
+    },
+    {
+      "start": 145.44181357726512,
+      "duration": 1.413457064045486,
+      "pitch": 65,
+      "velocity": 0.3112894993550223,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 145.87254816165824,
+      "duration": 0.977950884879115,
+      "pitch": 61,
+      "velocity": 0.2537108935787579,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 145.95705178529929,
+      "duration": 0.9150943229375769,
+      "pitch": 78,
+      "velocity": 0.5106683297490875,
+      "hand": "melody"
+    },
+    {
+      "start": 146.3298309293911,
+      "duration": 0.5155061791663706,
+      "pitch": 58,
+      "velocity": 0.2717138953653488,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 146.7691316510135,
+      "duration": 2.8979716977300427,
+      "pitch": 44,
+      "velocity": 0.4036772721697778,
+      "hand": "bass"
+    },
+    {
+      "start": 146.7691316510135,
+      "duration": 2.8979716977300427,
+      "pitch": 54,
+      "velocity": 0.30588441990683707,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 146.8643520894136,
+      "duration": 1.423233175917987,
+      "pitch": 77,
+      "velocity": 0.5489082559848297,
+      "hand": "melody"
+    },
+    {
+      "start": 147.248480732527,
+      "duration": 2.414219889619719,
+      "pitch": 60,
+      "velocity": 0.27201959130703346,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 147.71259855063516,
+      "duration": 1.9586477984866952,
+      "pitch": 63,
+      "velocity": 0.2636216339139222,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 148.19293427739385,
+      "duration": 1.4748959903763714,
+      "pitch": 68,
+      "velocity": 0.2827017396164342,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 148.2684400030556,
+      "duration": 0.48390927667463945,
+      "pitch": 75,
+      "velocity": 0.5035611863347942,
+      "hand": "melody"
+    },
+    {
+      "start": 148.64309975439832,
+      "duration": 0.7844929244325106,
+      "pitch": 63,
+      "velocity": 0.20539596707697527,
+      "hand": "inner"
+    },
+    {
+      "start": 148.6452930070321,
+      "duration": 1.0193238992433475,
+      "pitch": 63,
+      "velocity": 0.2410638323281889,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 148.7368938457963,
+      "duration": 0.9535712262963132,
+      "pitch": 72,
+      "velocity": 0.539485663041276,
+      "hand": "melody"
+    },
+    {
+      "start": 149.13750191348205,
+      "duration": 0.5355720911330234,
+      "pitch": 60,
+      "velocity": 0.2262514843652143,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 149.58710334874354,
+      "duration": 2.7270588235294118,
+      "pitch": 37,
+      "velocity": 0.39601899176705196,
+      "hand": "bass"
+    },
+    {
+      "start": 149.58710334874354,
+      "duration": 2.7270588235294118,
+      "pitch": 56,
+      "velocity": 0.277731377681116,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 149.62593280410078,
+      "duration": 2.691764705882353,
+      "pitch": 49,
+      "velocity": 0.203286499534549,
+      "hand": "bass"
+    },
+    {
+      "start": 149.68209747224705,
+      "duration": 1.7829411764705883,
+      "pitch": 73,
+      "velocity": 0.5751306645172523,
+      "hand": "melody"
+    },
+    {
+      "start": 149.6902448002325,
+      "duration": 1.8447058823529412,
+      "pitch": 61,
+      "velocity": 0.2305506828061618,
+      "hand": "inner"
+    },
+    {
+      "start": 150.0419800341313,
+      "duration": 2.2726470588235292,
+      "pitch": 61,
+      "velocity": 0.2632763424599896,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 150.47253808585927,
+      "duration": 1.8447058823529412,
+      "pitch": 65,
+      "velocity": 0.22856178527684531,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 150.92027743858904,
+      "duration": 1.390294117647059,
+      "pitch": 68,
+      "velocity": 0.3027395466019466,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 151.35249016677218,
+      "duration": 0.9623529411764705,
+      "pitch": 65,
+      "velocity": 0.23359655042160654,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 151.43847748360156,
+      "duration": 0.9005882352941176,
+      "pitch": 77,
+      "velocity": 0.4793794373393396,
+      "hand": "melody"
+    },
+    {
+      "start": 151.7991182107576,
+      "duration": 0.5079411764705881,
+      "pitch": 61,
+      "velocity": 0.22068935088549096,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 152.23416217227296,
+      "duration": 2.7017341846228984,
+      "pitch": 45,
+      "velocity": 0.37688646219862454,
+      "hand": "bass"
+    },
+    {
+      "start": 152.23416217227296,
+      "duration": 2.7017341846228984,
+      "pitch": 53,
+      "velocity": 0.29656954406662217,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 152.3189475394125,
+      "duration": 0.8927375972330984,
+      "pitch": 75,
+      "velocity": 0.5211031389126224,
+      "hand": "melody"
+    },
+    {
+      "start": 152.68983532779578,
+      "duration": 2.251669816262634,
+      "pitch": 57,
+      "velocity": 0.22770321556899845,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 153.11265433440545,
+      "duration": 1.827822789748599,
+      "pitch": 60,
+      "velocity": 0.23639480572063942,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 153.19247145892462,
+      "duration": 0.8927375972330984,
+      "pitch": 72,
+      "velocity": 0.46951920809641134,
+      "hand": "melody"
+    },
+    {
+      "start": 153.56208958076826,
+      "duration": 1.377758421388335,
+      "pitch": 63,
+      "velocity": 0.2988035004187082,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 153.97738813227798,
+      "duration": 0.9539113948742994,
+      "pitch": 60,
+      "velocity": 0.2554557976859075,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 154.06928151914997,
+      "duration": 0.8927375972330984,
+      "pitch": 69,
+      "velocity": 0.4683179985687243,
+      "hand": "melody"
+    },
+    {
+      "start": 154.42455378889562,
+      "duration": 0.5038470265140351,
+      "pitch": 57,
+      "velocity": 0.23421781742431688,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 154.85589635689587,
+      "duration": 2.6802649924214785,
+      "pitch": 34,
+      "velocity": 0.37881308320621576,
+      "hand": "bass"
+    },
+    {
+      "start": 154.85589635689587,
+      "duration": 2.6802649924214785,
+      "pitch": 53,
+      "velocity": 0.26807974952238117,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 154.89804566441762,
+      "duration": 2.6455947925225254,
+      "pitch": 46,
+      "velocity": 0.2001756446806672,
+      "hand": "bass"
+    },
+    {
+      "start": 154.93926102942754,
+      "duration": 1.3194596463875714,
+      "pitch": 70,
+      "velocity": 0.5468892624434193,
+      "hand": "melody"
+    },
+    {
+      "start": 155.30472514595849,
+      "duration": 2.233886168722458,
+      "pitch": 56,
+      "velocity": 0.22882800693267483,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 155.72723784733375,
+      "duration": 1.8135099949476523,
+      "pitch": 61,
+      "velocity": 0.20719729350447852,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 156.16869334157334,
+      "duration": 1.367131171248632,
+      "pitch": 65,
+      "velocity": 0.27365245229875745,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 156.23912105369885,
+      "duration": 0.45270464891374523,
+      "pitch": 73,
+      "velocity": 0.4918908989407971,
+      "hand": "melody"
+    },
+    {
+      "start": 156.59317275364614,
+      "duration": 0.9467549974738261,
+      "pitch": 61,
+      "velocity": 0.24658404687651642,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 156.6735076576064,
+      "duration": 0.8860821476506582,
+      "pitch": 77,
+      "velocity": 0.4752637000171655,
+      "hand": "melody"
+    },
+    {
+      "start": 157.02932935640072,
+      "duration": 0.5003761737748056,
+      "pitch": 56,
+      "velocity": 0.2183440075506214,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 157.45616134931734,
+      "duration": 2.665919736819106,
+      "pitch": 44,
+      "velocity": 0.3603777597788706,
+      "hand": "bass"
+    },
+    {
+      "start": 157.45616134931734,
+      "duration": 2.665919736819106,
+      "pitch": 53,
+      "velocity": 0.29446905860951955,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 157.54558881304266,
+      "duration": 0.8816351184139227,
+      "pitch": 75,
+      "velocity": 0.5302280241484814,
+      "hand": "melody"
+    },
+    {
+      "start": 157.89563589318462,
+      "duration": 2.222003515331826,
+      "pitch": 56,
+      "velocity": 0.23301263336685446,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 158.32235137700673,
+      "duration": 1.8039464912127372,
+      "pitch": 58,
+      "velocity": 0.20153790992565843,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 158.40196296052514,
+      "duration": 0.8816351184139227,
+      "pitch": 73,
+      "velocity": 0.48606141058955543,
+      "hand": "melody"
+    },
+    {
+      "start": 158.76219358913718,
+      "duration": 1.3600302697254574,
+      "pitch": 61,
+      "velocity": 0.24983132053287144,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 159.18495508668082,
+      "duration": 0.9419732456063685,
+      "pitch": 58,
+      "velocity": 0.24389891285076637,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 159.26428265744835,
+      "duration": 0.8816351184139227,
+      "pitch": 72,
+      "velocity": 0.4499650526951898,
+      "hand": "melody"
+    },
+    {
+      "start": 159.63024883518145,
+      "duration": 0.49805702411908864,
+      "pitch": 56,
+      "velocity": 0.2150615890848001,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 160.04208108613645,
+      "duration": 2.6608823529411763,
+      "pitch": 42,
+      "velocity": 0.3381330743744518,
+      "hand": "bass"
+    },
+    {
+      "start": 160.04208108613645,
+      "duration": 2.6608823529411763,
+      "pitch": 54,
+      "velocity": 0.2782940710459667,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 160.07454143543916,
+      "duration": 2.626470588235294,
+      "pitch": 54,
+      "velocity": 0.20733582848027468,
+      "hand": "bass"
+    },
+    {
+      "start": 160.12059504478975,
+      "duration": 0.8800735294117645,
+      "pitch": 70,
+      "velocity": 0.5121981592155975,
+      "hand": "melody"
+    },
+    {
+      "start": 160.14782396779006,
+      "duration": 0.9402941176470587,
+      "pitch": 58,
+      "velocity": 0.20831108857415181,
+      "hand": "inner"
+    },
+    {
+      "start": 160.49277055294291,
+      "duration": 2.217830882352941,
+      "pitch": 58,
+      "velocity": 0.21728662833649104,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 160.90824212165967,
+      "duration": 1.8005882352941176,
+      "pitch": 61,
+      "velocity": 0.2247500618755294,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 160.98063264439116,
+      "duration": 0.8800735294117645,
+      "pitch": 77,
+      "velocity": 0.4768661994706476,
+      "hand": "melody"
+    },
+    {
+      "start": 161.3419312655418,
+      "duration": 1.3575367647058825,
+      "pitch": 65,
+      "velocity": 0.2543732514949061,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 161.75940283114326,
+      "duration": 0.9402941176470587,
+      "pitch": 61,
+      "velocity": 0.20891935995245767,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 161.84656803502043,
+      "duration": 0.8800735294117645,
+      "pitch": 80,
+      "velocity": 0.4634972409962205,
+      "hand": "melody"
+    },
+    {
+      "start": 162.20377271061295,
+      "duration": 0.49724264705882343,
+      "pitch": 58,
+      "velocity": 0.23044312962940042,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 162.62296343907764,
+      "duration": 2.665919736819106,
+      "pitch": 42,
+      "velocity": 0.345404949662998,
+      "hand": "bass"
+    },
+    {
+      "start": 162.62296343907764,
+      "duration": 2.665919736819106,
+      "pitch": 54,
+      "velocity": 0.2654603280097697,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 162.7067397466569,
+      "duration": 1.312621741217107,
+      "pitch": 78,
+      "velocity": 0.5021996710781784,
+      "hand": "melody"
+    },
+    {
+      "start": 163.07046518151975,
+      "duration": 2.222003515331826,
+      "pitch": 58,
+      "velocity": 0.21268509415757572,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 163.48834522274294,
+      "duration": 1.8039464912127372,
+      "pitch": 63,
+      "velocity": 0.2281050300974695,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 163.9273796234872,
+      "duration": 1.3600302697254574,
+      "pitch": 66,
+      "velocity": 0.2567197172003212,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 164.00447835643155,
+      "duration": 0.4506484956107385,
+      "pitch": 77,
+      "velocity": 0.4806763168615931,
+      "hand": "melody"
+    },
+    {
+      "start": 164.34705980003324,
+      "duration": 0.9419732456063685,
+      "pitch": 63,
+      "velocity": 0.2016150793283202,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 164.43068167914453,
+      "duration": 0.8816351184139227,
+      "pitch": 75,
+      "velocity": 0.44358703544469125,
+      "hand": "melody"
+    },
+    {
+      "start": 164.79317216986092,
+      "duration": 0.49805702411908864,
+      "pitch": 58,
+      "velocity": 0.23748087184104277,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 165.20888317589674,
+      "duration": 2.680264992421478,
+      "pitch": 44,
+      "velocity": 0.3498179518362162,
+      "hand": "bass"
+    },
+    {
+      "start": 165.20888317589674,
+      "duration": 2.680264992421478,
+      "pitch": 54,
+      "velocity": 0.2917936862581061,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 165.23957125282524,
+      "duration": 2.645594792522525,
+      "pitch": 56,
+      "velocity": 0.20371923793115645,
+      "hand": "bass"
+    },
+    {
+      "start": 165.3023187143469,
+      "duration": 0.8860821476506581,
+      "pitch": 73,
+      "velocity": 0.5345013685708527,
+      "hand": "melody"
+    },
+    {
+      "start": 165.65824322386285,
+      "duration": 2.2338861687224574,
+      "pitch": 60,
+      "velocity": 0.21335941196925368,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 166.07796260447867,
+      "duration": 1.813509994947652,
+      "pitch": 63,
+      "velocity": 0.23532496423127552,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 166.1661462883316,
+      "duration": 0.8860821476506581,
+      "pitch": 72,
+      "velocity": 0.45694994287942875,
+      "hand": "melody"
+    },
+    {
+      "start": 166.52147575550018,
+      "duration": 1.3671311712486318,
+      "pitch": 68,
+      "velocity": 0.277846026483921,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 166.93728638278955,
+      "duration": 0.946754997473826,
+      "pitch": 63,
+      "velocity": 0.2183423774359655,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 167.0250237405269,
+      "duration": 0.8860821476506581,
+      "pitch": 70,
+      "velocity": 0.4766678009756456,
+      "hand": "melody"
+    },
+    {
+      "start": 167.38780791749488,
+      "duration": 0.5003761737748055,
+      "pitch": 60,
+      "velocity": 0.24270818491679036,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 167.80914816831822,
+      "duration": 2.847322419917016,
+      "pitch": 37,
+      "velocity": 0.37205040326694755,
+      "hand": "bass"
+    },
+    {
+      "start": 167.80914816831822,
+      "duration": 2.847322419917016,
+      "pitch": 56,
+      "velocity": 0.29657321123874575,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 167.90430526872234,
+      "duration": 1.8603107568132802,
+      "pitch": 68,
+      "velocity": 0.5603801788402252,
+      "hand": "melody"
+    },
+    {
+      "start": 168.27730080686192,
+      "duration": 2.372265404497928,
+      "pitch": 58,
+      "velocity": 0.22681859508420685,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 168.73829154865183,
+      "duration": 1.9248816132780107,
+      "pitch": 61,
+      "velocity": 0.2192956976624502,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 169.21259778369463,
+      "duration": 1.449824597858923,
+      "pitch": 65,
+      "velocity": 0.27115990026051967,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 169.64628878632948,
+      "duration": 1.0024408066390054,
+      "pitch": 61,
+      "velocity": 0.2131361714893792,
+      "hand": "arpeggio"
+    },
+    {
+      "start": 169.65306930851136,
+      "duration": 0.7718306049792539,
+      "pitch": 61,
+      "velocity": 0.20721333487402294,
+      "hand": "inner"
+    },
+    {
+      "start": 170.13116411764284,
+      "duration": 0.5273837912199174,
+      "pitch": 58,
+      "velocity": 0.23350130974625272,
+      "hand": "arpeggio"
+    }
+  ]
+}

@@ -111,12 +111,21 @@ func run() -> void:
 	check(main.mission.finished and main.story_state == "ending" and paused, "Arresto finale apre l'epilogo")
 	check(main.mission.collected_stars == 3, "Tre stelle raccolte lungo la strada senza uscire dal percorso")
 	await capture("fase5-arrivo")
-	for i in 3:
+	while main.story_state == "ending":
 		next_line(main)
 	check(main.story_state == "complete" and "school" in get_meta("apollo_story_rewards", []), "Epilogo assegna medaglia e sblocca sfida")
 	await capture("fase5-completamento")
+	# Una cassa sfondata sparisce dopo tre secondi ma resta della missione, che la libera al riavvio.
+	var smashed: Node3D = main.mission.crates[0]
+	if not smashed.smashed:
+		smashed.smash(Vector3.FORWARD)
+	smashed._process(3.1)
+	check(is_instance_valid(smashed) and not smashed.visible and not smashed.is_processing(), "Cassa sfondata nascosta e ancora nella missione")
+	var old_crates: Array[Node3D] = main.mission.crates.duplicate()
 	main.start()
 	check(main.mission.collected_stars == 0 and not main.world.story_traffic.released and main.story_state == "intro", "Nuovo viaggio azzera stelle e semaforo")
+	check(old_crates.all(func(crate: Node3D) -> bool: return crate.is_queued_for_deletion()) and main.mission.crates.size() == old_crates.size() and main.mission.smashed_crates == 0, "Nuovo viaggio libera le vecchie casse e ne prepara di nuove")
+	check(main.mission.crates.all(func(crate: Node3D) -> bool: return not crate.smashed and crate.visible), "Casse nuove intatte")
 	# La sfida viene attivata attraverso il pulsante presente nella schermata storie.
 	main.menu()
 	main.hud.show_stories()

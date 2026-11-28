@@ -4,7 +4,31 @@ Un piccolo viaggio, una grande avventura. Prototipo 3D offline per Windows, con 
 
 La specifica originale è `redme.txt`. Sono implementati il prototipo, la cittadina cartoon, due gite nei parchi e la **versione narrativa della Missione Scuola e la rifinitura locale della Fase 6**, su dati pubblici OpenStreetMap e fonti comunali. La Fase 2 conserva una verifica aperta sull'accesso scolastico definitivo. Lo stato aggiornato del lavoro è in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
+## Android: prima versione di prova
+
+È iniziato l'adattamento Android. In orizzontale compaiono comandi multitocco semitrasparenti: frecce per lo sterzo, pedale lungo per l'acceleratore, pedale largo per il freno e R per la retromarcia; altri simboli gestiscono riposizionamento, visuale, fari e clacson. **Nascondi comandi** libera la visuale durante la guida e **Mostra comandi** li ripristina; i comandi premuti vengono rilasciati quando li si nasconde, in pausa o quando l'app perde il focus. Nelle cutscene **Nascondi testo / Mostra testo** permette di osservare l'immagine e tornare alla stessa battuta. Tastiera e controller restano disponibili sul PC. Per visualizzare la disposizione sul PC usare `-- --touch-controls` con `tests/touch_capture.gd`.
+
+Il profilo **Android - prova** in `export_presets.cfg` include i dati di gioco e le architetture ARM e x86_64. Esclude intenzionalmente `local/`: nell'APK la partenza è pubblica e le configurazioni personali del PC non vengono incluse. Il pacchetto `build/android/apollo-debug.apk`, quando generato, è firmato con una chiave di prova locale; non è una versione per il Play Store. Le prestazioni, i comandi e la compatibilità vanno ancora verificati su telefoni reali.
+
+La prima prova su emulatore Android 16 ha installato l'APK, ma il menu non è ancora stato verificato: al primo avvio il cambio di orientamento ha interrotto l'inizializzazione; al secondo il motore si è avviato ma il caricamento è rimasto sulla schermata iniziale durante la verifica. Il renderer software dell'emulatore ha inoltre segnalato errori di shader. Questi risultati non stabiliscono il comportamento su un telefono fisico.
+
+Su questo PC, dopo l'installazione degli strumenti nella cartella `.tools/`, l'esportazione di prova si ripete da PowerShell con:
+
+```powershell
+& '.tools/godot_android/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --quit
+& '.tools/godot_android/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --export-debug 'Android - prova' 'build/android/apollo-debug.apk'
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/touch_test.gd -- --touch-controls
+```
+
+La configurazione portatile usa anche l'Android SDK presente su questo computer. Il test touch simula le dita, non sostituisce una prova su schermo fisico. In `build/verifica/android-touch-preview.png` si può vedere un'anteprima del layout catturata su PC.
+
 ## Avvio su questo computer
+
+**Le tue canzoni nel gioco - 21 novembre 2026:** il sottofondo usa gli MP3 forniti in `assets/audio/songs/`: `Avvio_Gioco_Menu_Principale` per menu, pausa e risultati; `1a_missione` per Missione Scuola e Parcheggio Perfetto; `2a_missione` per Le consegne di Gino; `ALternativa_` per guida libera e gite nei parchi. Le introduzioni e gli epiloghi narrativi mantengono il brano della missione. Dissolvenza di 0,45 secondi e volume in **Impostazioni > Musica**. Riavviare il gioco per caricare i nuovi brani. [Dettagli](assets/audio/CREDITS.md).
+
+**Piazza Madonna dalle foto — 21 novembre 2026:** ricostruiti santuario e campanile con orologi e cupola verde, piazza pavimentata, filari d'alberi, palazzi con balconi e tende verdi e area giochi rossa/arancione recintata in legno. Visibile esplorando la città e nella gita **Madonna delle Grazie**. Riavviare il gioco per caricare l'aggiornamento. [Vista dalla strada](build/verifica/madonna-sp39.png), [santuario](build/verifica/madonna-santuario.png), [vista dall'alto](build/verifica/madonna-alto.png). [Riferimenti e limiti](data/map/TOWN_REFERENCES.md).
+
+**Scuola dalle fotografie — 21 novembre 2026:** il plesso di Via Trieste riprende ora il fronte reale in mattoni, il portico, i tetti metallici chiari, la recinzione a onde e l'insegna verde **BENVENUTI**. Aggiornate anche le due cutscene finali della Missione Scuola. Riavviare il gioco per caricare la revisione. [Ingresso nel gioco](build/verifica/scuola-ingresso-foto.png), [saluto a Ludo](assets/cutscenes/level1-05-saluto-ludo.png), [passaggio alle gatte](assets/cutscenes/level1-06-passaggio-gatte.png). Dimensioni e dettagli stimati dalle foto; [riferimenti e verifiche](data/map/TOWN_REFERENCES.md).
 
 **Casa di Apollo e partenza dal cortile — 24 ottobre 2026:** su questo PC è attiva la configurazione locale della casa mostrata dall'utente. Aggiornata il 1 novembre 2026 dalla foto presa su Via Trento. Il timpano giallo dà sulla strada; il balcone lungo, la scala esterna e l'abbaino stanno sul fianco verso il cortile. Davanti alla scala c'è il cancelletto pedonale, poi il cancello carraio a due ante e il giardino con le palme. Il cancello si apre automaticamente quando Apollo si avvicina. **Esplora Volpiano** e **Missione Scuola** partono dal cortile; R riposiziona Apollo lì. [Casa e cancello](build/verifica/casa-apollo-cancello.png), [partenza](build/verifica/casa-apollo-partenza.png). Incrocio di riferimento indicato dall'utente; distanze, sagoma e posizione del varco restano una prima stima dalla foto. Il collegamento alla strada usa un raccordo privato in memoria e prosegue sul grafo OSM.
 
@@ -34,11 +58,13 @@ La città ora comprende facciate colorate, persiane, balconi, tetti in terracott
 
 Per la Fase 4 scegliere **Le gite nei parchi → Madonna delle Grazie oppure San Grato → Si parte!**. Il viaggio rapido porta a un breve avvicinamento stradale: seguire i punti e fermarsi sul cerchio con Spazio. Si apre **La Stella Perduta**: leggere l'indizio e scegliere dove cercare. Ogni parco assegna una stella e sblocca l'adesivo **Apollo Esploratore**. La raccolta viene salvata su disco, anche passando da un ambiente all'altro o chiudendo il gioco. Apollo resta fuori dal recinto; l'attività usa una vista del parco, senza guida fra i giochi. Per fonti, posizioni approssimate e tre parchi ancora da verificare, vedere [PARK_REFERENCES.md](data/map/PARK_REFERENCES.md).
 
+Per il livello 2 scegliere **Le consegne di Gino** dal menu: Gino fa strada e perde cassette di frutta dal tetto; Apollo le raccoglie passandoci sopra e le consegna ai cinque clienti entrando piano nel cerchio giallo. All'arrivo Gino, Ludovica e il nonno si dividono una mela; poi il nonno scopre Apollo sporco di pomodoro e anticipa la prossima missione. Premere **Avanti** per vedere il finale e i risultati. Stelle in base a consegne e tempo; «Aiuto con Gino» nelle impostazioni regola la difficoltà. Dettagli in [LEVEL2_PLAN.md](LEVEL2_PLAN.md); test `tests/delivery_logic_test.gd` e `tests/delivery_test.gd`.
+
 Per la Fase 5 scegliere **Storia e missioni → Missione Scuola → Si parte!**. Leggere l'introduzione con **Avanti**, guidare sui punti dorati, raccogliere fino a tre stelle, fermarsi un secondo al rosso e parcheggiare nel cerchio finale. L'epilogo racconta l'ultima parte a piedi e mostra la scuola. Completandolo si sblocca **Il Parcheggio Perfetto**, con tre soste e una seconda medaglia. È una versione racconto con partenza pubblica e sosta illustrativa su Via Brandizzo; non simula ancora il tragitto privato o l'ingresso carrabile definitivo. Personaggi, configurazione locale, dialoghi, fonti e verifiche in [STORY_NOTES.md](STORY_NOTES.md).
 
-In alternativa, aprire Godot 4.6.1 Standard, importare `project.godot` e premere **F6** con `scenes/main/main.tscn` aperta, oppure **F5** per avviare il progetto.
+In alternativa, aprire Godot 4.7.2 Standard, importare `project.godot` e premere **F6** con `scenes/main/main.tscn` aperta, oppure **F5** per avviare il progetto.
 
-Su un altro computer scaricare [Godot 4.6.1 stabile per Windows](https://godotengine.org/download/archive/4.6.1-stable/), estrarre l'archivio, aprire il motore e importare `project.godot`. `.tools/` è un supporto locale escluso dal versionamento. Il file `.cmd` cerca anche il comando `godot` nel PATH. L'eseguibile autonomo distribuibile appartiene alla Fase 7.
+Su un altro computer scaricare [Godot 4.7.2 stabile per Windows](https://godotengine.org/download/archive/4.7.2-stable/), estrarre l'archivio, aprire il motore e importare `project.godot`. `.tools/` è un supporto locale escluso dal versionamento. Il file `.cmd` cerca anche il comando `godot` nel PATH. L'eseguibile autonomo distribuibile appartiene alla Fase 7.
 
 ## Fase 6: Apollo, impostazioni e raccolta
 
@@ -46,18 +72,18 @@ Apollo rappresenta un **Fiat Ducato X250 del 2010, 2.2 MultiJet 100 PS / 74 kW, 
 
 **Impostazioni**, dal menu o dalla pausa, regola musica, effetti/motore, reattività della camera, modalità tranquilla (36 km/h), movimenti ridotti e ombre. **Salva e torna** conserva i valori; anche la chiusura della finestra li salva. Movimenti ridotti attenua la rotazione della camera, evita la panoramica dell'epilogo e ferma le animazioni dei giochi. I menu restano utilizzabili con mouse, Tab/frecce e Invio o focus del controller; il controller fisico deve ancora essere provato.
 
-Musica leggera, motore con intonazione legata alla velocità, frenata, clacson, uccellini, interazioni e completamento sono sintetizzati localmente. Non sono registrazioni del motore 4HV. **Collezione** mostra record delle stelle dei viaggi, parchi e medaglie. I record non diminuiscono rigiocando; la partita riparte con le stelle della missione a zero.
+Il sottofondo riproduce direttamente gli MP3 generati e forniti dall'utente in `assets/audio/songs/`, scegliendo il brano in base al menu o alla missione. La riproduzione ? a ciclo continuo e il cursore Musica regola tutti i brani, con effetti separati. Motore con intonazione legata alla velocità, frenata, clacson, uccellini, interazioni e completamento sono sintetizzati localmente. Non sono registrazioni del motore 4HV. **Collezione** mostra record delle stelle dei viaggi, parchi e medaglie. I record non diminuiscono rigiocando; la partita riparte con le stelle della missione a zero.
 
 Salvataggio: `user://apollo_save.json`, normalmente `%APPDATA%/Godot/app_userdata/APOLLO – Missione Scuola/` su Windows. Conserva impostazioni, parchi, stelle dei viaggi, medaglie e missioni sbloccate; non salva la posizione del furgone. Scrittura temporanea e rinomina, copia precedente `.bak`, recupero dei file invalidi e valori controllati. Un documento danneggiato viene conservato in `.corrupt` alla successiva scrittura. Nessun dato personale o coordinata privata viene inserito. I test Godot in `tests/` usano uno stato isolato dai salvataggi dell'utente.
 
 Verifiche della Fase 6:
 
 ```powershell
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/phase6_test.gd
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --script tests/save_process_test.gd -- --write-fixture
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --script tests/save_process_test.gd
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --path . --script tests/phase6_capture.gd
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --path . --script tests/performance_capture.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/phase6_test.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/save_process_test.gd -- --write-fixture
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/save_process_test.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --path . --script tests/phase6_capture.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --path . --script tests/performance_capture.gd
 ```
 
 Il primo comando verifica 29 condizioni; i due successivi controllano il passaggio dei dati fra processi distinti. Il quarto cattura menu, impostazioni, collezione, furgone e cabina. Il benchmark usa il renderer reale a 1920×1080, MSAA 4×, ombre attive, VSync e limite FPS disabilitati, 90 frame di riscaldamento e 240 misurati per scena. Attraversa le tappe della città spostando il veicolo: è uno screening grafico breve, non una sessione manuale o una certificazione del PC minimo. Risultati in `build/verifica/performance.json`; dettagli in [PERFORMANCE.md](PERFORMANCE.md).
@@ -68,22 +94,22 @@ Seguire il circuito verso sinistra alla partenza, raggiungere gli archi **1 → 
 
 | Azione | Tastiera | Controller (layout Xbox) |
 | --- | --- | --- |
-| Accelera | W / ↑ | A |
-| Frena e passa alla retro | S / ↓ | B |
-| Sterza | A, D / ←, → | Stick sinistro / croce direzionale |
+| Accelera | W / ↑ | Grilletto destro (RT) o A |
+| Frena e passa alla retro | S / ↓ | Grilletto sinistro (LT) o B |
+| Sterza | A, D / ←, → | Stick sinistro (analogico) / croce direzionale |
 | Frena fino all'arresto | Spazio | X |
 | Riposiziona alla partenza | R | Y |
 | Pausa / continua | Esc | Start |
 | Fari | L | RB |
 | Clacson | H | LB |
 | Cambia visuale | C | Pressione stick destro |
-| Distanza telecamera | Pag↑ / Pag↓ | — |
+| Distanza telecamera | Pag↑ / Pag↓ | Stick destro su / giù |
 
-La mappatura viene registrata da `scripts/utilities/controls.gd` all'avvio; non serve aggiungere azioni a mano nell'editor. Nei menu si possono usare mouse, Tab/frecce e Invio; Godot gestisce anche il focus da controller.
+La mappatura viene registrata da `scripts/utilities/controls.gd` all'avvio; non serve aggiungere azioni a mano nell'editor. Nei menu si possono usare mouse, Tab/frecce e Invio; Godot gestisce anche il focus da controller (stick o croce per scegliere, A per confermare). I suggerimenti a schermo passano da tastiera a controller in base all'ultimo comando usato. Con il controller Apollo vibra su turbo, urti, cassette e consegne, a meno che **Movimenti ridotti** sia attivo. Verifica con eventi simulati: `--headless --fixed-fps 60 --script tests/controller_test.gd`; un controller fisico va ancora provato a mano.
 
 ## Scelte e struttura
 
-Versione fissata: **Godot 4.6.1 stable**, GDScript, renderer **Forward+ (Vulkan)** con ripiego automatico a **Compatibility/OpenGL 3.3** sui PC senza Vulkan/D3D12 (`rendering_device/fallback_to_opengl3`), viewport 1920×1080 scalato e finestra iniziale 1280×720. Forward+ abilita SSAO, SSIL, ombre morbide e riflessi; con OpenGL questi effetti vengono ignorati senza errori. Per forzare OpenGL: `--rendering-method gl_compatibility`. È una versione stabile specifica e riproducibile; non si dipende automaticamente dall'ultima release. Non servono .NET o pacchetti esterni.
+Versione fissata: **Godot 4.7.2 stable**, GDScript, renderer **Forward+ (Vulkan)** con ripiego automatico a **Compatibility/OpenGL 3.3** sui PC senza Vulkan/D3D12 (`rendering_device/fallback_to_opengl3`), viewport 1920×1080 scalato e finestra iniziale 1280×720. Forward+ abilita SSAO, SSIL, ombre morbide e riflessi; con OpenGL questi effetti vengono ignorati senza errori. Per forzare OpenGL: `--rendering-method gl_compatibility`. È una versione stabile specifica e riproducibile; non si dipende automaticamente dall'ultima release. Non servono .NET o pacchetti esterni.
 
 `CharacterBody3D` gestisce gravità e collisioni con `move_and_slide()`. Accelerazione, decelerazione e sterzo sono espliciti: comportamento prevedibile e ripristino immediato, adatti al prototipo per bambini. Velocità massima 54 km/h, retro 18 km/h, sterzo attenuato all'aumentare della velocità. `SpringArm3D` accorcia la telecamera davanti agli ostacoli, escludendo il collider del furgone.
 
@@ -116,16 +142,16 @@ La mappa risiede in `data/map/volpiano.json`; `tools/import_osm.py` importa e co
 Da PowerShell nella cartella del progetto:
 
 ```powershell
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --editor --import --quit
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --script tests/smoke_test.gd
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --path . --script tests/visual_capture.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --editor --import --quit
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/smoke_test.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --path . --script tests/visual_capture.gd
 python tests/map_test.py
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/volpiano_test.gd
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/town_test.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/volpiano_test.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/town_test.gd
 python tests/park_data_test.py
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/parks_test.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/parks_test.gd
 python tests/story_data_test.py
-& '.tools/godot/Godot_v4.6.1-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/story_test.gd
+& '.tools/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --fixed-fps 60 --script tests/story_test.gd
 ```
 
 Il secondo comando esegue 18 verifiche con fisica reale e input sintetici: terreno, ruote, accelerazione, frenata, retro, sterzo, limite, ostacolo, recupero, reset, inseguimento, collisione telecamera, pausa visibile e fisica, ripresa, completamento e riavvio. Per verificare gli stati missione il test sposta il mezzo sulle tappe: non è una prova automatica di guida dell'intero circuito. Il terzo comando apre temporaneamente una finestra e salva menu e guida in `build/verifica/` con il renderer reale.
@@ -142,7 +168,7 @@ Checklist manuale: completare un giro guidando, controllare il senso di sterzata
 
 ## Problemi e soluzioni
 
-- **Godot non trovato:** aprire `project.godot` dal motore 4.6.1, oppure ripristinare la cartella portatile indicata sopra.
+- **Godot non trovato:** aprire `project.godot` dal motore 4.7.2, oppure ripristinare la cartella portatile indicata sopra.
 - **Finestra nera / errore OpenGL:** aggiornare i driver video e verificare il supporto OpenGL 3.3; il progetto usa già Compatibility.
 - **Apollo non si muove:** premere Si parte!, chiudere la pausa e fare clic sulla finestra di gioco. R ripristina il mezzo.
 - **Non si completa il giro:** attraversare le tappe nell'ordine indicato e fermarsi sotto l'arco 4 con Spazio.

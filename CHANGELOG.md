@@ -1,5 +1,121 @@
 # Registro modifiche
 
+## 27 novembre 2026 — Comandi e dialoghi Android
+
+- Ingranditi comandi e aree tattili, centrati i testi e aumentate le dimensioni dei pulsanti nelle cutscene.
+- Durante la guida **Nascondi comandi / Mostra comandi** nasconde e ripristina i pulsanti, rilasciando quelli premuti. Nelle cutscene **Nascondi testo / Mostra testo** libera l'immagine senza far avanzare la battuta.
+
+## 27 novembre 2026 — Finale delle consegne di Gino
+
+- Due immagini per il finale: Gino, il nonno e Ludovica condividono una mela; Apollo è sporco di pomodoro e il nonno propone di lavarlo nella prossima missione.
+- Dialoghi con avanzamento manuale per entrambi gli esiti; risultati e musica del menu dopo l'ultima battuta. Stelle e traguardi salvati già all'arrivo.
+- Illustrazioni generate con lo strumento integrato `image_gen` usando come riferimento gli asset del gioco; controlli su dati, dialoghi e risultati in `tests/cutscene_data_test.py` e `tests/cutscene_test.gd`.
+
+## 21 novembre 2026 - Brani generati dall'utente
+
+- Sostituiti i sottofondi procedurali con i quattro MP3 originali in `assets/audio/songs/`, senza modificare i file audio.
+- Brano di avvio per menu, pausa e risultati; prima missione per Scuola e Parcheggio Perfetto; seconda missione per Gino; alternativa per guida libera e parchi. Le scene narrative mantengono la musica della missione.
+- Conservati loop, dissolvenze anche in pausa e volume indipendente dagli effetti; aggiornati controlli e crediti. I precedenti Ogg e MIDI restano nell'archivio non attivo.
+
+## 21 novembre 2026 — Valzer brillante e menu arcade
+
+- La guida usa «Valzer delle campanelle»: 128 battute in 3/4 a 172 BPM, circa 2:14 di pianoforte con accenti di valzer, salti ampi e note acute ripetute. Composizione originale ispirata al carattere virtuosistico della Campanella e del Mephisto Waltz.
+- Menu, pausa e risultati usano «Apollo Arcade»: 64 battute in 4/4 a 132 BPM, circa 1:56 di melodia chiptune, arpeggi, basso triangolare e percussioni sintetiche. Entrambi generati offline, senza campioni esterni.
+- Passaggio automatico fra i temi con dissolvenza di 0,45 secondi, funzionante anche in pausa; volume Musica e mute condivisi, indipendenti dagli effetti. Il precedente notturno resta negli asset come alternativa non attiva.
+- Aggiunti Ogg, MIDI, partiture degli eventi, anteprime di 24 secondi e generatore riproducibile `tools/generate_soundtrack.py`. Verificati audio, loop, menu/guida/pausa/ripresa/risultati e impostazioni.
+
+## 21 novembre 2026 — Notturno originale per pianoforte
+
+- Sostituito il sottofondo di otto secondi con «Notturno per Apollo»: 64 battute e circa 2:50 di pianoforte romantico, melodia cantabile, arpeggi e rubato, ispirato al linguaggio di Rachmaninov e Liszt.
+- Composizione e sintesi procedurali offline; Ogg stereo in streaming, code sonore raccordate fra fine e inizio. Volume controllato dal cursore Musica, indipendente dagli effetti; riproduzione attiva anche nei menu e in pausa.
+- Inclusi MIDI modificabile, note e provenienza, generatore riproducibile e controlli su integrità audio, raccordo, volume e integrazione. Anteprima WAV in `build/verifica/notturno-apollo-anteprima.wav`.
+
+## 21 novembre 2026 — Piazza Madonna dalle fotografie
+
+- Ricostruiti santuario e campanile sull'impronta OSM: portico a tre archi, cimasa curva, nicchie, coppi, quattro quadranti, campane e cupola verde.
+- Piazza in autobloccanti con fasce chiare, alberi verdi e porpora, aiuole, lampioni, dissuasori e stalli; due palazzi con balconi continui, ringhiere e tende verdi.
+- Area giochi sul perimetro mappato, con recinto in legno, castello rosso/arancio, ponte, scivolo, tubo e altalena. Visibile sia nella gita sia esplorando la città.
+- Conservati dati OSM, avvicinamento, ricerca della stella e ricompense. Catture riproducibili in `tests/madonna_capture.gd`; verifiche su città, parchi e catalogo.
+
+## 21 novembre 2026 — Scuola ricostruita dalle fotografie
+
+- Rifatto il modello del plesso di Via Trieste: portico e pilastri, mattoni a vista, vetrate con grate, finestre alte a nastro e falde metalliche aggraffate sull'impronta esistente.
+- Piazzale con recinzione a onde, pannelli verde lime traforati, insegna curva «BENVENUTI», rampa, murale e stallo accessibile. Rimosso l'arcobaleno sospeso; esclusi gli arredi e la vegetazione automatici davanti all'ingresso.
+- Aggiornate entrambe le cutscene dell'epilogo alle foto della scuola, mantenendo personaggi, furgone, gatte e dialoghi. Prompt e cronologia conservati; precedenti immagini salvate in locale.
+- Controlli sulla geometria e sul piazzale in `tests/town_test.gd`; viste dell'ingresso e del portico in `tests/school_capture.gd`, anche in OpenGL.
+
+## 21 novembre 2026 — Saluto a Ludo e passaggio alle gatte
+
+- Epilogo della Missione Scuola illustrato in due immagini: il nonno saluta Ludo al cancello, poi le due gatte salgono su Apollo dalla portiera passeggero per tornare a casa.
+- Tre nuove battute dopo il risultato del portafoglio, presenti con tutti gli esiti; avanzamento con **Avanti** e ricompensa dopo l'ultima battuta. Contatore immagini adattato alla lunghezza della cutscene.
+- Illustrazioni create con `image_gen`, coerenti con personaggi e gatte esistenti; prompt e risoluzioni native in `assets/cutscenes/GENERATION.json`. Verifiche dati, tre esiti e catture con i test cutscene.
+
+## 14 novembre 2026 — Consegne di Gino: fisica e grafica
+
+- **Gino a terra:** era posizionato 23 cm sopra l'asfalto (quota fissa +0,15 m). Ora un raggio verso il basso lo appoggia sul terreno come Apollo (gomme 2 cm sopra il collider). Tutto il percorso del livello (strisce turbo, cassette, cerchi dei clienti) è alla quota dell'asfalto visibile invece che 7–14 cm sopra.
+- **Niente scatti in curva:** Gino seguiva la polilinea spigolosa e nella curva a 116° dei 190 m saltava di lato di 2 m in un frame. Ora asse e direzione sono levigati (`race_track.gd`: `smooth_position`, `smooth_direction`, `lane_point`).
+- **Niente compenetrazione:** il contatto usava 4,2 × 1,75 m invece delle misure reali (4,68 × 1,82 m) e Apollo poteva entrare dentro Gino fino al prossimo urto. Ora il contatto è calcolato nel sistema di Gino e i due furgoni vengono separati a ogni frame; chi tampona rallenta alla velocità dell'altro.
+- **Gino più vivo:** ruote anteriori che sterzano in curva, luci di stop in frenata, sobbalzo con le cassette sul tetto che saltano quando prende una buca (attenuato con «Movimenti ridotti»).
+- **Scenografia:** buca visibile sull'asfalto per ogni cassetta che cade, nuvoletta di polvere all'atterraggio, clienti con bancarella e tendone a strisce nel colore della frutta, cerchio con fondo colorato che pulsa e scritta «Consegna qui, piano!» quando a bordo c'è la frutta giusta.
+- Test: nuovi controlli in `tests/delivery_test.gd` (gomme sull'asfalto, passaggio in curva, sterzo, sovrapposizione massima, buche); catture ravvicinate in `tests/delivery_capture.gd`.
+
+## 14 novembre 2026 — Supporto al controller
+
+- Grilletto destro accelera e sinistro fa retromarcia (analogici; A e B restano); stick destro su/giù regola la distanza della camera. Sterzo analogico con zona morta 0,18 già presente.
+- I suggerimenti a schermo (barra in basso, menu, «tieni premuto…» del conto alla rovescia, «fermati con…») cambiano tra tastiera e controller in base all'ultimo dispositivo usato (`Controls.note_event`).
+- Vibrazione su turbo, urti, cassette raccolte e consegne, disattivata con «Movimenti ridotti» (`Controls.rumble`).
+- Il pulsante «Pausa» a schermo non prende più il focus, così A (accelera) non lo preme per errore.
+- Test: `tests/controller_test.gd` (eventi simulati, 30 controlli, compresa una guida con grilletto e stick).
+
+## 14 novembre 2026 — Il livello 2 diventa «Le consegne di Gino»
+
+- La gara contro Gino è sostituita da un livello cooperativo: Gino fa strada sul Fiorino (resta 22–34 m davanti e aspetta se Apollo resta indietro) e sulle buche perde dal tetto cinque cassette di frutta (arance, mele, pomodori, banane, uva). Apollo le raccoglie passandoci sopra (al massimo tre, visibili sul tetto) e le consegna a cinque clienti lungo Via Trento → Corso Regina Margherita → Via Pinetti: si entra nel cerchio giallo andando piano, con la frutta giusta. Un cliente superato senza consegna «lo fa Gino»: nessuna sconfitta.
+- Restano conto alla rovescia con partenza lanciata, strisce turbo, scia e urti morbidi. Rimossi oggetti da lanciare, posizioni, rivincita, schizzi sul parabrezza e il tasto E (`use_item`).
+- Stelle: 1 con almeno 3 consegne, 2 con tutte, 3 con tutte entro il tempo (Più aiuto 150 s, Normale 120 s, Sfida 100 s; più largo in Guida tranquilla). «Aiuto con Gino» regola ritmo di Gino, velocità massima per consegnare (9 / 7,5 / 6 m/s) e raggio del cerchio.
+- Salvataggio: `gino_results` (giri, migliori stelle e consegne, record valido solo con tutte le consegne) e traguardi **Aiutante di Gino** e **Consegna lampo** al posto di «Battuto Gino» e «Gara pulita», che vengono scartati dai vecchi salvataggi.
+- Nuovi moduli: `delivery_mission.gd`, `gino_driver.gd` (al posto di `race_mission.gd` e `rival_driver.gd`), `fruit_crate.gd`, `delivery_stop.gd`; dialoghi in `data/dialogue/gino.json`; clienti e cassette generati da `tools/build_race_route.py` in `data/levels/level2_race.json` (nome del file invariato). Cutscene `level2_outro_all` / `level2_outro_some`.
+- Test: `tests/delivery_logic_test.gd`, `tests/delivery_test.gd` (con giro automatico completo: 5 consegne su 5 in circa 81 s), catture `tests/delivery_capture.gd`.
+
+## 8 novembre 2026 — Posa di Gino nella cutscene di presentazione
+
+- Corretta `level2-01-gino.png`: Gino saluta in piedi sulla strada accanto alla portiera anteriore aperta del Fiorino. Ricostruiti parabrezza integro e cabina libera; eliminata la posa che faceva attraversare il vetro al personaggio. Volti del nonno e di Ludovica conservati.
+
+## 8 novembre 2026 — Fiorino di Gino più fotorealistico
+
+- `gino_fiorino.gd` rifatto con la stessa interfaccia (`wheels`, `animate`) e geometria sempre originale: vernice con clearcoat, fango e sbiadimento nei colori dei vertici, ruote tornite con battistrada e cerchi in lamiera con dadi e feritoie, passaruota con pozzetto scuro e bordo svasato.
+- Fari a più strati (guscio, cornice cromata, riflettore, lente), griglia con stemma, paraurti con fendinebbia e frecce d'angolo, fanali posteriori con stop, freccia e retromarcia, targhe con fascia blu, guarnizioni di vetri e montanti, specchietti con vetro, cerniere e maniglie, protezioni laterali, marmitta e balestre.
+- Cassa con spigoli raccordati e fascia crema con scritta «GINO – Frutta e verdura»; portapacchi con cassette di legno a listelli, frutta lucida di quattro varietà e cinghie. Interno visibile con volante, sedili e cruscotto.
+
+## 8 novembre 2026 — Volto del nonno dalle nuove fotografie
+
+- Ritoccato il volto del nonno nelle otto illustrazioni usando un riferimento frontale, di tre quarti e di profilo derivato dalle nuove foto fornite dall'utente: proporzioni del viso più naturali, naso meno caricaturale, occhi e sopracciglia meno esagerati, baffi e pizzetto grigi con parti più scure, neo sulla guancia sinistra.
+- Conservati Ludovica, abiti, veicoli, ambienti e proporzioni corrette nella scena delle gatte. Prompt e cronologia delle revisioni nel manifesto degli asset; copie precedenti in `build/verifica/nonno-somiglianza-20261108/`.
+
+## 8 novembre 2026 — Proporzioni nella scena delle gatte
+
+- Corretta `level1-03-portafoglio.png`: nonno e Ludovica ora sono a figura intera dentro il cancello, in scala con recinzione, casa e furgone. Rimossi i busti fuori scala sopra il muretto; conservati aspetto dei personaggi, gatte e portafoglio in primo piano.
+
+## 7 novembre 2026 — Somiglianza nelle cutscene dalle foto di famiglia
+
+- Riviste le otto illustrazioni dei capitoli 1 e 2: Ludovica con caschetto castano, camicia, cravatta e cardigan; nonno calvo con baffi e pizzetto bianchi, neo sulla guancia e maglia verde oliva. Identità coerenti anche nelle viste attraverso i vetri.
+- Nelle scene di casa sostituita la villa generica con facciata arancione, scala esterna, persiane marroni, cancello grigio con pilastri in mattoni e palme, ispirati alla foto fornita.
+- Conservati stile d'animazione, azioni, veicoli e disposizione dei dialoghi. Corretto il lato del guidatore nella vista frontale della griglia. Prompt della revisione nel manifesto degli asset; originali conservati nella cartella locale di verifica.
+
+## 7 novembre 2026 — Slideshow illustrati dei capitoli 1 e 2
+
+- Otto immagini narrative in `assets/cutscenes/`, quattro per capitolo, generate con `image_gen`. Risoluzione nativa effettiva 1672×941; prompt e provenienza in `GENERATION.json`.
+- Introduzioni sincronizzate con le battute, dissolvenza di 0,35 s, titolo di capitolo e contatore immagini. Dialoghi in basso e HUD di guida nascosto durante lo slideshow, ripristinato alla partenza. Con movimenti ridotti il cambio immagine è immediato.
+- Il lettore di cutscene accetta il campo facoltativo `image`; mantiene le camere 3D per epiloghi, parcheggio e risorse mancanti. Verifica dei PNG e delle transizioni nei test delle cutscene.
+
+## 7 novembre 2026 — Cutscene dei livelli 1 e 2 (prima versione)
+
+- Nuovo sistema `scripts/gameplay/cutscene_player.gd`: camera 3D su "binari" (posizione e sguardo interpolati con easing), bande cinematografiche sottili, inquadrature relative a un'àncora (Apollo, Gino, griglia di partenza, scuola). Due modalità: `lines` (l'inquadratura cambia con la battuta) e `timed` (le inquadrature si susseguono da sole). Con "Movimenti ridotti" la camera resta ferma. Funziona anche a gioco in pausa.
+- Dati in `data/cutscenes/level1.json` e `level2.json`; aggiungere o ritoccare un'inquadratura non richiede codice. Il formato è descritto in `CUTSCENES.md`.
+- Livello 1: introduzione in 4 inquadrature (Apollo assonnato, cabina, strada davanti, cinture), epilogo in 4 (scuola dall'alto, Apollo davanti alla scuola, pull-back, cabina per le battute sul portafoglio) e finale del Parcheggio Perfetto in 2.
+- Livello 2: presentazione di Gino in 7 inquadrature sincronizzate con le 7 battute e arrivo della gara in due versioni (vittoria/sconfitta) a tempo, sotto la schermata dei risultati.
+- `main.gd`: rimosse le camere improvvisate (`show_race_intro`, tween dell'epilogo, `story_reveal`); `play_cutscene()`, `end_cutscene()` e `cutscene_anchors()` le sostituiscono. `show_cabin()` resta per le catture.
+- Test: `tests/cutscene_data_test.py` (4 test sui dati) e `tests/cutscene_test.gd` (23 controlli); catture `tests/cutscene_capture.gd`.
+
 ## 6 novembre 2026 — Livello 2: la sfida con Gino
 
 - Nuova gara a sprint contro Gino da Via Trento a Via Pinetti passando per Corso Regina Margherita (SP40/SP39), 1033 m, generata da `tools/build_race_route.py` in `data/levels/level2_race.json`. Menu: "Sfida con Gino".

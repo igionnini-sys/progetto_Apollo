@@ -104,19 +104,28 @@ func building_profile(building: Dictionary) -> Dictionary:
 
 func balcony(town: RefCounted, origin: Vector3, tangent: Vector3, normal: Vector3, width: float, yaw: float, solid: bool = false) -> void:
 	var metal := Color("4c514b")
-	town.box(origin + normal * 0.58, Vector3(width + 0.2, 0.16, 1.25), Color("bcb9ad"), yaw)
+	town.box(origin + normal * 0.58, Vector3(width + 0.2, 0.16, 1.25), Color("c4c0b4"), yaw)
+	town.box(origin + normal * 0.62 - Vector3.UP * 0.09, Vector3(width + 0.24, 0.04, 1.31), Color("b2aea2"), yaw)
+	var brackets := maxi(2, ceili(width / 1.8))
+	for k in brackets:
+		var bx := -width * 0.42 + width * 0.84 * float(k) / maxf(1, brackets - 1)
+		town.box(origin + tangent * bx + normal * 0.36 - Vector3.UP * 0.22, Vector3(0.14, 0.28, 0.65), Color("b8b4a8"), yaw, "stone")
 	if solid:
-		town.box(origin + normal * 1.14 + Vector3.UP * 0.48, Vector3(width, 0.8, 0.12), Color("dfd8c7"), yaw)
+		town.box(origin + normal * 1.14 + Vector3.UP * 0.48, Vector3(width, 0.82, 0.13), Color("dfd8c7"), yaw)
+		town.box(origin + normal * 1.14 + Vector3.UP * 0.91, Vector3(width + 0.12, 0.06, 0.20), Color("ebe5d8"), yaw)
+		for side in [-1.0, 1.0]:
+			town.box(origin + tangent * side * (width * 0.5 - 0.06) + normal * 0.58 + Vector3.UP * 0.48, Vector3(0.12, 0.82, 1.14), Color("dfd8c7"), yaw)
 	else:
-		town.box(origin + normal * 1.14 + Vector3.UP * 0.98, Vector3(width, 0.05, 0.05), metal, yaw, "metal")
+		town.box(origin + normal * 1.14 + Vector3.UP * 0.98, Vector3(width, 0.055, 0.055), metal, yaw, "metal")
+		town.box(origin + normal * 1.14 + Vector3.UP * 0.14, Vector3(width, 0.04, 0.04), metal, yaw, "metal")
 		for i in ceili(width / 0.14):
-			var p := origin + tangent * (-width * 0.5 + i * 0.14) + normal * 1.14 + Vector3.UP * 0.52
-			town.box(p, Vector3(0.024, 0.9, 0.024), metal, yaw, "metal")
-	for side in [-1.0, 1.0]:
-		var p: Vector3 = origin + tangent * side * width * 0.5 + normal * 0.6
-		town.box(p + Vector3.UP * 0.98, Vector3(0.05, 0.05, 1.15), metal, yaw, "metal")
-		for i in 7:
-			town.box(p + normal * (i * 0.15 - 0.5) + Vector3.UP * 0.52, Vector3(0.025, 0.9, 0.025), metal, yaw, "metal")
+			var p := origin + tangent * (-width * 0.5 + i * 0.14) + normal * 1.14 + Vector3.UP * 0.55
+			town.box(p, Vector3(0.024, 0.86, 0.024), metal, yaw, "metal")
+		for side in [-1.0, 1.0]:
+			var p: Vector3 = origin + tangent * side * width * 0.5 + normal * 0.6
+			town.box(p + Vector3.UP * 0.98, Vector3(0.05, 0.05, 1.15), metal, yaw, "metal")
+			for i in 7:
+				town.box(p + normal * (i * 0.15 - 0.5) + Vector3.UP * 0.55, Vector3(0.025, 0.86, 0.025), metal, yaw, "metal")
 
 func facade(town: RefCounted, outline: PackedVector2Array, h: float, style: Dictionary) -> void:
 	stats.photo_facades += 1
@@ -141,6 +150,8 @@ func facade(town: RefCounted, outline: PackedVector2Array, h: float, style: Dict
 		var yaw := atan2(-tangent.z, tangent.x)
 		var street: bool = town.faces_street(middle, normal)
 		town.box(middle + Vector3.UP * base * 0.5 + normal * 0.06, Vector3(length, base, 0.14), Color("a6a69c"), yaw, "stone")
+		town.box(middle + Vector3.UP * (base + 0.04) + normal * 0.09, Vector3(length + 0.06, 0.08, 0.18), Color("c4c1b5"), yaw)
+		town.box(middle + Vector3.UP * (h - 0.20) + normal * 0.13, Vector3(length + 0.22, 0.22, 0.30), Color("dcd6c6"), yaw)
 		town.box(middle + Vector3.UP * (h - 0.08) + normal * 0.25, Vector3(length + 0.25, 0.14, 0.14), Color("68665e"), yaw, "metal")
 		var downpipe := Vector3(b.x, h * 0.5, b.y) - tangent * 0.25 + normal * 0.18
 		town.cylinder(downpipe, 0.09, h, Color("7e7b70"), "metal")
@@ -163,6 +174,8 @@ func facade(town: RefCounted, outline: PackedVector2Array, h: float, style: Dict
 			else:
 				town.box(middle + Vector3.UP * 2.9 + normal * 0.12, Vector3(length * 0.45, 1.1, 0.1), Color("4c4b40"), yaw)
 			continue
+		for level in range(1, levels):
+			town.box(middle + Vector3.UP * (level * 2.95) + normal * 0.075, Vector3(length + 0.04, 0.14, 0.18), Color("d6d0c0"), yaw)
 		for level in levels:
 			var y := 1.55 + level * 2.95
 			var continuous: bool = style.balcony == "continuous" and level > 0 and street
@@ -178,26 +191,32 @@ func facade(town: RefCounted, outline: PackedVector2Array, h: float, style: Dict
 				if level == 0 and col == 0 and street:
 					town.portal(pos - Vector3.UP * y, tangent, normal, yaw, serial)
 					continue
-				var wh := 2.0 if continuous else 1.45
+				var has_indiv_balcony: bool = level > 0 and style.balcony == "individual" and col == columns / 2 and street
+				var wh := 2.0 if (continuous or has_indiv_balcony) else 1.45
+				var wpos := pos - Vector3.UP * (0.22 if has_indiv_balcony and not continuous else 0.0)
 				var barred: bool = style.window == "barred"
-				var frame := Color("d8d5c9") if roller else Color("b5ad9a")
-				town.box(pos, Vector3(1.35, wh + 0.16, 0.11), frame, yaw)
-				town.box(pos + normal * 0.06, Vector3(1.12, wh, 0.08), Color("48555b"), yaw, "window")
-				town.box(pos + normal * 0.12, Vector3(0.055, wh, 0.04), frame, yaw)
+				var frame := Color("d8d5c9") if roller else Color("c9c2b0")
+				town.box(wpos, Vector3(1.35, wh + 0.16, 0.11), frame, yaw)
+				town.box(wpos + Vector3.UP * (wh * 0.5 + 0.12) + normal * 0.04, Vector3(1.48, 0.12, 0.18), frame.lightened(0.06), yaw)
+				town.box(wpos + normal * 0.06, Vector3(1.12, wh, 0.08), Color("48555b"), yaw, "window")
+				town.box(wpos + normal * 0.12, Vector3(0.055, wh, 0.04), frame, yaw)
+				town.box(wpos + normal * 0.12, Vector3(1.12, 0.05, 0.04), frame, yaw)
+				if not continuous and not has_indiv_balcony:
+					town.box(wpos - Vector3.UP * (wh * 0.5 + 0.08) + normal * 0.08, Vector3(1.48, 0.10, 0.28), frame.lightened(0.05), yaw)
 				if roller:
 					var closure: float = [0.15, 0.55, 0.95, 0.3][posmod(serial, 4)]
-					town.box(pos + normal * 0.15 + Vector3.UP * wh * (1.0 - closure) * 0.5, Vector3(1.12, wh * closure, 0.045), Color("d8d7ce"), yaw, "roller")
+					town.box(wpos + normal * 0.15 + Vector3.UP * wh * (1.0 - closure) * 0.5, Vector3(1.12, wh * closure, 0.045), Color("d8d7ce"), yaw, "roller")
 				elif not barred:
 					for side in [-1.0, 1.0]:
-						town.box(pos + tangent * side * 0.83 + normal * 0.10, Vector3(0.43, wh, 0.09), Color("665f50"), yaw, "shutter")
+						town.box(wpos + tangent * side * 0.83 + normal * 0.10, Vector3(0.43, wh, 0.09), Color("5d5648"), yaw, "shutter")
 				if level == 0 or barred:
 					for bar in 5:
-						town.box(pos + tangent * (bar - 2) * 0.2 + normal * 0.19, Vector3(0.025, wh, 0.025), Color("3f8a4d") if barred else Color("4f5049"), yaw, "metal")
-				if level > 0 and style.balcony == "individual" and col == columns / 2 and street:
-					balcony(town, pos - Vector3.UP * (wh * 0.5 + 0.1), tangent, normal, 2.4, yaw, true)
+						town.box(wpos + tangent * (bar - 2) * 0.2 + normal * 0.19, Vector3(0.025, wh, 0.025), Color("3f8a4d") if barred else Color("4f5049"), yaw, "metal")
+				if has_indiv_balcony:
+					balcony(town, pos - Vector3.UP * (1.45 * 0.5 + 0.1), tangent, normal, 2.4, yaw, true)
 					# Tenda chiara domestica, una per fronte; non una vetrina commerciale.
-					town.box(pos + normal * 0.55 + Vector3.UP * (wh * 0.5 + 0.35), Vector3(2.5, 0.12, 1.0), Color("c9bda4"), yaw)
-					town.box(pos + normal * 1.0 + Vector3.UP * (wh * 0.5 + 0.18), Vector3(2.5, 0.3, 0.05), Color("d8ceb9"), yaw)
+					town.box(pos + normal * 0.55 + Vector3.UP * (1.45 * 0.5 + 0.35), Vector3(2.5, 0.12, 1.0), Color("c9bda4"), yaw)
+					town.box(pos + normal * 1.0 + Vector3.UP * (1.45 * 0.5 + 0.18), Vector3(2.5, 0.3, 0.05), Color("d8ceb9"), yaw)
 				town.stats.windows += 1
 
 func rail(town: RefCounted, a: Vector3, b: Vector3, base: float = 0.45, bridge: bool = false) -> void:

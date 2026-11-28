@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1c5960"/>
+  <circle cx="256" cy="235" r="183" fill="#83c9c6"/>
+  <path d="M43 379 Q256 292 469 379 V512 H43Z" fill="#345d5d"/>
+  <path d="M115 358 L133 199 Q137 164 172 164 H340 Q375 164 379 199 L397 358 Q400 386 377 386 H135 Q112 386 115 358Z" fill="#f8f7ed" stroke="#294a4b" stroke-width="9"/>
+  <path d="M160 203 Q162 191 177 191 H335 Q350 191 352 203 L360 265 H152Z" fill="#8db5bd" stroke="#294a4b" stroke-width="7"/>
+  <path d="M256 193 V264" stroke="#426b70" stroke-width="5"/>
+  <rect x="133" y="291" width="58" height="29" rx="12" fill="#ffe28e" stroke="#294a4b" stroke-width="6"/>
+  <rect x="321" y="291" width="58" height="29" rx="12" fill="#ffe28e" stroke="#294a4b" stroke-width="6"/>
+  <path d="M211 304 H301 L292 348 H220Z" fill="#34565a"/>
+  <path d="M226 316 H286 M225 327 H287 M224 338 H288" stroke="#a8bdba" stroke-width="4"/>
+  <rect x="180" y="357" width="152" height="25" rx="6" fill="#e5e3d9"/>
+  <text x="256" y="376" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="21" fill="#34565a">APOLLO</text>
+  <path d="M124 385 H180 V400 Q180 410 170 410 H136 Q124 410 124 398Z M332 385 H388 V398 Q388 410 376 410 H342 Q332 410 332 400Z" fill="#243b3d"/>
+</svg>

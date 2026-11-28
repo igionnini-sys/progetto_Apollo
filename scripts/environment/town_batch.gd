@@ -6,6 +6,18 @@ const FacadeMeshes = preload("res://scripts/environment/facade_meshes.gd")
 var groups: Dictionary = {}
 var instance_count: int = 0
 
+func tube(a: Vector3, b: Vector3, diameter: float, color: Color, look: String = "metal") -> void:
+	var delta := b - a
+	if delta.length() < 0.001:
+		return
+	var up := delta.normalized()
+	var right := up.cross(Vector3.FORWARD)
+	if right.length_squared() < 0.01:
+		right = up.cross(Vector3.RIGHT)
+	right = right.normalized()
+	var basis := Basis(right, up, right.cross(up)).scaled_local(Vector3(diameter, delta.length(), diameter))
+	add_transform("cylinder", Transform3D(basis, (a + b) * 0.5), color, look)
+
 ## `kind`: box, cylinder, sphere, blob, cone, car_body, car_glass, arch_frame, arch_fill.
 ## `look`: plain, foliage, glass, metal, paint, glow, marker, shutter, window, paving.
 func add(kind: String, pos: Vector3, size: Vector3, color: Color, yaw: float = 0.0, look: String = "plain") -> void:

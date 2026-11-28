@@ -1,4 +1,5 @@
 extends Node
+const Controls = preload("res://scripts/utilities/controls.gd")
 ## Obiettivo di collaudo: quattro tappe in ordine, poi arresto alla partenza.
 signal changed
 signal completed
@@ -43,5 +44,5 @@ func instructions() -> String:
 	if finished:
 		return "Bravo pilota! Il primo giro è completato."
 	if stage == points.size() - 1:
-		return "Parcheggia sotto l'ultimo arco e fermati con Spazio."
+		return "Parcheggia sotto l'ultimo arco e fermati con %s." % Controls.brake_hint()
 	return "Segui la strada e raggiungi l'arco %d." % (stage + 1)
