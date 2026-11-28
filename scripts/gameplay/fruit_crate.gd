@@ -90,6 +90,12 @@ func _ready() -> void:
 func reset_crate() -> void:
 	state = "on_van"
 	_t = 0.0
+	if is_instance_valid(shape):
+		shape.position = Vector3.ZERO
+		shape.rotation = Vector3.ZERO
+	if is_instance_valid(ring):
+		ring.hide()
+	set_process(false)
 	hide()
 
 ## Gino perde la cassetta: parte da `from` (il tetto del Fiorino) e atterra sul punto previsto con un arco.
@@ -98,8 +104,12 @@ func drop(from: Vector3) -> void:
 	_from = from
 	_t = 0.0
 	global_position = from
+	if is_instance_valid(shape):
+		shape.position = Vector3.ZERO
+		shape.rotation = Vector3.ZERO
 	ring.global_position = landing + Vector3.UP * 0.012
 	ring.hide()
+	set_process(true)
 	show()
 
 ## Solo a terra o quasi: una cassetta in volo che passa sopra Apollo non si prende al volo.
@@ -108,6 +118,9 @@ func can_be_taken() -> bool:
 
 func take() -> void:
 	state = "taken"
+	if is_instance_valid(ring):
+		ring.hide()
+	set_process(false)
 	hide()
 
 ## Nuvoletta di polvere quando la cassetta tocca terra (niente con "Movimenti ridotti").

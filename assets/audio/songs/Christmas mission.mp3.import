@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ycpoml4iuuin"
+path="res://.godot/imported/Christmas mission.mp3-eb165339b8a2669964f857b5db8864d8.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/songs/Christmas mission.mp3"
+dest_files=["res://.godot/imported/Christmas mission.mp3-eb165339b8a2669964f857b5db8864d8.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

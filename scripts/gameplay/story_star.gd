@@ -14,11 +14,13 @@ func _ready() -> void:
 	elapsed = position.x * 0.3
 
 func _process(delta: float) -> void:
+	if get_tree().get_meta("apollo_reduced_motion", false):
+		return
 	elapsed += delta
 	rotation.y += delta * 1.2
-	if not get_tree().get_meta("apollo_reduced_motion", false):
-		shape.position.y = sin(elapsed * 2.2) * 0.18
+	shape.position.y = sin(elapsed * 2.2) * 0.18
 
 func collect() -> void:
 	collected = true
+	set_process(false)
 	hide()

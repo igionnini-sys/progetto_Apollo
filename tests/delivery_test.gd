@@ -30,10 +30,23 @@ func run() -> void:
 	var mission = main.mission
 	check(paused and main.story_state == "intro" and not mission.active, "Presentazione delle consegne: gioco in pausa con la camera della cutscene")
 	check(main.park_camera != null and main.park_camera.current and main.dialogue.current_text.begins_with("Gino"), "Cutscene 3D e prima battuta di Gino")
+	# Aprire il menu durante l'introduzione non deve offrire Riprendi (evita il blocco) né saltare la presentazione.
+	main.menu()
+	check(not main.resume_ok and not main.race_intro_done and not main.cutscene.active, "Menu durante intro consegne: niente Riprendi e presentazione conservata")
+	main.start()
+	check(paused and main.story_state == "intro" and main.cutscene.scene_id == "level2_intro", "Riavvio dopo uscita dall'intro riparte dalla presentazione")
 	var lines_count: int = main.dialogue.sequence.size()
+	var last_intro_line := ""
 	for i in lines_count:
+		last_intro_line = main.dialogue.current_text
 		main.dialogue.advance()
-	check(not paused and main.story_state == "driving" and mission.active and main.park_camera == null, "Fine presentazione: parte il conto alla rovescia")
+	check(not "{accelerate}" in last_intro_line and "tieni premuto W" in last_intro_line, "Hint accelerazione dinamico nella presentazione di Gino")
+	check(main.audio.sfx_clips.has("countdown_tick") and main.audio.sfx_clips.has("countdown_go"), "Suoni del conto alla rovescia pronti")
+	check(not paused and main.story_state == "driving" and main.race_intro_done and mission.active and main.park_camera == null, "Fine presentazione: parte il conto alla rovescia")
+	main.menu()
+	check(main.resume_ok, "Pausa durante le consegne permette di riprendere")
+	main.resume_game()
+	check(not paused and main.story_state == "driving", "Ripresa dalla pausa ripristina lo stato di guida")
 	check(mission.track.length > 900.0, "Percorso caricato: %.0f m" % mission.track.length)
 	check(mission.stops.size() == 5 and mission.crates.size() == 5, "Cinque clienti e cinque cassette")
 	check(mission.pads.size() >= 3, "Strisce turbo create: %d" % mission.pads.size())
@@ -44,10 +57,11 @@ func run() -> void:
 		check(crate.fruit == stop.fruit and crate.distance < stop.distance - 40.0, "La cassetta di %s cade prima di %s" % [crate.fruit, stop.customer])
 	main.save_store.settings.race_assist = 1.0
 	main.apply_settings()
-	check(is_equal_approx(mission.gino.pace, 1.0) and mission.delivery_limit() < 7.0, "Aiuto con Gino = Sfida: Gino più svelto e consegna più lenta")
+	var sample_stop: Node3D = mission.stops[0]
+	check(is_equal_approx(mission.gino.pace, 1.0) and mission.delivery_limit() < 7.0 and is_equal_approx((sample_stop.ring.mesh as TorusMesh).outer_radius, sample_stop.radius), "Aiuto con Gino = Sfida: Gino più svelto, consegna più lenta e cerchio visivo aggiornato")
 	main.save_store.settings.race_assist = 0.0
 	main.apply_settings()
-	check(mission.gino.pace < 0.9 and mission.delivery_limit() > 8.0, "Più aiuto: Gino più calmo e cerchio più permissivo")
+	check(mission.gino.pace < 0.9 and mission.delivery_limit() > 8.0 and is_equal_approx((sample_stop.ring.mesh as TorusMesh).outer_radius, sample_stop.radius), "Più aiuto: Gino più calmo e cerchio visivo allargato")
 	main.save_store.settings.race_assist = 0.5
 	main.apply_settings()
 	check(not mission.running and not main.vehicle.enabled, "Apollo fermo durante il conto alla rovescia")
@@ -108,7 +122,22 @@ func run() -> void:
 	put_apollo(main, mission.track.sample(nonna.distance + 20.0)["position"])
 	await frames(3)
 	check(nonna.state == "missed", "Cliente superato: ci pensa Gino")
-	# Tetto pieno: la cassetta resta sulla strada.
+	# Tetto pieno: la cassetta resta sulla strada e il pannello del carico resta entro lo schermo.
+	mission.cargo.assign(["arance", "pomodori", "banane"])
+	await process_frame
+	var meter_panel: PanelContainer = main.hud.status_label.get_parent().get_parent()
+	check(meter_panel.get_rect().end.x <= 1920.0, "Pannello carico con 3 cassette resta dentro il bordo destro (%.0f px)" % meter_panel.get_rect().end.x)
+	# Riposizionamento (R) e fuori pista mantengono Apollo lungo il percorso anziché rimandarlo a 0 m.
+	var mid_spot: Vector3 = mission.track.sample(420.0)["position"]
+	put_apollo(main, mid_spot)
+	await frames(2)
+	main.vehicle.reset_vehicle()
+	check(main.vehicle.global_position.distance_to(mid_spot) < 12.0, "Tasto R riposiziona Apollo sul percorso (non alla partenza)")
+	var mid_right: Vector3 = (mission.track.sample(420.0)["direction"] as Vector3).cross(Vector3.UP)
+	main.vehicle.enabled = true
+	put_apollo(main, mid_spot + mid_right * 35.0)
+	await frames(2)
+	check(main.vehicle.global_position.distance_to(mid_spot) < 12.0, "Fuori pista oltre 25 m riporta automaticamente Apollo sulla strada")
 	mission.cargo.assign(["uva", "mele", "banane"])
 	var third: Node3D = mission.crates[2]
 	if third.state == "on_van":
@@ -127,6 +156,20 @@ func run() -> void:
 		if mission.finished:
 			break
 	check(mission.finished, "Arrivo in Via Pinetti")
+	check(main.gino.roof_crates.all(func(c: Node3D) -> bool: return not c.visible), "Dopo tutte le cadute il tetto di Gino è vuoto")
+	while main.story_state == "delivery_ending":
+		main.dialogue.advance()
+	var has_wash_btn := false
+	for node in main.hud.content.get_children():
+		if node is Button and "autolavaggio" in node.text.to_lower():
+			has_wash_btn = true
+	check(has_wash_btn, "Schermata risultati offre passaggio diretto alla Missione 3")
+	var pad_node: Node3D = mission.pads[0].node
+	pad_node.arrows[0].visible = false
+	set_meta("apollo_reduced_motion", true)
+	pad_node._process(0.016)
+	check(pad_node.arrows.all(func(a: MeshInstance3D) -> bool: return a.visible), "Movimenti ridotti mantiene tutte le frecce delle strisce turbo visibili")
+	set_meta("apollo_reduced_motion", false)
 	check(mission.delivered_count() == 1 and mission.stars == 0, "Una consegna su cinque: nessuna stella (%d)" % mission.stars)
 	var results: Dictionary = main.save_store.gino_results
 	check(results.runs == 1 and results.best_deliveries == 1 and not "gino_helper" in main.save_store.achievements, "Giro registrato nel salvataggio, senza traguardi")
@@ -138,8 +181,9 @@ func run() -> void:
 	for stop in mission.stops:
 		all_reset = all_reset and stop.state == "waiting" and not is_instance_valid(stop.delivered_crate)
 	for crate in mission.crates:
-		all_reset = all_reset and crate.state == "on_van"
-	check(all_reset, "Un altro giro: clienti, cassette e carico tornano come all'inizio")
+		all_reset = all_reset and crate.state == "on_van" and not crate.is_processing()
+	all_reset = all_reset and main.gino.roof_crates.all(func(c: Node3D) -> bool: return c.visible)
+	check(all_reset, "Un altro giro: clienti, cassette, tetto di Gino e carico tornano come all'inizio")
 	# Fisica e grafica di Gino: ruote sull'asfalto, nessuno scatto in curva, ruote che sterzano, niente compenetrazione.
 	mission.countdown = 0.0
 	await frames(2)

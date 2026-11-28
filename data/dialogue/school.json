@@ -18,7 +18,7 @@
     },
     {
       "speaker": "granddaughter",
-      "text": "Allora una carezza sul cruscotto! Apollo, da che dobbiamo andare a scuola."
+      "text": "Allora una carezza sul cruscotto! Apollo, dai che dobbiamo andare a scuola."
     },
     {
       "speaker": "grandfather",
@@ -42,13 +42,13 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Allora cinture: un clic per te, un clic per me… e via con calma che Apollo é ancora mezzo addormentato!"
+      "text": "Allora cinture: un clic per te, un clic per me… e via con calma che Apollo è ancora mezzo addormentato!"
     }
   ],
   "parking_intro": [
     {
       "speaker": "grandfather",
-      "text": "Oggi alleniam Apollo con il parcheggio perfetto in tre soste."
+      "text": "Oggi alleniamo Apollo con il parcheggio perfetto in tre soste."
     },
     {
       "speaker": "granddaughter",
@@ -56,13 +56,13 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Allacciate! Apollo devi seguire i cerchi azzurri non finire nel fosso come l'ultima volta."
+      "text": "Allacciate! Apollo, devi seguire i cerchi azzurri e non finire nel fosso come l'ultima volta."
     }
   ],
   "ending": [
     {
       "speaker": "grandfather",
-      "text": "Eccoci arrivati, Ludo! Apollo riposa qui, ti accompagno fino al cancello."
+      "text": "Eccoci arrivati, {granddaughter}! Apollo riposa qui, ti accompagno fino al cancello."
     },
     {
       "speaker": "granddaughter",
@@ -70,13 +70,13 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Ciao Ludo, buona scuola! Io e Apollo ti aspettiamo all'uscita!"
+      "text": "Ciao {granddaughter}, buona scuola! Io e Apollo ti aspettiamo all'uscita!"
     }
   ],
   "ending_cats": [
     {
       "speaker": "grandfather",
-      "text": "Ma guarda chi si rivede: {cats}! Ludo è entrata a scuola e voi volete un passaggio?"
+      "text": "Ma guarda chi si rivede: {cats}! {granddaughter} è entrata a scuola e voi volete un passaggio?"
     },
     {
       "speaker": "cats",
@@ -94,7 +94,7 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Medaglia di pilota pazzo: consegnata ad Apollo!"
+      "text": "Medaglia di pilota gentile: consegnata ad Apollo!"
     }
   ],
   "departure": {
@@ -107,7 +107,7 @@
   },
   "traffic": {
     "speaker": "grandfather",
-    "text": "Semaforo rosso, uffa dobbiamo fermarci propio ora che Apollo stava accellerando."
+    "text": "Semaforo rosso, uffa dobbiamo fermarci proprio ora che Apollo stava accelerando."
   },
   "green": {
     "speaker": "granddaughter",

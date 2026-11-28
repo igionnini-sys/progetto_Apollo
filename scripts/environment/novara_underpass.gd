@@ -48,6 +48,13 @@ func v3(p: Vector2, y: float = 0.0) -> Vector3:
 
 ## Vero se la posizione è dentro la trincea (tra le rampe), dove la camera deve restare bassa sotto il ponte.
 func contains(pos: Vector3) -> bool:
+	return _distance_to_trench(pos, 40.0, 50.0, 6.0)
+
+## Vero se la posizione cade vicino o dietro i muri di contenimento (comprese le rampe).
+func near_walls(pos: Vector3, margin: float = 2.5) -> bool:
+	return _distance_to_trench(pos, 26.0, 36.0, WALL_OFFSET + margin)
+
+func _distance_to_trench(pos: Vector3, start_pad: float, end_pad: float, max_dist: float) -> bool:
 	if path.size() < 2:
 		return false
 	var xy := Vector2(pos.x, pos.z)
@@ -60,7 +67,7 @@ func contains(pos: Vector3) -> bool:
 			best = d
 			best_s = s
 		s += 2.0
-	return best < 6.0 and best_s > 40.0 and best_s < length - 50.0
+	return best < max_dist and best_s > start_pad and best_s < length - end_pad
 
 func wall_height(s: float) -> float:
 	var ramp := minf(s - 30.0, length - 40.0 - s) / RAMP

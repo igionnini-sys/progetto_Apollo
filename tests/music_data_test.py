@@ -10,7 +10,8 @@ SONGS = (
     'Avvio_Gioco_Menu_Principale.mp3',
     '1a_missione.mp3',
     '2a_missione.mp3',
-    'ALternativa_.mp3',
+    '3a_missione.mp3',
+    'Level end music.mp3',
 )
 
 
@@ -21,7 +22,7 @@ class MusicDataTests(unittest.TestCase):
                 path = ROOT / 'assets/audio/songs' / name
                 samples, rate = sf.read(path, dtype='float32', always_2d=True)
                 self.assertEqual(sf.info(path).format, 'MP3')
-                self.assertEqual(rate, 44100)
+                self.assertIn(rate, (44100, 48000))
                 self.assertEqual(samples.shape[1], 2)
                 self.assertGreater(len(samples) / rate, 60)
                 self.assertTrue(np.isfinite(samples).all())

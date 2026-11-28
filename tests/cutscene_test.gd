@@ -32,7 +32,7 @@ func run() -> void:
 	check(cs.has_slides() and cs.slide.texture != null, "Livello 1: illustrazione caricata a schermo intero")
 	check(not main.hud.speed_label.is_visible_in_tree() and main.hud.overlay.material == null, "Slideshow: HUD di guida nascosto e immagini senza sfocatura")
 	main.menu()
-	check(main.hud.overlay.material == main.hud.menu_backdrop, "Menu dopo slideshow: sfondo del menu ripristinato")
+	check(main.hud.overlay.material == main.hud.menu_backdrop and not cs.active and main.park_camera == null, "Menu dopo slideshow: sfondo del menu ripristinato e cutscene chiusa")
 	main.start()
 	var seen := [0]
 	for i in main.dialogue.sequence.size() - 1:
@@ -74,17 +74,17 @@ func run() -> void:
 		main.mission.money_cents = roundi(main.mission.money_total_cents * ratio)
 		main.finish()
 		check(main.story_state == "ending" and cs.scene_id == "level1_outro" and cs.camera.current and cs.has_slides(), "Livello 1: epilogo illustrato per risultato %s" % main.mission.money_result())
-		check(cs.shots.size() == 2 and "Immagine 1 / 2" in (main.hud.content.get_child(5) as Label).text, "Epilogo: contatore delle due immagini")
+		check(cs.shots.size() == 2 and "Immagine 1 / 2" in main.hud.dialogue_progress.text, "Epilogo: contatore delle due immagini")
 		for i in 4:
 			main.dialogue.advance()
 		check(cs.current_shot == 0 and main.dialogue.index == 4, "Saluto a Ludo e risultato del portafoglio prima del passaggio")
 		main.dialogue.advance()
-		check(cs.current_shot == 1 and cs.has_slides() and "Immagine 2 / 2" in (main.hud.content.get_child(5) as Label).text, "Le gatte salgono su Apollo dopo il risultato")
+		check(cs.current_shot == 1 and cs.has_slides() and "Immagine 2 / 2" in main.hud.dialogue_progress.text, "Le gatte salgono su Apollo dopo il risultato")
 		check(main.hud.card.anchor_left == 1.0, "Gatte: dialogo laterale per lasciare visibili gradino e passeggeri")
 		check(main.story_state == "ending" and paused and not main.vehicle.enabled, "La cutscene delle gatte aspetta Avanti con Apollo fermo")
 		while main.story_state == "ending":
 			main.dialogue.advance()
-		check(main.story_state == "complete" and "school" in get_meta("apollo_story_rewards", []), "Dopo il passaggio: risultati e ricompensa della scuola")
+		check(main.story_state == "complete" and not cs.active and main.park_camera == null and "school" in get_meta("apollo_story_rewards", []), "Dopo il passaggio: risultati, cutscene chiusa e ricompensa della scuola")
 	main.start()
 	check(cs.scene_id == "level1_intro" and cs.current_shot == 0, "Rigiocando dopo l'epilogo si riparte dall'introduzione")
 	main.queue_free()

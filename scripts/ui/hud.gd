@@ -29,10 +29,13 @@ var elapsed: float = 0.0
 var base: Control
 var bold: FontVariation
 var card_centered: bool = true
+var card_layout: String = "center"
 var menu_backdrop: ShaderMaterial
 var touch_controls: Control
 var driving_controls_toggle: Button
 var dialogue_view_toggle: Button
+var dialogue_advance_button: Button
+var dialogue_progress: Label
 var wash_targets: Control
 const Controls = preload("res://scripts/utilities/controls.gd")
 const GOLD = Color("ffd27a")
@@ -68,10 +71,12 @@ func _ready() -> void:
 	mission_label = label(top, "", 31)
 	mission_label.add_theme_font_override("font", bold)
 	guidance_label = label(top, "", 22, Color("c1dcdb"))
-	var meter := panel(base, Vector2(1600, 38), Vector2(270, 150))
+	var meter := panel(base, Vector2(1560, 38), Vector2(312, 150))
 	speed_label = label(meter, "0 km/h", 50)
 	speed_label.add_theme_font_override("font", bold)
 	status_label = label(meter, "ANDIAMO CON CALMA", 17, Color("eccb82"))
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.custom_minimum_size.x = 256
 	var bottom := panel(base, Vector2(48, 878), Vector2(1320, 152))
 	dialogue_label = label(bottom, "Nonno: «Allacciamo le cinture e via!»", 28, Color("eccb82"))
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -87,6 +92,12 @@ func _ready() -> void:
 	base.add_child(pause)
 	pause.pressed.connect(func(): get_parent().toggle_pause())
 	if Controls.touch_mode:
+		# Pannello superiore compatto: resta sempre a sinistra del pulsante "Nascondi comandi".
+		mission_label.add_theme_font_size_override("font_size", 24)
+		guidance_label.add_theme_font_size_override("font_size", 20)
+		for top_line: Label in [title, mission_label, guidance_label]:
+			top_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			top_line.custom_minimum_size.x = 584
 		# Le istruzioni da tastiera lasciano spazio ai comandi e al dialogo.
 		bottom.get_parent().position = Vector2(435, 850)
 		dialogue_label.custom_minimum_size.x = 790
@@ -150,20 +161,18 @@ func _ready() -> void:
 	content = VBoxContainer.new()
 	content.add_theme_constant_override("separation", 20)
 	card.add_child(content)
-	if Controls.touch_mode:
-		dialogue_view_toggle = Button.new()
-		dialogue_view_toggle.name = "VisibilitaDialogo"
-		dialogue_view_toggle.text = "Nascondi testo"
-		dialogue_view_toggle.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		dialogue_view_toggle.offset_left = -340
-		dialogue_view_toggle.offset_right = -45
-		dialogue_view_toggle.offset_top = 72
-		dialogue_view_toggle.offset_bottom = 155
-		dialogue_view_toggle.focus_mode = Control.FOCUS_NONE
-		dialogue_view_toggle.add_theme_font_size_override("font_size", 27)
-		overlay.add_child(dialogue_view_toggle)
-		dialogue_view_toggle.pressed.connect(_toggle_dialogue_view)
-		dialogue_view_toggle.hide()
+	dialogue_view_toggle = Button.new()
+	dialogue_view_toggle.name = "VisibilitaDialogo"
+	dialogue_view_toggle.text = "Nascondi testo"
+	dialogue_view_toggle.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	dialogue_view_toggle.offset_left = -340
+	dialogue_view_toggle.offset_right = -45
+	dialogue_view_toggle.offset_top = 72
+	dialogue_view_toggle.offset_bottom = 155 if Controls.touch_mode else 135
+	dialogue_view_toggle.add_theme_font_size_override("font_size", 27 if Controls.touch_mode else 23)
+	overlay.add_child(dialogue_view_toggle)
+	dialogue_view_toggle.pressed.connect(_toggle_dialogue_view)
+	dialogue_view_toggle.hide()
 	show_menu()
 
 func style(color: Color = Color(0.08, 0.19, 0.24, 0.84)) -> StyleBoxFlat:
@@ -330,6 +339,7 @@ func clear_card(title: String, subtitle: String) -> void:
 	card.offset_top = 0
 	card.offset_bottom = 0
 	card_centered = true
+	card_layout = "center"
 	fit_card.call_deferred()
 	overlay.color.a = 0.80
 	for child in content.get_children():
@@ -353,7 +363,7 @@ func show_menu() -> void:
 	if resumable:
 		button("Riprendi", func(): resume_requested.emit())
 	button("Ricomincia" if resumable else "Avvia gioco", func():
-		if resumable and main.selected_wash:
+		if resumable:
 			restart_requested.emit()
 		elif main.selected_story == "school":
 			play_requested.emit()
@@ -362,6 +372,13 @@ func show_menu() -> void:
 	)
 	button("Le consegne di Gino", func(): race_requested.emit("level2_race"))
 	button("Missione 3 - L'autolavaggio di Apollo", func(): wash_requested.emit())
+	var extras := HBoxContainer.new()
+	extras.add_theme_constant_override("separation", 16)
+	content.add_child(extras)
+	var stories_button := button("Le storie di Apollo", show_stories, extras)
+	stories_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var album_button := button("Il nostro album", show_collection, extras)
+	album_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button("Impostazioni", func(): show_settings(false))
 	button("Esci", func(): quit_requested.emit())
 	if resumable:
@@ -479,7 +496,7 @@ func show_wash_completed() -> void:
 	set_gameplay_visible(false)
 
 func show_stories() -> void:
-	clear_card("Le storie di Apollo", "Missione Scuola · versione racconto\nPartenza pubblica su Via Trento; sosta su Via Brandizzo.\nL'ultima parte a piedi è raccontata, non guidata.")
+	clear_card("Le storie di Apollo", "Missione Scuola · versione racconto\nPartenza su Via Trento; arrivo su Via Trieste vicino alla scuola.\nL'ultima parte a piedi è raccontata, non guidata.")
 	button("Missione Scuola", func(): story_requested.emit("school"))
 	if "school" in get_tree().get_meta("apollo_story_rewards", []):
 		button("Il Parcheggio Perfetto", func(): story_requested.emit("parking"))
@@ -511,14 +528,27 @@ func show_collection() -> void:
 func show_story_dialogue() -> void:
 	var storyteller: Node = get_parent().dialogue
 	clear_card("L'autolavaggio di Apollo" if get_parent().selected_wash else ("Le consegne di Gino" if get_parent().selected_race != "" else ("Il Parcheggio Perfetto" if get_parent().selected_story == "parking" else "Missione Scuola")), storyteller.current_text)
-	button("Si parte!" if get_parent().story_state in ["intro", "wash_intro"] and storyteller.index == storyteller.sequence.size()-1 else "Avanti", func(): dialogue_requested.emit())
-	button("Menu principale", func(): menu_requested.emit())
-	label(content, "%d / %d · Leggiamo con calma" % [storyteller.index+1, storyteller.sequence.size()], 22, Color("c1dcdb"))
+	# Una riga di comandi evita che i pulsanti occupino metà dell'illustrazione.
+	(content.get_child(1) as Label).hide()
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 12)
+	content.add_child(actions)
+	dialogue_progress = label(actions, "%d / %d" % [storyteller.index+1, storyteller.sequence.size()], 18, Color("c1dcdb"))
+	dialogue_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dialogue_progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dialogue_advance_button = button("Si parte!" if get_parent().story_state in ["intro", "wash_intro"] and storyteller.index == storyteller.sequence.size()-1 else "Avanti", func(): dialogue_requested.emit(), actions)
+	var menu_button := button("Menu principale", func(): menu_requested.emit(), actions)
+	for action: Button in [dialogue_advance_button, menu_button]:
+		action.custom_minimum_size = Vector2(200 if action == dialogue_advance_button else 235, 76 if Controls.touch_mode else 54)
+		action.add_theme_font_size_override("font_size", 27 if Controls.touch_mode else 22)
+	dialogue_advance_button.grab_focus()
+	(content.get_child(2) as Label).add_theme_font_size_override("font_size", 32 if Controls.touch_mode else 28)
+	content.add_theme_constant_override("separation", 6)
 	if get_parent().cutscene.has_slides():
 		set_gameplay_visible(false)
 		# L'illustrazione copre i pannelli di guida ma resta sotto ai comandi del dialogo.
 		(content.get_child(0) as Label).text = get_parent().cutscene.scenes[get_parent().cutscene.scene_id].title
-		(content.get_child(5) as Label).text = "Immagine %d / %d · Battuta %d / %d" % [get_parent().cutscene.current_shot + 1, get_parent().cutscene.shots.size(), storyteller.index + 1, storyteller.sequence.size()]
+		dialogue_progress.text = "Immagine %d / %d · %d / %d" % [get_parent().cutscene.current_shot + 1, get_parent().cutscene.shots.size(), storyteller.index + 1, storyteller.sequence.size()]
 		var shot: Dictionary = get_parent().cutscene.shots[get_parent().cutscene.current_shot]
 		if shot.get("dialogue_layout", "bottom") == "side":
 			park_layout()
@@ -530,39 +560,37 @@ func show_story_dialogue() -> void:
 		park_layout()
 		if get_parent().selected_wash:
 			set_gameplay_visible(false)
-	if is_instance_valid(dialogue_view_toggle):
-		dialogue_view_toggle.text = "Nascondi testo"
-		dialogue_view_toggle.show()
-		(content.get_child(2) as Label).add_theme_font_size_override("font_size", 34)
+	dialogue_view_toggle.text = "Nascondi testo"
+	dialogue_view_toggle.show()
 
 func slide_layout() -> void:
 	# Fascia in basso: lascia visibili i volti anche nelle immagini della cabina.
 	card_centered = false
+	card_layout = "slide"
 	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	card.offset_left = 60
-	card.offset_right = -60
-	card.offset_top = -330
+	card.offset_left = 300
+	card.offset_right = -300
+	card.offset_top = -230
 	card.offset_bottom = -24
 	content.add_theme_constant_override("separation", 6)
 	for child in content.get_children():
 		if child is Label:
 			child.custom_minimum_size.x = 0
 			child.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if child is Button:
-			child.custom_minimum_size.y = 82 if Controls.touch_mode else 42
-			child.add_theme_font_size_override("font_size", 30 if Controls.touch_mode else 22)
 	(content.get_child(0) as Label).add_theme_font_size_override("font_size", 18)
-	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 36 if Controls.touch_mode else 30)
-	(content.get_child(5) as Label).add_theme_font_size_override("font_size", 18)
 	fit_slide_card.call_deferred()
 
 func fit_slide_card() -> void:
-	if card_centered or not get_parent().cutscene.has_slides():
+	if card_layout != "slide" or not get_parent().cutscene.has_slides():
 		return
-	card.offset_left = 60
-	card.offset_right = -60
+	card.offset_left = 300
+	card.offset_right = -300
 	card.offset_bottom = -24
+	# Il testo va misurato dopo che il contenitore ha applicato la nuova larghezza.
+	await get_tree().process_frame
+	if card_layout != "slide" or not get_parent().cutscene.has_slides():
+		return
 	card.offset_top = -24 - card.get_combined_minimum_size().y
 
 func show_story_completed() -> void:
@@ -641,7 +669,7 @@ func fit_card() -> void:
 
 ## Pannello laterale: larghezza fissa a destra, altezza adattata e centrata.
 func fit_side_card() -> void:
-	if card_centered:
+	if card_layout != "side":
 		return
 	card.offset_top = 0
 	card.offset_bottom = 0
@@ -654,6 +682,7 @@ func fit_side_card() -> void:
 
 func park_layout() -> void:
 	card_centered = false
+	card_layout = "side"
 	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	card.offset_left = -680
@@ -680,6 +709,7 @@ func show_delivery_result(stars: int, delivered: int, total: int, seconds: float
 		label(content, "★ Aiutante di Gino  ·  nuovo traguardo!", 26, Color("eccb82"))
 	if "gino_express" in gained:
 		label(content, "★ Consegna lampo  ·  nuovo traguardo!", 26, Color("eccb82"))
+	button("Missione 3 - L'autolavaggio di Apollo", func(): wash_requested.emit())
 	button("Un altro giro di consegne!", func(): restart_requested.emit())
 	button("Menu principale", func(): menu_requested.emit())
 	show_save_warning()
@@ -713,10 +743,13 @@ func _process(delta: float) -> void:
 		mission_label.text = "CONSEGNE  ·  %d / %d  ·  %d / %d m" % [mission.delivered_count(), mission.customers_total(),
 			mini(roundi(mission.player_distance), roundi(mission.total_length())), roundi(mission.total_length())]
 	elif mission.story_mode:
-		mission_label.text = "TRE SOSTE" if get_parent().selected_story == "parking" else "MISSIONE SCUOLA"
-		mission_label.text += "  ·  ★ %d / 3" % mission.collected_stars
+		var story_title := "TRE SOSTE" if get_parent().selected_story == "parking" else ("SCUOLA" if Controls.touch_mode else "MISSIONE SCUOLA")
+		mission_label.text = story_title + "  ·  ★ %d / 3" % mission.collected_stars
 		if not mission.challenge:
 			mission_label.text += "  ·  € %s / %s" % [mission.euro(mission.money_cents), mission.euro(mission.money_total_cents)]
+			status_label.text = "BANCONOTE  ·  %d / %d" % [mission.collected_bills, mission.bills.size()]
+		else:
+			status_label.text = "SOSTE  ·  %d / 3" % mission.completed_stops.size()
 	elif mission.park_mode:
 		mission_label.text = "GITA  ·  " + str(mission.park_name)
 	else:
@@ -750,6 +783,10 @@ func _toggle_driving_controls() -> void:
 func _toggle_dialogue_view() -> void:
 	card.visible = not card.visible
 	dialogue_view_toggle.text = "Nascondi testo" if card.visible else "Mostra testo"
+	if card.visible and is_instance_valid(dialogue_advance_button):
+		dialogue_advance_button.grab_focus()
+	else:
+		dialogue_view_toggle.grab_focus()
 
 func show_settings(from_pause: bool = false) -> void:
 	clear_card("Viaggiamo a modo tuo", "Regola audio e guida. I cambiamenti si applicano subito.")

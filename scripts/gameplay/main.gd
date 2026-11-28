@@ -16,6 +16,7 @@ const GinoModel = preload("res://scripts/vehicles/gino_fiorino.gd")
 const StoryMission = preload("res://scripts/gameplay/story_mission.gd")
 const Dialogue = preload("res://scripts/gameplay/dialogue_player.gd")
 const CutscenePlayer = preload("res://scripts/gameplay/cutscene_player.gd")
+const IntroPlayer = preload("res://scripts/ui/intro_player.gd")
 const SaveStore = preload("res://scripts/utilities/save_store.gd")
 const Atmosphere = preload("res://scripts/environment/atmosphere.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
@@ -36,6 +37,7 @@ var wash_start_transform: Transform3D
 var selected_story: String = ""
 var selected_race: String = ""   # livello di Gino (consegne): id dei dati in data/levels/
 var race_intro_done: bool = false
+var race_start_transform: Transform3D
 var gino: Node3D
 var story_state: String = "menu"
 var dialogue: Node
@@ -55,6 +57,8 @@ var in_menu: bool = true
 var started: bool = false
 var resume_ok: bool = false
 var delivery_result: Dictionary = {}
+var intro: CanvasLayer
+var intro_for_tests: bool = false
 
 func _ready() -> void:
 	if selected_wash:
@@ -88,6 +92,8 @@ func _ready() -> void:
 	add_child(vehicle)
 	if selected_wash:
 		wash_start_transform = vehicle.spawn_transform
+	if selected_race != "":
+		race_start_transform = vehicle.spawn_transform
 	if use_volpiano and world.home != null:
 		world.home.vehicle = vehicle
 	camera_rig = Node3D.new()
@@ -103,6 +109,7 @@ func _ready() -> void:
 		mission.set_script(WashMission)
 	if selected_story != "":
 		mission.set_script(StoryMission)
+		mission.world = world
 		mission.challenge = selected_story == "parking"
 		mission.traffic_light = world.story_traffic
 		mission.traffic_index = world.data.route.find(str(world.story_data.traffic_node))-1
@@ -134,7 +141,9 @@ func _ready() -> void:
 	add_child(hud)
 	audio = Node.new()
 	audio.set_script(Audio)
-	if selected_race != "":
+	if selected_wash:
+		audio.music_path = Audio.MISSION_THREE_MUSIC_PATH
+	elif selected_race != "":
 		audio.music_path = Audio.MISSION_TWO_MUSIC_PATH
 	elif selected_story != "":
 		audio.music_path = Audio.MISSION_ONE_MUSIC_PATH
@@ -199,9 +208,10 @@ func _ready() -> void:
 		mission.delivery_hint.connect(func(kind: String, fruit: String):
 			dialogue.bark("gino_" + kind, fruit_values.call("", fruit), true))
 		mission.gino_waiting.connect(func(): dialogue.bark("gino_waiting"))
+		mission.countdown_tick.connect(func(value: int): audio.countdown(value))
 	mission.changed.connect(func(): audio.chime())
 	if selected_story != "":
-		mission.story_event.connect(func(key: String): dialogue.say(key))
+		mission.story_event.connect(func(key: String): dialogue.say(key, key != "parking"))
 		mission.coin_collected.connect(func(_count: int): audio.coin())
 		mission.bill_collected.connect(func(_cents: int): audio.chime())
 		mission.crate_smashed.connect(func(_count: int): audio.smash())
@@ -209,7 +219,7 @@ func _ready() -> void:
 			audio.chime()
 			save_store.journey_stars[selected_story] = maxi(_count, save_store.journey_stars[selected_story])
 			persist()
-			dialogue.say("star")
+			dialogue.say("star", false)
 		)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Scelta una storia o una gita dal menu: si parte subito, senza un secondo menu.
@@ -217,6 +227,13 @@ func _ready() -> void:
 		start()
 	else:
 		get_tree().paused = true
+		if (not save_store.memory_only or intro_for_tests) and not get_tree().has_meta("apollo_intro_shown"):
+			get_tree().set_meta("apollo_intro_shown", true)
+			intro = IntroPlayer.new()
+			intro.music_level = save_store.settings.music
+			intro.finished.connect(func(): audio.set_music_context("menu"))
+			audio.set_music_context("silent", true)
+			add_child(intro)
 
 func switch_environment() -> void:
 	change_environment(not use_volpiano)
@@ -271,6 +288,8 @@ func start() -> void:
 	vehicle.enabled = true
 	if selected_wash:
 		vehicle.spawn_transform = wash_start_transform
+	if selected_race != "":
+		vehicle.spawn_transform = race_start_transform
 	vehicle.reset_vehicle()
 	camera_rig.snap()
 	mission.restart()
@@ -283,7 +302,6 @@ func start() -> void:
 		story_state = "driving"
 		if not race_intro_done:
 			# Presentazione di Gino e delle consegne: inquadrature 3D sui due furgoni, poi conto alla rovescia.
-			race_intro_done = true
 			mission.active = false
 			get_tree().paused = true
 			story_state = "intro"
@@ -374,6 +392,7 @@ func dialogue_finished() -> void:
 		hud.show_delivery_result(delivery_result.stars, delivery_result.count, delivery_result.total, delivery_result.seconds, delivery_result.par, delivery_result.gained)
 		return
 	if selected_race != "" and story_state == "intro":
+		race_intro_done = true
 		story_state = "driving"
 		end_cutscene()
 		camera_rig.camera.current = true
@@ -392,6 +411,7 @@ func dialogue_finished() -> void:
 		dialogue.say("departure")
 	elif story_state == "ending":
 		story_state = "complete"
+		end_cutscene()
 		audio.set_music_context("menu")
 		var rewards: Array = get_tree().get_meta("apollo_story_rewards", [])
 		if not selected_story in rewards:
@@ -405,7 +425,7 @@ func resume_game() -> void:
 		return
 	audio.set_music_context("drive")
 	in_menu = false
-	if selected_story != "" or selected_wash:
+	if selected_story != "" or selected_wash or selected_race != "":
 		story_state = "driving"
 	if selected_wash and mission.waiting:
 		# Si torna al pannello aperto prima della pausa: indovinello, chiesa o lavaggio.
@@ -434,9 +454,13 @@ func toggle_pause() -> void:
 func menu() -> void:
 	Controls.clear_touch()
 	close_garage()
+	if is_instance_valid(cutscene) and cutscene.active:
+		end_cutscene()
 	audio.set_music_context("menu")
 	resume_ok = started and not in_menu and not mission.finished and not search_open \
-		and (selected_story == "" or story_state == "driving") and (not selected_wash or story_state != "wash_intro")
+		and (selected_story == "" or story_state == "driving") \
+		and (selected_race == "" or story_state == "driving") \
+		and (not selected_wash or story_state != "wash_intro")
 	story_state = "menu"
 	search_open = false
 	in_menu = true
@@ -577,9 +601,8 @@ func advance_wash() -> void:
 
 func finish() -> void:
 	vehicle.enabled = false
-	# Come nelle missioni 1 e 2, la musica del menu parte con la schermata premio, dopo l'epilogo.
-	if selected_story == "" and selected_race == "" and not selected_wash:
-		audio.set_music_context("menu")
+	# Il brano conclusivo accompagna l'epilogo; il menu riprende dopo i dialoghi.
+	audio.set_music_context("ending" if selected_story != "" or selected_race != "" or selected_wash else "menu")
 	audio.complete()
 	get_tree().paused = true
 	if selected_wash:
@@ -653,6 +676,8 @@ func search_place(index: int) -> void:
 	hud.show_park_reward()
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(intro) and intro.active:
+		return
 	Controls.note_event(event)
 	if event.is_action_pressed("pause") and not event.is_echo():
 		toggle_pause()

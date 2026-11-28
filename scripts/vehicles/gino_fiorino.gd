@@ -532,3 +532,19 @@ func animate(speed: float, delta: float, steer: float = 0.0) -> void:
 ## Buca presa in pieno: il furgoncino sobbalza e le cassette sul tetto saltano.
 func jolt() -> void:
 	_jolt = 1.0
+
+func set_visible_crates(count: int) -> void:
+	var shown := clampi(count, 0, roof_crates.size())
+	for i in roof_crates.size():
+		roof_crates[i].visible = i < shown
+
+func reset_visual() -> void:
+	_jolt = 0.0
+	_last_speed = 0.0
+	_brake_level = 0.0
+	brake_material.emission_energy_multiplier = BRAKE_OFF
+	for pivot in wheels:
+		pivot.rotation = Vector3.ZERO
+	for crate in roof_crates:
+		crate.position.y = 1.81
+		crate.show()

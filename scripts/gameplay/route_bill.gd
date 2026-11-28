@@ -19,6 +19,8 @@ func _ready() -> void:
 	elapsed = position.x * 0.4
 
 func _process(delta: float) -> void:
+	if get_tree().get_meta("apollo_reduced_motion", false):
+		return
 	elapsed += delta
 	rotation.y += delta * 1.6
 	shape.rotation.z = sin(elapsed * 3.0) * 0.35
@@ -26,4 +28,5 @@ func _process(delta: float) -> void:
 
 func collect() -> void:
 	collected = true
+	set_process(false)
 	hide()

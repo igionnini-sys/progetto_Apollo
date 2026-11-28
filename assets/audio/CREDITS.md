@@ -1,21 +1,24 @@
 # Musica di Apollo
 
-## Colonna sonora attiva - 21 novembre 2026
+## Colonna sonora attiva
 
 Brani generati e forniti dall'utente in `assets/audio/songs/`. Il gioco usa direttamente gli MP3 originali, senza conversione o modifica dell'audio.
 
 | File | Uso | Durata |
 | --- | --- | --- |
-| `Avvio_Gioco_Menu_Principale.mp3` | Avvio, menu, pausa e risultati | 2:33,91 |
-| `1a_missione.mp3` | Missione Scuola e Parcheggio Perfetto, incluse introduzioni ed epiloghi | 3:00,23 |
+| `Avvio_Gioco_Menu_Principale.mp3` | Menu, pausa e risultati | 2:33,91 |
+| `1a_missione.mp3` | Missione Scuola e Parcheggio Perfetto, circuito e gite nei parchi | 3:00,23 |
 | `2a_missione.mp3` | Le consegne di Gino, inclusa l'introduzione | 2:27,55 |
-| `ALternativa_.mp3` | Circuito di prova, esplorazione e gite nei parchi | 2:00,30 |
+| `3a_missione.mp3` | Missione 3, incluso l'inizio | 2:54,29 |
+| `Level end music.mp3` | Epiloghi delle missioni | 3:01,27 |
 
-Tutti i file sono stereo a 44.100 Hz. Riproduzione a ciclo continuo, dissolvenza di 0,45 secondi fra menu e guida anche in pausa, volume e mute condivisi in **Impostazioni > Musica**. Motore, effetti e ambiente conservano il controllo separato. Il raccordo del ciclo usa la fine e l'inizio dei file forniti.
+I file sono stereo a 44.100 o 48.000 Hz. Riproduzione a ciclo continuo, dissolvenza di 0,45 secondi fra menu, guida ed epilogo anche in pausa, volume e mute condivisi in **Impostazioni > Musica**. Il brano finale ricomincia a ogni epilogo. Motore, effetti e ambiente conservano il controllo separato. Il raccordo del ciclo usa la fine e l'inizio dei file forniti.
+
+All'avvio, `assets/Video/apollo_the_game_intro.ogv` riproduce il filmato fornito con il suo audio originale, regolato dallo stesso volume musica. È una conversione a 1280×720 Theora/Vorbis del file MP4 originale, conservato nella stessa cartella. L'intro si può saltare e viene mostrata una volta per avvio del gioco. Comando di conversione: `ffmpeg -i apollo_the_game_intro.mp4 -map 0:v:0 -map 0:a:0 -vf scale=1280:720 -c:v libtheora -q:v 7 -pix_fmt yuv420p -c:a libvorbis -q:a 5 apollo_the_game_intro.ogv`.
 
 Provenienza dichiarata: generazione dell'utente; servizio e condizioni di generazione non indicati. Non viene attribuita a questi MP3 la sintesi procedurale dei vecchi generatori del progetto.
 
-Verifiche attive: `tests/music_data_test.py` decodifica per intero i quattro MP3 e controlla durata, stereo e presenza di audio; `tests/music_test.gd` verifica selezione delle tracce nelle missioni, loop, dissolvenze, pausa, ripresa e mute; `tests/phase6_test.gd` verifica anche lo slider del volume.
+Verifiche attive: `tests/music_data_test.py` decodifica i brani e controlla durata, stereo e presenza di audio; `tests/music_test.gd` verifica selezione, epiloghi, loop, dissolvenze, pausa, ripresa e mute; `tests/intro_test.gd` verifica avvio, salto e termine del filmato; `tests/phase6_test.gd` verifica anche lo slider del volume.
 
 ## Archivio dei precedenti brani procedurali
 

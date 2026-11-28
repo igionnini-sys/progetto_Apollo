@@ -50,6 +50,8 @@ func chevron(width: float, depth: float, arm: float) -> ArrayMesh:
 ## Le frecce lampeggiano in sequenza, tranne con "Movimenti ridotti".
 func _process(_delta: float) -> void:
 	if get_tree().get_meta("apollo_reduced_motion", false):
+		for arrow in arrows:
+			arrow.visible = true
 		return
 	var phase := Time.get_ticks_msec() / 1000.0 * 5.0
 	for i in arrows.size():

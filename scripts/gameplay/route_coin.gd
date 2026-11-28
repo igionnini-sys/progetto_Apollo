@@ -18,8 +18,10 @@ func _ready() -> void:
 	rotation.y = position.x * 0.7
 
 func _process(delta: float) -> void:
-	rotation.y += delta * 2.6
+	if not get_tree().get_meta("apollo_reduced_motion", false):
+		rotation.y += delta * 2.6
 
 func collect() -> void:
 	collected = true
+	set_process(false)
 	hide()

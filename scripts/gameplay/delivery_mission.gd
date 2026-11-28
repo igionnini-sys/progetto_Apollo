@@ -39,7 +39,7 @@ const POTHOLE_LANE := 1.3        # le buche stanno nella corsia di Gino
 const PICK_RADIUS := 2.4
 const EARLY_DROP := 28.0         # se Apollo arriva prima di Gino, la cassetta cade comunque davanti a lui
 const STOP_LANE := 1.6           # centro del cerchio del cliente, a destra dell'asse
-const MISS_AFTER := 14.0         # superato il cliente di tanto senza consegnare, ci pensa Gino
+const MISS_AFTER := 18.0         # superato il cliente di tanto senza consegnare, ci pensa Gino
 const FINISH_MARGIN := 4.0
 const THROW_SECONDS := 0.7
 ## Per livello di aiuto: velocità massima per consegnare (m/s) e raggio del cerchio (m).
@@ -78,6 +78,7 @@ var _accel_since: float = -1.0
 var _last_tick: int = -1
 var _was_waiting: bool = false
 var road_y: float = 0.0
+var out_of_track_limit: float = 25.0
 var _gino_ground: float = INF
 var _gino_steer: float = 0.0
 var potholes: Array[Node3D] = []
@@ -93,11 +94,12 @@ func configure(line: Array, assist_level: String, ground_y: float = 0.0) -> void
 	assist = assist_level
 	gino.setup(track, assist, vehicle.max_speed if vehicle else 15.0)
 	for stop in stops:
-		stop.radius = delivery_radius()
+		stop.set_radius(delivery_radius())
 
 ## Crea cassette, clienti e strisce turbo dai dati del livello.
 func build_level(parent: Node3D, data: Dictionary) -> void:
 	cargo_max = int(data.get("cargo_max", 3))
+	out_of_track_limit = maxf(float(data.get("out_of_track_limit_m", 25.0)), 10.0)
 	var par: Variant = data.get("par_seconds", {})
 	if par is Dictionary:
 		for key in par:
@@ -203,6 +205,8 @@ func restart() -> void:
 	flying.clear()
 	_gino_ground = INF
 	_gino_steer = 0.0
+	if gino_node and gino_node.has_method("reset_visual"):
+		gino_node.reset_visual()
 	cargo.clear()
 	refresh_cargo()
 	place_gino(0.0)
@@ -232,8 +236,10 @@ func _physics_process(delta: float) -> void:
 		return
 	message_time = maxf(message_time - delta, 0.0)
 	run_time += delta
-	update_player_distance(track.project(vehicle.global_position))
+	var projected := track.project(vehicle.global_position)
+	update_player_distance(projected)
 	var player_lateral := track.lateral(vehicle.global_position, player_distance)
+	update_recovery_spot(projected)
 	var gino_before := gino.distance
 	gino.step(delta, player_distance, player_lateral)
 	if gino.waiting and not _was_waiting:
@@ -282,6 +288,7 @@ func count_down(delta: float) -> void:
 
 ## Le cassette cadono dal tetto di Gino quando passa sulla buca; se Apollo è già lì vicino cadono comunque.
 func drop_crates() -> void:
+	var dropped_any := false
 	for crate in crates:
 		if crate.state != "on_van":
 			continue
@@ -293,6 +300,13 @@ func drop_crates() -> void:
 			if hit_pothole and gino_node and gino_node.has_method("jolt"):
 				gino_node.jolt()
 			crate_dropped.emit(crate.fruit)
+			dropped_any = true
+	if dropped_any and gino_node and gino_node.has_method("set_visible_crates"):
+		var remaining := 0
+		for crate in crates:
+			if crate.state == "on_van":
+				remaining += 1
+		gino_node.set_visible_crates(remaining)
 
 func pick_crates() -> void:
 	for crate in crates:
@@ -488,6 +502,21 @@ func place_gino(delta: float) -> void:
 	_gino_steer = steer if delta == 0.0 else lerpf(_gino_steer, steer, 1.0 - exp(-8.0 * delta))
 	if gino_node.has_method("animate"):
 		gino_node.animate(gino.speed, delta, _gino_steer)
+
+## Aggiorna il punto di riposizionamento (tasto R) sull'asse della strada lungo il percorso e rientra se troppo fuori pista.
+func update_recovery_spot(projected: float) -> void:
+	if vehicle == null or track.length <= 0.0:
+		return
+	var nearest: Vector3 = track.sample(projected)["position"]
+	var off_track := Vector2(vehicle.global_position.x - nearest.x, vehicle.global_position.z - nearest.z).length()
+	if off_track < 4.5 and player_distance > 12.0:
+		var direction := track.smooth_direction(player_distance)
+		var safe_pos := track.smooth_position(player_distance)
+		safe_pos.y = surface_height(safe_pos) + 0.15
+		vehicle.spawn_transform = Transform3D(Basis.looking_at(direction, Vector3.UP), safe_pos)
+	elif vehicle.enabled and off_track > out_of_track_limit:
+		vehicle.reset_vehicle()
+		say("Rientriamo in strada!", 2.0)
 
 ## L'avanzamento non torna indietro (si può fare retromarcia per una cassetta senza perdere i metri fatti).
 func update_player_distance(projected: float) -> void:

@@ -6,7 +6,7 @@
     {"speaker": "granddaughter", "text": "Certo! Sul tetto di Apollo c'è posto per tre cassette. Raccogliamo quelle che cadono!"},
     {"speaker": "grandfather", "text": "Poi le portiamo ai clienti: ognuno vuole la sua frutta. Si entra nel cerchio giallo andando piano piano."},
     {"speaker": "granddaughter", "text": "Le strisce azzurre danno il turbo e dietro a Gino c'è la scia. Ma per consegnare si rallenta!"},
-    {"speaker": "gino", "text": "Io faccio strada. Al tre si parte: tieni premuto W appena prima del Via!"}
+    {"speaker": "gino", "text": "Io faccio strada. Al tre si parte: tieni premuto {accelerate} appena prima del Via!"}
   ],
   "gino_drop": [
     {"speaker": "gino", "text": "Ops! Mi è caduta una cassetta di {fruit}!"},

@@ -1,16 +1,22 @@
-﻿extends Node
+extends Node
 ## Brani MP3 forniti dall'utente per menu e missioni; effetti e motore sintetizzati localmente.
 const RATE = 22050
 const Controls = preload("res://scripts/utilities/controls.gd")
-const MUSIC_PATH := "res://assets/audio/songs/ALternativa_.mp3"
+const MUSIC_PATH := "res://assets/audio/songs/1a_missione.mp3"
 const MISSION_ONE_MUSIC_PATH := "res://assets/audio/songs/1a_missione.mp3"
 const MISSION_TWO_MUSIC_PATH := "res://assets/audio/songs/2a_missione.mp3"
+const MISSION_THREE_MUSIC_PATH := "res://assets/audio/songs/3a_missione.mp3"
+const ENDING_MUSIC_PATH := "res://assets/audio/songs/Level end music.mp3"
 const MENU_MUSIC_PATH := "res://assets/audio/songs/Avvio_Gioco_Menu_Principale.mp3"
 const MUSIC_FADE_SECONDS := 0.45
 var music_path: String = MUSIC_PATH
 var player: AudioStreamPlayer
+var sfx_pool: Array[AudioStreamPlayer] = []
+var sfx_index: int = 0
+var sfx_clips: Dictionary = {}
 var music: AudioStreamPlayer
 var menu_music: AudioStreamPlayer
+var ending_music: AudioStreamPlayer
 var engine: AudioStreamPlayer
 var ambience: AudioStreamPlayer
 var vehicle: CharacterBody3D
@@ -20,16 +26,37 @@ var music_context: String = "menu"
 var music_level: float = 0.35
 var _music_mix: float = 0.0
 var _music_target: float = 0.0
+var _ending_mix: float = 0.0
+var _ending_target: float = 0.0
+var _audible_mix: float = 1.0
+var _audible_target: float = 1.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	player = make_player()
+	sfx_pool.append(player)
+	for _i in 3:
+		sfx_pool.append(make_player())
+	sfx_clips = {
+		"horn": synth(0.32, "tone", false, 330.0),
+		"chime": synth(0.24, "tone", false, 660.0),
+		"coin": synth(0.09, "tone", false, 990.0),
+		"boost": synth(0.2, "tone", false, 880.0),
+		"smash": synth(0.18, "tone", false, 150.0),
+		"click": synth(0.06, "tone", false, 480.0),
+		"brake": synth(0.12, "tone", false, 180.0),
+		"countdown_tick": synth(0.11, "tone", false, 520.0),
+		"countdown_go": synth(0.24, "tone", false, 880.0),
+		"victory": synth(1.2, "victory"),
+	}
 	music = make_player()
 	menu_music = make_player()
+	ending_music = make_player()
 	engine = make_player()
 	ambience = make_player()
 	music.stream = load_music(music_path)
 	menu_music.stream = load_music(MENU_MUSIC_PATH)
+	ending_music.stream = load_music(ENDING_MUSIC_PATH)
 	engine.stream = synth(1.0, "engine", true)
 	ambience.stream = synth(6.0, "birds", true)
 	music.play()
@@ -45,18 +72,29 @@ func load_music(path: String) -> AudioStreamMP3:
 	return stream
 
 func set_music_context(context: String, immediate: bool = false) -> void:
-	if context not in ["menu", "drive"]:
+	if context not in ["menu", "drive", "ending", "silent"]:
 		return
+	if context == "ending" and music_context != "ending":
+		ending_music.play()
 	music_context = context
-	_music_target = 1.0 if context == "drive" else 0.0
+	if context in ["menu", "drive"]:
+		_music_target = 1.0 if context == "drive" else 0.0
+	_ending_target = 1.0 if context == "ending" else 0.0
+	_audible_target = 0.0 if context == "silent" else 1.0
 	if immediate:
 		_music_mix = _music_target
+		_ending_mix = _ending_target
+		_audible_mix = _audible_target
+		if context != "ending":
+			ending_music.stop()
 	apply_music_volumes()
 
 func apply_music_volumes() -> void:
-	# Due lettori continui: nessun riavvio o taglio delle note cambiando schermata.
-	music.volume_db = level_db(music_level * sqrt(_music_mix), -13)
-	menu_music.volume_db = level_db(music_level * sqrt(1.0 - _music_mix), -16)
+	# Le tracce di menu e guida restano continue; l'epilogo riparte a ogni missione.
+	var base_gain := _audible_mix * sqrt(1.0 - _ending_mix)
+	music.volume_db = level_db(music_level * sqrt(_music_mix) * base_gain, -13)
+	menu_music.volume_db = level_db(music_level * sqrt(1.0 - _music_mix) * base_gain, -16)
+	ending_music.volume_db = level_db(music_level * sqrt(_ending_mix) * _audible_mix, -13)
 
 func make_player() -> AudioStreamPlayer:
 	var result := AudioStreamPlayer.new()
@@ -100,7 +138,9 @@ func synth(seconds: float, kind: String, loop: bool = false, frequency: float = 
 
 func configure(settings: Dictionary) -> void:
 	effects_level = settings.get("effects", 0.65)
-	player.volume_db = level_db(effects_level, -15)
+	var sfx_db := level_db(effects_level, -15)
+	for stream_player in sfx_pool:
+		stream_player.volume_db = sfx_db
 	music_level = settings.get("music", 0.35)
 	apply_music_volumes()
 	if effects_level <= 0.0:
@@ -110,35 +150,50 @@ func configure(settings: Dictionary) -> void:
 func level_db(value: float, base: float) -> float:
 	return -80.0 if value <= 0.0 else base + linear_to_db(value)
 
+func play_sfx(stream: AudioStream) -> void:
+	var target: AudioStreamPlayer = sfx_pool[sfx_index % sfx_pool.size()]
+	for candidate in sfx_pool:
+		if not candidate.playing:
+			target = candidate
+			break
+	sfx_index = (sfx_index + 1) % sfx_pool.size()
+	target.stream = stream
+	target.play()
+
 func tone(frequency: float, seconds: float) -> void:
-	player.stream = synth(seconds, "tone", false, frequency)
-	player.play()
+	play_sfx(synth(seconds, "tone", false, frequency))
 
 func horn() -> void:
-	tone(330.0, 0.32)
+	play_sfx(sfx_clips.horn)
 
 func chime() -> void:
-	tone(660.0, 0.24)
+	play_sfx(sfx_clips.chime)
 
 func coin() -> void:
-	tone(990.0, 0.09)
+	play_sfx(sfx_clips.coin)
 
 func boost() -> void:
-	tone(880.0, 0.2)
+	play_sfx(sfx_clips.boost)
 
 func smash() -> void:
-	tone(150.0, 0.18)
+	play_sfx(sfx_clips.smash)
 
 func click() -> void:
-	tone(480.0, 0.06)
+	play_sfx(sfx_clips.click)
+
+func countdown(value: int) -> void:
+	play_sfx(sfx_clips.countdown_go if value <= 0 else sfx_clips.countdown_tick)
 
 func complete() -> void:
-	player.stream = synth(1.2, "victory")
-	player.play()
+	play_sfx(sfx_clips.victory)
 
 func _process(delta: float) -> void:
 	_music_mix = move_toward(_music_mix, _music_target, delta / MUSIC_FADE_SECONDS)
+	_ending_mix = move_toward(_ending_mix, _ending_target, delta / MUSIC_FADE_SECONDS)
+	_audible_mix = move_toward(_audible_mix, _audible_target, delta / MUSIC_FADE_SECONDS)
 	apply_music_volumes()
+	if _ending_mix <= 0.0 and music_context != "ending" and ending_music.playing:
+		ending_music.stop()
 	var driving: bool = is_instance_valid(vehicle) and vehicle.enabled and not get_tree().paused
 	var speed := absf(vehicle.speed) if driving else 0.0
 	engine.volume_db = move_toward(engine.volume_db, level_db(effects_level, -27.0 + speed * 0.25) if driving else -80.0, delta * 100.0)
@@ -146,11 +201,12 @@ func _process(delta: float) -> void:
 	ambience.volume_db = level_db(effects_level, -30) if driving else -80.0
 	var brake_pressed: bool = driving and Controls.pressed("brake")
 	if brake_pressed and not brake_was_pressed and speed > 0.5:
-		tone(180.0, 0.12)
+		play_sfx(sfx_clips.brake)
 	brake_was_pressed = brake_pressed
 
 func _exit_tree() -> void:
-	for stream_player in [player, music, menu_music, engine, ambience]:
+	for stream_player in sfx_pool + [music, menu_music, ending_music, engine, ambience]:
 		if is_instance_valid(stream_player):
 			stream_player.stop()
 			stream_player.stream = null
+	sfx_clips.clear()

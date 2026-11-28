@@ -66,8 +66,35 @@ func run() -> void:
 	while main.story_state == "intro":
 		next_line(main)
 	check(not paused and main.vehicle.enabled and main.mission.active and main.story_state == "driving", "Fine introduzione attiva la guida")
+	check(main.mission.crates.size() >= 20 and main.mission.crates.all(func(c: Node3D) -> bool: return main.mission.clear_roadside(c.position, 0.6)), "Almeno 20 casse (evento crates_20 raggiungibile) e tutte fuori da sottopasso ed edifici")
+	check(main.mission.walkers.size() > 0 and main.mission.walkers.all(func(w: Node3D) -> bool: return main.mission.clear_roadside(w.position, 0.5)), "Tutti i passanti restano fuori dai muri del sottopasso e dagli edifici")
+	check(main.mission.coins.size() > 0 and Vector2(main.mission.coins[0].position.x - main.vehicle.position.x, main.mission.coins[0].position.z - main.vehicle.position.z).length() < 25.0, "Prima moneta già nel tratto iniziale del percorso")
+	check(main.audio.sfx_pool.size() >= 4 and main.audio.sfx_clips.has("coin"), "Pool audio ed effetti pre-generati pronti")
+	set_meta("apollo_reduced_motion", true)
+	var coin_rot: float = main.mission.coins[0].rotation.y
+	var bill_rot: float = main.mission.bills[0].rotation.y
+	main.mission.coins[0]._process(0.5)
+	main.mission.bills[0]._process(0.5)
+	check(is_equal_approx(main.mission.coins[0].rotation.y, coin_rot) and is_equal_approx(main.mission.bills[0].rotation.y, bill_rot), "Movimenti ridotti ferma monete e banconote")
+	set_meta("apollo_reduced_motion", false)
+	# Tentare di andare direttamente al cerchio finale non deve saltare il semaforo rosso.
+	var saved_pos: Vector3 = main.vehicle.position
+	main.vehicle.position = main.mission.points[-1]
+	main.vehicle.speed = 0.0
+	await frames(70)
+	check(not main.mission.finished and not main.world.story_traffic.released and main.mission.stage < main.mission.points.size() - 1, "Il cerchio finale non aggira il semaforo rosso")
+	main.vehicle.position = saved_pos
 	main.toggle_pause()
 	check(paused, "Pausa disponibile durante la storia")
+	var menu_buttons: Array[String] = []
+	for node in main.hud.content.get_children():
+		if node is Button:
+			menu_buttons.append(node.text)
+		elif node is HBoxContainer:
+			for sub in node.get_children():
+				if sub is Button:
+					menu_buttons.append(sub.text)
+	check("Le storie di Apollo" in menu_buttons and "Il nostro album" in menu_buttons, "Storie e album raggiungibili dal menu")
 	main.resume_game()
 	check(not paused, "Ripresa della guida narrativa")
 	# Percorrenza di tutti i segmenti con input fisico; orientamento impostato alle giunzioni.
@@ -137,6 +164,22 @@ func run() -> void:
 	main.start()
 	for i in 3:
 		next_line(main)
+	# Pausa e Ricomincia in Parcheggio Perfetto devono riavviare la sfida, non Missione Scuola.
+	main.toggle_pause()
+	var restart_btn: Button = main.hud.content.get_child(4)
+	check(restart_btn.text == "Ricomincia", "Ricomincia presente in pausa nel Parcheggio Perfetto")
+	restart_btn.pressed.emit()
+	await process_frame
+	check(main.selected_story == "parking" and main.story_state == "intro" and not main.is_queued_for_deletion(), "Ricomincia in pausa riavvia Il Parcheggio Perfetto")
+	for i in 3:
+		next_line(main)
+	# Andare subito al cerchio finale non deve saltare le soste intermedie.
+	var parking_origin: Vector3 = main.vehicle.position
+	main.vehicle.position = main.mission.points[-1]
+	main.vehicle.speed = 0.0
+	await frames(70)
+	check(not main.mission.finished and main.mission.completed_stops.is_empty(), "Il cerchio finale non aggira le soste del Parcheggio Perfetto")
+	main.vehicle.position = parking_origin
 	# Stati della sfida: preparazione delle soste, non secondo test completo di guida.
 	for i in main.mission.points.size():
 		main.vehicle.position = main.mission.points[i]

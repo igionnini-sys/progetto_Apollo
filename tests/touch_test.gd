@@ -32,6 +32,16 @@ func drag(control: Control, index: int, action: String) -> void:
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 
+func tap_button(control: Control, index: int) -> void:
+	var point: Vector2 = root.get_final_transform() * (control.get_global_transform_with_canvas() * (control.size * 0.5))
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.index = index
+		event.pressed = pressed
+		event.position = point
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+
 func run() -> void:
 	var main: Node3D = load("res://scenes/main/main.tscn").instantiate()
 	root.add_child(main)
@@ -48,6 +58,10 @@ func run() -> void:
 	check(pad.regions.left.size.x >= 190 and pad.regions.accelerate.size.y >= 190, "Comandi principali più grandi e con ampia area tattile")
 	check(not pad.regions.left.intersects(pad.regions.right) and not pad.regions.brake.intersects(pad.regions.accelerate), "I comandi di guida non si sovrappongono")
 	check(main.hud.dialogue_label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER, "Testo di guida centrato su Android")
+	var top_panel: PanelContainer = main.hud.mission_label.get_parent().get_parent()
+	main.hud.mission_label.text = "SCUOLA  ·  ★ 3 / 3  ·  € 145,20 / 145,20"
+	await process_frame
+	check(not top_panel.get_rect().intersects(main.hud.driving_controls_toggle.get_rect()), "Pannello missione non si sovrappone al pulsante Nascondi comandi")
 	var start: Vector3 = main.vehicle.global_position
 	touch(pad, 0, "accelerate", true)
 	touch(pad, 1, "left", true)
@@ -101,9 +115,9 @@ func run() -> void:
 	check(main.hud.dialogue_view_toggle.visible and main.hud.card.visible, "La cutscene mostra il pulsante per nascondere il testo")
 	check((main.hud.content.get_child(2) as Label).horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER, "Battuta della cutscene centrata")
 	var line_before: int = main.dialogue.index
-	main.hud.dialogue_view_toggle.pressed.emit()
+	tap_button(main.hud.dialogue_view_toggle, 11)
 	check(not main.hud.card.visible and main.hud.dialogue_view_toggle.text == "Mostra testo" and main.dialogue.index == line_before, "La scena si libera dal testo senza avanzare il dialogo")
-	main.hud.dialogue_view_toggle.pressed.emit()
+	tap_button(main.hud.dialogue_view_toggle, 12)
 	check(main.hud.card.visible and main.hud.dialogue_view_toggle.text == "Nascondi testo" and main.dialogue.index == line_before, "Il testo ritorna sulla stessa battuta")
 	main.hud.dialogue_requested.emit()
 	check(main.dialogue.index == line_before + 1 and main.hud.card.visible, "Avanti continua il dialogo dopo averlo ripristinato")

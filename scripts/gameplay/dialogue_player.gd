@@ -2,6 +2,7 @@ extends Node
 signal line_changed
 signal sequence_finished
 const Family = preload("res://scripts/characters/family_profile.gd")
+const Controls = preload("res://scripts/utilities/controls.gd")
 var lines: Dictionary
 var profile: Dictionary
 var sequence: Array = []
@@ -19,7 +20,7 @@ func _ready() -> void:
 
 ## `values`: segnaposto in più per le battute, per esempio {"fruit": "arance", "customer": "Nonna Rina"}.
 func format_line(line: Dictionary, values: Dictionary = {}) -> String:
-	var text := str(line.text).replace("{cats}", str(profile.cats.name)).replace("{grandmother}", str(profile.grandmother.name))
+	var text := str(line.text).replace("{cats}", str(profile.cats.name)).replace("{grandmother}", str(profile.grandmother.name)).replace("{granddaughter}", str(profile.granddaughter.name)).replace("{accelerate}", Controls.accelerate_hint())
 	for key in values:
 		text = text.replace("{%s}" % key, str(values[key]))
 	return str(profile[line.speaker].name) + ": «" + text + "»"
@@ -45,8 +46,8 @@ func advance() -> void:
 		current_text = format_line(sequence[index])
 		line_changed.emit()
 
-func say(key: String) -> void:
-	if seen.has(key):
+func say(key: String, once: bool = true) -> void:
+	if once and seen.has(key):
 		return
 	seen[key] = true
 	current_text = format_line(lines[key])

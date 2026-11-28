@@ -109,6 +109,17 @@ func build_stall() -> void:
 		flap.material_override = Materials.paint(stripe_color if i % 2 == 0 else CREAM, 0.5)
 	G.box(stall, Vector3(0.38, 2.85, 0), Vector3(0.06, 0.42, 1.7), Color.WHITE).material_override = Materials.paint(CREAM, 0.4)
 
+func set_radius(new_radius: float) -> void:
+	radius = new_radius
+	if is_instance_valid(ring) and ring.mesh is TorusMesh:
+		var torus := ring.mesh as TorusMesh
+		torus.inner_radius = radius - 0.28
+		torus.outer_radius = radius
+	if is_instance_valid(fill) and fill.mesh is CylinderMesh:
+		var disc := fill.mesh as CylinderMesh
+		disc.top_radius = radius - 0.2
+		disc.bottom_radius = radius - 0.2
+
 func reset_stop() -> void:
 	state = "waiting"
 	warned_fast = false
@@ -118,6 +129,7 @@ func reset_stop() -> void:
 		delivered_crate.queue_free()
 	delivered_crate = null
 	icon.show()
+	set_process(true)
 	refresh()
 
 func refresh() -> void:
@@ -152,6 +164,7 @@ func doorstep() -> Vector3:
 func mark_done() -> void:
 	state = "done"
 	ready_to_deliver = false
+	set_process(false)
 	refresh()
 
 func show_delivered_crate(at: Vector3 = Vector3.INF) -> void:
@@ -169,6 +182,7 @@ func show_labels(player_distance: float) -> void:
 func mark_missed() -> void:
 	state = "missed"
 	ready_to_deliver = false
+	set_process(false)
 	refresh()
 
 func _process(delta: float) -> void:

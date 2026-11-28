@@ -152,7 +152,7 @@ func run() -> void:
 	check(main.mission.finished and paused and main.hud.overlay.visible, "Quattro azioni completano la missione")
 	check(main.story_state == "wash_ending" and main.cutscene.scene_id == "level3_outro" and main.cutscene.current_shot == 0, "Cutscene finale avviata")
 	check(main.cutscene.has_slides() and main.cutscene.slide.texture.resource_path.contains("level3-02-splendente"), "Illustrazione finale caricata")
-	check(main.audio.music_context == "drive", "Durante l'epilogo resta la musica della missione")
+	check(main.audio.music_context == "ending" and main.audio.ending_music.playing, "Durante l'epilogo suona la musica di fine livello")
 	var seen_outro := [0]
 	while main.story_state == "wash_ending":
 		main.dialogue.advance()
