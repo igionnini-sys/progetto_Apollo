@@ -17,10 +17,9 @@ func run() -> void:
 	main.vehicle.global_position = main.mission.destination() + Vector3.UP * 0.15
 	main.show_wash_activity()
 	main.begin_wash()
-	main.advance_wash()
 	await process_frame
 	await process_frame
-	var target: Button = main.hud.wash_targets.get_node("Macchia1")
+	var target: Control = main.hud.wash_targets.get_node("Macchia1")
 
 	var point: Vector2 = target.get_global_transform_with_canvas() * (target.size * 0.5)
 	if "--touch-controls" in OS.get_cmdline_user_args():
@@ -52,7 +51,31 @@ func run() -> void:
 			emulated.pressed = pressed
 			root.push_input(emulated, true)
 		await process_frame
-	var ok: bool = main.wash_visual.spots_remaining() == 4
+	var ok: bool = main.wash_done.count(true) == 1 and main.wash_visual.foam_spots[0] == 1.0
+	if "--touch-controls" in OS.get_cmdline_user_args():
+		var second: Control = main.hud.wash_targets.get_node("Macchia2")
+		var third: Control = main.hud.wash_targets.get_node("Macchia3")
+		var start: Vector2 = second.get_global_transform_with_canvas() * (second.size * 0.5)
+		var finish: Vector2 = third.get_global_transform_with_canvas() * (third.size * 0.5)
+		var touch := InputEventScreenTouch.new()
+		touch.index = 4
+		touch.position = start
+		touch.pressed = true
+		root.push_input(touch, true)
+		await process_frame
+		var drag := InputEventScreenDrag.new()
+		drag.index = 4
+		drag.position = finish
+		drag.relative = finish - start
+		root.push_input(drag, true)
+		await process_frame
+		touch = InputEventScreenTouch.new()
+		touch.index = 4
+		touch.position = finish
+		touch.pressed = false
+		root.push_input(touch, true)
+		await process_frame
+		ok = ok and main.wash_done.count(true) == 3 and main.wash_visual.foam_spots[1] == 1.0 and main.wash_visual.foam_spots[2] == 1.0
 	print("Input GUI su macchia: ", "OK" if ok else "FALLITO", " posizione ", point)
 	main.queue_free()
 	await process_frame

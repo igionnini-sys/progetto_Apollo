@@ -1,6 +1,6 @@
 # Cutscene
 
-Stato: introduzioni illustrate per i livelli 1 e 2, quattro immagini ciascuna; epiloghi illustrati della Missione Scuola e delle consegne di Gino, due immagini ciascuno. Il Parcheggio Perfetto usa la camera 3D su binari. Il livello 3 usa una scena introduttiva e un epilogo con immagini illustrate e una vista 3D della chiesa.
+Stato: introduzioni illustrate per i livelli 1 e 2, quattro immagini ciascuna; epiloghi illustrati della Missione Scuola e delle consegne di Gino, due immagini ciascuno. Il Parcheggio Perfetto usa la camera 3D su binari. Il livello 3 e lo speciale di Natale hanno introduzioni ed epiloghi illustrati.
 
 ## Cutscene illustrate
 
@@ -63,6 +63,8 @@ Modalità: `lines` cambia inquadratura quando il dialogo raggiunge `from_line` (
 
 ## Livello 3 - L'autolavaggio
 
-`level3_intro` riprende il furgone sporco dopo le consegne di Gino: tre inquadrature e sei battute introducono i quattro oggetti e la partenza da Via Trento. `level3_outro` mostra Apollo pulito in una nuova illustrazione e passa a una vista 3D della chiesa: cinque battute precedono il premio finale. Le immagini sono statiche, i dialoghi avanzano al ritmo del giocatore e Movimenti ridotti ferma il movimento della camera e le dissolvenze. Le scene non animano i personaggi 3D.
+`level3_intro` riprende il furgone sporco dopo le consegne di Gino: quattro inquadrature e sei battute introducono i quattro oggetti e la partenza da Via Trento. `level3_outro` mostra Apollo pulito, ricorda il lavaggio e saluta vicino alla chiesa: cinque battute precedono il premio finale. Le immagini sono statiche, i dialoghi avanzano al ritmo del giocatore e Movimenti ridotti ferma il movimento della camera e le dissolvenze. Le scene non animano i personaggi 3D.
 
 I dialoghi sono in `data/dialogue/wash.json` e le inquadrature in `data/cutscenes/level3.json`. I due nuovi PNG sono stati generati con lo strumento integrato `image_gen`, usando come riferimenti illustrazioni del gioco gia' presenti; la chiesa dell'immagine finale e' una rappresentazione stilizzata. Provenienza e dimensioni in `assets/cutscenes/LEVEL3_GENERATION.md`.
+
+Aggiornamento del 30 novembre 2026: la missione 3 usa quattro immagini nell'introduzione e tre nell'epilogo, includendo l'occorrente, il lavaggio e un saluto vicino alla chiesa. La missione di Natale racconta il dispetto di Grimi, l'atterraggio in giardino, il risveglio di Apollo e il ritorno da Babbo Natale con quattro immagini introduttive e due finali. Le nuove immagini sono state create con `image_gen` integrato dalle illustrazioni esistenti; Ludovica indossa pantaloni. Il cambio d'immagine segue le battute.

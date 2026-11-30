@@ -6,10 +6,13 @@ const MUSIC_PATH := "res://assets/audio/songs/1a_missione.mp3"
 const MISSION_ONE_MUSIC_PATH := "res://assets/audio/songs/1a_missione.mp3"
 const MISSION_TWO_MUSIC_PATH := "res://assets/audio/songs/2a_missione.mp3"
 const MISSION_THREE_MUSIC_PATH := "res://assets/audio/songs/3a_missione.mp3"
+const MISSION_FOUR_MUSIC_PATH := "res://assets/audio/songs/Mission4.mp3"
+const MISSION_FOUR_ENDING_MUSIC_PATH := "res://assets/audio/songs/Mission4_end.mp3"
 const ENDING_MUSIC_PATH := "res://assets/audio/songs/Level end music.mp3"
 const MENU_MUSIC_PATH := "res://assets/audio/songs/Avvio_Gioco_Menu_Principale.mp3"
 const MUSIC_FADE_SECONDS := 0.45
 var music_path: String = MUSIC_PATH
+var ending_music_path: String = ENDING_MUSIC_PATH
 var player: AudioStreamPlayer
 var sfx_pool: Array[AudioStreamPlayer] = []
 var sfx_index: int = 0
@@ -56,7 +59,7 @@ func _ready() -> void:
 	ambience = make_player()
 	music.stream = load_music(music_path)
 	menu_music.stream = load_music(MENU_MUSIC_PATH)
-	ending_music.stream = load_music(ENDING_MUSIC_PATH)
+	ending_music.stream = load_music(ending_music_path)
 	engine.stream = synth(1.0, "engine", true)
 	ambience.stream = synth(6.0, "birds", true)
 	music.play()

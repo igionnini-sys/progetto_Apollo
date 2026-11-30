@@ -64,7 +64,7 @@ func apply_document(data: Dictionary) -> void:
 	stories = validated_ids(data.get("stories", []), ["school", "parking"])
 	if "parking" in stories and not "school" in stories:
 		stories.erase("parking")
-	achievements = validated_ids(data.get("achievements", []), ["wallet", "all_money", "gino_helper", "gino_express", "apollo_splendente"])
+	achievements = validated_ids(data.get("achievements", []), ["wallet", "all_money", "gino_helper", "gino_express", "apollo_splendente", "natale"])
 	var gino_data: Variant = data.get("gino_results", {})
 	if gino_data is Dictionary:
 		for key in ["runs", "best_stars", "best_deliveries"]:

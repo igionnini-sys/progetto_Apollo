@@ -19,7 +19,7 @@ func _initialize() -> void:
 func run() -> void:
 	# Dati: ogni scena a battute copre tutte le righe del dialogo.
 	var library: Dictionary = preload("res://scripts/gameplay/cutscene_player.gd").load_library()
-	check(library.size() == 8, "Otto cutscene caricate (%d)" % library.size())
+	check(library.size() == 10, "Dieci cutscene caricate (%d)" % library.size())
 	# Livello 1: introduzione.
 	var main: Node3D = load("res://scenes/main/main.tscn").instantiate()
 	main.use_volpiano = true

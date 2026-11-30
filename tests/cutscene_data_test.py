@@ -13,14 +13,14 @@ def load(path):
 class CutsceneDataTests(unittest.TestCase):
     def setUp(self):
         self.scenes = {}
-        for name in ('level1', 'level2', 'level3'):
+        for name in ('level1', 'level2', 'level3', 'level4'):
             self.scenes.update(load(f'data/cutscenes/{name}.json'))
         self.dialogue = {}
-        for name in ('school', 'gino', 'wash'):
+        for name in ('school', 'gino', 'wash', 'christmas'):
             self.dialogue.update(load(f'data/dialogue/{name}.json'))
 
     def test_expected_scenes_exist(self):
-        for key in ('level1_intro', 'level1_outro', 'level1_parking_outro', 'level2_intro', 'level2_outro_all', 'level2_outro_some', 'level3_intro', 'level3_outro'):
+        for key in ('level1_intro', 'level1_outro', 'level1_parking_outro', 'level2_intro', 'level2_outro_all', 'level2_outro_some', 'level3_intro', 'level3_outro', 'level4_intro', 'level4_outro'):
             self.assertIn(key, self.scenes)
 
     def test_shots_are_well_formed(self):
@@ -77,16 +77,24 @@ class CutsceneDataTests(unittest.TestCase):
                 self.assertGreaterEqual(height, 900, path)
                 self.assertAlmostEqual(width / height, 16 / 9, delta=0.01, msg=path)
 
-    def test_level3_images_are_present(self):
+    def test_last_missions_have_illustrations_for_each_shot(self):
         import struct
-        for path in ('assets/cutscenes/level3-01-partenza.png', 'assets/cutscenes/level3-02-splendente.png'):
-            with (ROOT / path).open('rb') as source:
-                header = source.read(24)
-            self.assertEqual(header[:8], b'\x89PNG\r\n\x1a\n', path)
-            width, height = struct.unpack('>II', header[16:24])
-            self.assertGreaterEqual(width, 1600)
-            self.assertGreaterEqual(height, 900)
-            self.assertAlmostEqual(width / height, 16 / 9, delta=0.01)
+        for key, starts in (('level3_intro', [0, 1, 2, 3]),
+                            ('level3_outro', [0, 1, 3]),
+                            ('level4_intro', [0, 1, 4, 6]),
+                            ('level4_outro', [0, 1])):
+            shots = self.scenes[key]['shots']
+            self.assertEqual([shot['from_line'] for shot in shots], starts, key)
+            self.assertEqual(len({shot['image'] for shot in shots}), len(shots), key)
+            for shot in shots:
+                path = ROOT / shot['image'].removeprefix('res://')
+                with path.open('rb') as source:
+                    header = source.read(24)
+                self.assertEqual(header[:8], b'\x89PNG\r\n\x1a\n')
+                width, height = struct.unpack('>II', header[16:24])
+                self.assertGreaterEqual(width, 1600)
+                self.assertGreaterEqual(height, 900)
+                self.assertAlmostEqual(width / height, 16 / 9, delta=0.01)
 
     def test_cats_appear_after_every_wallet_result(self):
         scene = self.scenes['level1_outro']

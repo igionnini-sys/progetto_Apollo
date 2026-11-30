@@ -3,6 +3,7 @@ extends RefCounted
 const G = preload("res://scripts/utilities/geometry.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
 const Batch = preload("res://scripts/environment/town_batch.gd")
+const CHURCH_NEIGHBOR := 897476179
 var batch = Batch.new()
 var reference: RefCounted
 var square: RefCounted
@@ -65,6 +66,8 @@ func wall_color(building: Dictionary) -> Color:
 		if not profile.is_empty():
 			return Color(profile.color)
 	var id := int(building.id)
+	if id == CHURCH_NEIGHBOR:
+		return Color("c8ae92")
 	if id == 215468999:
 		return Color("b4543b")
 	if building.get("kind", "") in ["garage", "garages", "shed"]:
@@ -227,6 +230,7 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 	if square != null and square.facade(self, outline, building, h):
 		return
 	var id := int(building.id)
+	var church_neighbor := id == CHURCH_NEIGHBOR
 	var center := Vector2.ZERO
 	for p in outline:
 		center += p
@@ -236,12 +240,12 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 	# Fuori dal corridoio di guida restano volumi e coperture reali; evitare migliaia
 	# di dettagli lontani allargando la mappa fino al fondo di Via Trento.
 	var detailed_area := near_route(Vector3(center.x, 0, center.y))
-	if not detailed_area and not landmark and not school:
+	if not detailed_area and not landmark and not school and not church_neighbor:
 		return
 	if school:
 		school_model.facade(self, outline, h)
 		return
-	if reference != null and not landmark and not school:
+	if reference != null and not landmark and not school and not church_neighbor:
 		var profile: Dictionary = reference.profile(building, center)
 		if not profile.is_empty():
 			reference.facade(self, outline, h, profile)
@@ -250,6 +254,10 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 	var shutter: Color = Color("5f8a72") if landmark else shutter_palette[posmod(id * 3, shutter_palette.size())]
 	var frame := Color("ded9cd")
 	var trim_color := wall_color(building).lerp(Color("f2e2cc"), 0.58)
+	if church_neighbor:
+		shutter = Color("516851")
+		frame = Color("e2cfb2")
+	var winding := -1.0 if church_neighbor and Geometry2D.is_polygon_clockwise(outline) else 1.0
 	for i in outline.size():
 		var a := outline[i]
 		var b := outline[(i + 1) % outline.size()]
@@ -259,15 +267,18 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 		var tangent := Vector3(b.x - a.x, 0, b.y - a.y).normalized()
 		var normal := Vector3(tangent.z, 0, -tangent.x)
 		var middle := Vector3((a.x + b.x) / 2, 0, (a.y + b.y) / 2)
-		if normal.dot(middle - Vector3(center.x, 0, center.y)) < 0:
+		if church_neighbor:
+			normal *= winding
+		elif normal.dot(middle - Vector3(center.x, 0, center.y)) < 0:
 			normal = -normal
 		var yaw := atan2(-tangent.z, tangent.x)
 		var street_side := faces_street(middle, normal) if not shed else false
-		var detailed := not landmark and not school and not shed and street_side and near_route(middle)
-		var shutters := landmark or id % 3 != 1
+		var detailed := church_neighbor or (not landmark and not school and not shed and street_side and near_route(middle))
+		var shutters := church_neighbor or landmark or id % 3 != 1
 		if detailed:
 			stats.detailed_facades += 1
-			paved_frontage(a, b, normal, yaw)
+			if street_side:
+				paved_frontage(a, b, normal, yaw)
 		# Zoccolo bugnato in pietra con toro superiore e cornicione modanato sotto la gronda.
 		box(middle + Vector3.UP * 0.36 + normal * 0.055, Vector3(length, 0.72, 0.14), Color("b0a189"), yaw, "stone")
 		box(middle + Vector3.UP * 0.75 + normal * 0.08, Vector3(length + 0.06, 0.08, 0.19), trim_color.darkened(0.06), yaw)
@@ -314,7 +325,7 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 					shopfront(pos - Vector3.UP * 1.65, tangent, normal, yaw, id)
 					continue
 				# Porta al piano terra al posto di qualche finestra.
-				if floor_index == 0 and detailed and col == 0:
+				if floor_index == 0 and detailed and col == 0 and (not church_neighbor or length > 10.0):
 					portal(pos - Vector3.UP * 1.65, tangent, normal, yaw, id)
 					continue
 				if floor_index == 0 and not school and serial == 0:
@@ -323,6 +334,8 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 					box(pos - Vector3.UP * 1.6 + normal * 0.3, Vector3(1.6, 0.14, 0.5), Color("b9ad98"), yaw, "stone")
 					continue
 				var has_balcony := not school and floor_index >= 1 and col % 3 == id % 3
+				if church_neighbor:
+					has_balcony = floor_index == 1 and columns >= 3 and col == columns / 2
 				var win_h := 1.95 if has_balcony else 1.55
 				var win_pos := pos - Vector3.UP * (0.20 if has_balcony else 0.0)
 				box(win_pos, Vector3(1.18, win_h, 0.13), frame, yaw)
@@ -330,10 +343,13 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 				box(win_pos + normal * 0.08, Vector3(0.92, win_h - 0.22, 0.12), Color("5b859c").darkened(float(serial % 4) * 0.035), yaw, "window")
 				box(win_pos + normal * 0.16, Vector3(0.065, win_h - 0.22, 0.05), frame, yaw)
 				box(win_pos + Vector3.UP * (0.12 if has_balcony else 0.0) + normal * 0.16, Vector3(0.92, 0.055, 0.05), frame, yaw)
-				if landmark:
+				if landmark or (church_neighbor and not has_balcony):
 					window_stonework(win_pos, tangent, normal, yaw, frame, id)
 				if not school and shutters:
-					if serial in [3, 8]:
+					var closed := serial in [3, 8]
+					if church_neighbor:
+						closed = not has_balcony and (col + floor_index + i) % 5 == 3
+					if closed:
 						# Persiane chiuse: un tocco di vita sulle facciate.
 						box(win_pos + normal * 0.2, Vector3(0.96, win_h - 0.16, 0.06), shutter, yaw, "shutter")
 					else:
@@ -355,10 +371,13 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 					for side in [-1.0, 1.0]:
 						box(slab_pos + tangent * side * 0.93 + Vector3.UP * 0.92, Vector3(0.05, 0.05, 0.98), Color("364443"), yaw, "metal")
 						box(slab_pos + tangent * side * 0.93 + Vector3.UP * 0.50 + normal * 0.48, Vector3(0.06, 0.86, 0.06), Color("2f3b3a"), yaw, "metal")
+						if church_neighbor:
+							for depth in [-0.34, -0.14, 0.08, 0.29]:
+								box(slab_pos + tangent * side * 0.93 + Vector3.UP * 0.50 + normal * depth, Vector3(0.033, 0.83, 0.033), Color("3c4b4a"), yaw, "metal")
 					for rail in 9:
 						box(slab_pos + tangent * (rail - 4) * 0.21 + Vector3.UP * 0.52 + normal * 0.48, Vector3(0.032, 0.76, 0.032), Color("3c4b4a"), yaw, "metal")
 					# Vasi fioriti sul balcone.
-					if serial % 2 == 0:
+					if church_neighbor or serial % 2 == 0:
 						var pot := slab_pos + Vector3.UP * 0.21 + normal * 0.34 + tangent * 0.48
 						box(pot, Vector3(0.54, 0.26, 0.24), Color("bd6c47"), yaw)
 						batch.add("blob", pot + Vector3.UP * 0.22, Vector3(0.58, 0.38, 0.34), [Color("e5566a"), Color("f2c14e"), Color("e98ab4")][serial % 3], yaw, "foliage")
@@ -486,24 +505,7 @@ func landmarks(parent: Node3D, ids: Dictionary) -> void:
 		root.position = origin
 		root.scale = Vector3.ONE * scale_factor
 		parent.add_child(root)
-		var facade_shape := CSGPolygon3D.new()
-		facade_shape.polygon = PackedVector2Array([Vector2(-10, 0), Vector2(10, 0), Vector2(10, 9), Vector2(6, 9), Vector2(6, 13), Vector2(0, 16), Vector2(-6, 13), Vector2(-6, 9), Vector2(-10, 9)])
-		facade_shape.depth = 0.45
-		facade_shape.rotation.y = PI / 2
-		facade_shape.material = G.material(Color("ecd6ab"))
-		root.add_child(facade_shape)
-		for z in [-9.5, -5.5, 5.5, 9.5]:
-			G.cylinder(root, Vector3(-0.7, 5.8, z), 0.15, 11.6, Color("f6e8c8"))
-			var spire := CylinderMesh.new()
-			spire.top_radius = 0
-			spire.bottom_radius = 0.35
-			spire.height = 1.9
-			G.mesh(root, spire, Vector3(-0.2, 12.4, z), Color("5f7a76"))
-		var cross := G.box(root, Vector3(-0.3, 17.0, 0), Vector3(0.12, 1.4, 0.12), Color("e3c27a"))
-		cross.material_override = Materials.metal(Color("e3c27a"), 0.3)
-		G.box(root, Vector3(-0.3, 17.2, 0), Vector3(0.12, 0.12, 0.8), Color("e3c27a")).material_override = cross.material_override
-		preload("res://scripts/environment/church_reference.gd").decorate(root)
-		G.label(root, "SANTI PIETRO E PAOLO", Vector3(-1, 18.5, 0), 28).billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		preload("res://scripts/environment/church_reference.gd").new().build(root)
 		stats.landmarks += 1
 	if ids.has(215468999):
 		var root := Node3D.new()

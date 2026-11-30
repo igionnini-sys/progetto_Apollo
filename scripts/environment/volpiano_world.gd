@@ -3,6 +3,7 @@ extends Node3D
 ## Strade, muri e tetti sono unificati in poche mesh per lasciare margine agli effetti grafici.
 const G = preload("res://scripts/utilities/geometry.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
+const DestinationBeacon = preload("res://scripts/gameplay/destination_beacon.gd")
 const Meshes = preload("res://scripts/utilities/meshes.gd")
 const TownStyle = preload("res://scripts/environment/town_style.gd")
 const Playground = preload("res://scripts/environment/playground.gd")
@@ -16,6 +17,9 @@ const MadonnaSquare = preload("res://scripts/environment/madonna_square.gd")
 const SIDEWALK_Y = -0.085
 const ROAD_Y = -0.07
 const PAINT_Y = -0.064
+var christmas_mode: bool = false
+var christmas_route_data: Dictionary = {}
+var christmas_outbound_count: int = 0
 var wash_mode: bool = false
 var wash_data: Dictionary = {}
 var wash_points: Array[Vector3] = []
@@ -54,6 +58,9 @@ func _ready() -> void:
 	if FileAccess.file_exists("res://local/volpiano.private.json"):
 		map_path = "res://local/volpiano.private.json"
 	data = JSON.parse_string(FileAccess.get_file_as_string(map_path))
+	if christmas_mode:
+		christmas_route_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/map/christmas_route.json"))
+		data.route = christmas_route_data.outbound.duplicate()
 	if wash_mode:
 		wash_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/map/wash_route.json"))
 		data.route = wash_data.route
@@ -88,6 +95,27 @@ func _ready() -> void:
 			add_child(home)
 			town.footprints.append(home.world_outline())
 			town.footprints.append(home.lane_world_outline())
+	if christmas_mode:
+		# Il rientro attraversa il centro e non ripercorre le strade dell'andata.
+		var join_index: int = data.route.find(str(christmas_route_data.outbound[0]))
+		var home_prefix: Array = data.route.slice(0, join_index) if home != null and join_index > 0 else []
+		# Se il cancello sbocca già sul primo segmento, non obbligare Apollo a
+		# raggiungere il nodo alle sue spalle e poi invertire la marcia.
+		if home_prefix.size() == 2 and str(home_prefix[0]) == "home_spawn" and str(home_prefix[1]) == "home_street":
+			var street: Array = data.nodes["home_street"]
+			var start: Array = data.nodes[str(christmas_route_data.outbound[0])]
+			var next: Array = data.nodes[str(christmas_route_data.outbound[1])]
+			var p := Vector2(float(street[0]), float(street[1]))
+			var a := Vector2(float(start[0]), float(start[1]))
+			var b := Vector2(float(next[0]), float(next[1]))
+			var projected := Geometry2D.get_closest_point_to_segment(p, a, b)
+			var t := (projected - a).dot(b - a) / maxf((b - a).length_squared(), 0.001)
+			if projected.distance_to(p) < 1.0 and t > 0.02 and t < 0.98:
+				data.route = home_prefix + christmas_route_data.outbound.slice(1)
+		christmas_outbound_count = data.route.size() - 1
+		data.route.append_array(christmas_route_data["return"].slice(1))
+		home_prefix.reverse()
+		data.route.append_array(home_prefix)
 	trento.prepare(data.roads)
 	trento.clear_pasubio_buildings(data.buildings)
 	underpass.prepare(data.roads)
@@ -96,7 +124,7 @@ func _ready() -> void:
 	town.register_roads(data.roads)
 	town.square = madonna
 	madonna.prepare(data, town)
-	if race_id != "" or wash_mode:
+	if race_id != "" or wash_mode or christmas_mode:
 		prepare_race_clearance()
 	var route: Array = data.route
 	for id in route:
@@ -951,10 +979,7 @@ func build_wash_marker() -> void:
 	wash_marker = Node3D.new()
 	wash_marker.name = "ProssimaTappa"
 	add_child(wash_marker)
-	var orb := G.sphere(wash_marker, Vector3(0, 7, 0), 0.72, Color("ffcf4c"))
-	orb.material_override = Materials.glow(Color("ffcf4c"), 1.5)
-	var pad := G.cylinder(wash_marker, Vector3(0, PAINT_Y + 0.025, 0), 2.5, 0.03, Color("e3b451"))
-	pad.material_override = Materials.glow(Color("e3b451"), 0.5)
+	DestinationBeacon.add_to(wash_marker)
 	var label := G.label(wash_marker, "FERMATI QUI", Vector3(0, 5.5, 0), 27)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	set_wash_stage(0)
@@ -962,6 +987,7 @@ func build_wash_marker() -> void:
 func set_wash_stage(stage: int) -> void:
 	if is_instance_valid(wash_marker):
 		wash_marker.position = wash_points[clampi(stage, 0, wash_points.size() - 1)]
-		wash_marker.show()
+		# La tappa finale usa già il fascio dell'arrivo, nella stessa posizione.
+		wash_marker.visible = stage < wash_points.size() - 1
 	if has_node("Arrivo"):
 		$Arrivo.visible = stage >= wash_points.size() - 1

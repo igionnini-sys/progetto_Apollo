@@ -69,6 +69,7 @@ func run() -> void:
 		{"race": "level2_race", "song": "2a_missione.mp3"},
 		{"park": "madonna", "song": "1a_missione.mp3"},
 		{"wash": true, "song": "3a_missione.mp3"},
+		{"christmas": true, "song": "Mission4.mp3", "ending": "Mission4_end.mp3"},
 	]:
 		main = load("res://scenes/main/main.tscn").instantiate()
 		main.use_volpiano = true
@@ -76,15 +77,18 @@ func run() -> void:
 		main.selected_race = selection.get("race", "")
 		main.selected_park = selection.get("park", "")
 		main.selected_wash = selection.get("wash", false)
+		main.selected_christmas = selection.get("christmas", false)
 		root.add_child(main)
 		var expected: String = "res://assets/audio/songs/" + selection.song
 		check(main.audio.music_context == "drive" and main.audio.music.stream.resource_path == expected and main.audio.music.stream.loop, "Brano corretto anche nell'introduzione: " + selection.song)
 		main.audio.set_music_context("menu", true)
 		main.audio.set_music_context("drive", true)
 		check(main.audio.music.stream.resource_path == expected and main.audio.music.playing, "Ripresa conserva il brano della missione: " + selection.song)
-		if selection.has("story") or selection.has("race") or selection.has("wash"):
+		if selection.has("story") or selection.has("race") or selection.has("wash") or selection.has("christmas"):
 			main.finish()
 			check(main.audio.music_context == "ending" and main.audio.ending_music.playing and main.cutscene.active, "Brano finale avviato durante la cutscene: " + selection.song)
+			var expected_ending: String = "res://assets/audio/songs/" + selection.get("ending", "Level end music.mp3")
+			check(main.audio.ending_music.stream.resource_path == expected_ending and main.audio.ending_music.stream.loop, "Brano finale corretto: " + selection.song)
 			main.dialogue_finished()
 			check(main.audio.music_context == "menu", "Ritorno al menu dopo la cutscene: " + selection.song)
 		paused = false
@@ -92,6 +96,9 @@ func run() -> void:
 		await process_frame
 		await process_frame
 	# Il mixer rilascia i playback MP3 nel proprio ciclo audio.
-	await create_timer(.15).timeout
+	main = null
+	sound = null
+	await create_timer(.3).timeout
+	OS.delay_msec(150)
 	print("ESITO MUSICA: %d errori" % failures)
 	quit(0 if failures == 0 else 1)

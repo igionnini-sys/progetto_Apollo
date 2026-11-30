@@ -38,6 +38,9 @@ func run() -> void:
 	check(main.hud.dialogue_label.text == main.dialogue.current_text, "La battuta di guida compare sotto la guida")
 	check(main.use_volpiano and main.world.home == null and main.world.data.route[0] == "837373613", "Partenza pubblica su Via Trento")
 	check(main.mission.instructions().substr(0, 1) in ["\u2191", "\u2190", "\u2192"], "Indicazione di direzione leggibile")
+	var wash_beam := main.world.wash_marker.get_node_or_null("FascioDiLuce") as MeshInstance3D
+	var original_beam := main.world.get_node("Arrivo").get_child(2) as MeshInstance3D
+	check(is_instance_valid(wash_beam) and wash_beam.mesh is CylinderMesh and wash_beam.scale == original_beam.scale and wash_beam.material_override == original_beam.material_override and main.world.wash_marker.get_child_count() == 2, "Le soste usano lo stesso fascio dell'arrivo senza disco giallo")
 	for i in 4:
 		main.vehicle.global_position = main.mission.destination() + Vector3.UP * 0.2
 		main.vehicle.speed = 0.0
@@ -73,6 +76,7 @@ func run() -> void:
 		else:
 			main.continue_wash_drive()
 	check(not paused and main.audio.music_context == "drive", "Musica di guida verso il lavaggio")
+	check(not main.world.wash_marker.visible and main.world.get_node("Arrivo").visible and main.world.wash_marker.position.is_equal_approx(main.mission.destination()), "Alla chiesa è visibile soltanto il fascio di arrivo")
 	# Arrivo di traverso e qualche metro prima del punto: Apollo deve posarsi sull'asse della strada.
 	var track: RefCounted = main.mission.track
 	var along: Vector3 = track.smooth_direction(track.length, 5.0)
@@ -99,6 +103,7 @@ func run() -> void:
 			overlaps += 1
 	check(overlaps == 0, "Al punto di lavaggio Apollo non tocca edifici")
 	check(not main.world.wash_marker.visible and not main.world.get_node("Arrivo").visible, "Segnali nascosti all'arrivo")
+	check(not main.world.get_node("FrecceRotta").visible, "Frecce di guida nascoste nella scena di lavaggio")
 	check(main.wash_arrival_visible and main.park_camera.current, "Vista della chiesa all'arrivo")
 	var church_shot: Dictionary = main.cutscene.scenes.level3_outro.shots[1]
 	var church_frame: Transform3D = main.world.get_node("ChiesaSantiPietroPaolo").global_transform
@@ -126,15 +131,16 @@ func run() -> void:
 			blocked += 1
 	check(blocked == 0, "La telecamera del lavaggio vede le cinque macchie senza edifici in mezzo")
 	check(main.wash_visual.supplies.visible and main.wash_visual.supplies.get_child_count() >= 5, "Sapone, spugna, secchio e asciugamano presenti nel punto di lavaggio")
-	check(main.wash_visual.dirt.visible and not main.wash_visual.foam.visible, "Apollo sporco all'arrivo")
-	main.advance_wash()
-	check(main.wash_visual.dirt.visible and main.wash_visual.foam.visible, "Il sapone aggiunge la schiuma")
+	check(main.wash_visual.dirt.visible and not main.wash_visual.foam_active, "Apollo sporco all'arrivo")
+	for i in 5:
+		main.advance_wash()
+	check(main.wash_visual.dirt.visible and main.wash_visual.foam_active, "Il sapone aggiunge la schiuma")
 	main.menu()
 	main.resume_game()
 	check(paused and main.wash_step == 1 and main.park_camera.current, "Ripresa della fase di lavaggio")
 	check(main.audio.music_context == "drive" and not main.hud.speed_label.is_visible_in_tree(), "Ripresa del lavaggio con musica di guida e senza pannelli")
 	check(main.hud.wash_targets.get_child_count() == 5, "Cinque bersagli visibili sul furgone")
-	main.hud.wash_targets.get_node("Macchia4").pressed.emit()
+	main.wash_area(3)
 	check(main.wash_step == 1 and main.wash_visual.spots_remaining() == 4 and not main.wash_visual.dirt.get_child(3).visible, "Il bersaglio rimuove una sola macchia")
 	main.scrub_wash(3)
 	check(main.wash_visual.spots_remaining() == 4, "La stessa macchia non viene contata due volte")
@@ -143,11 +149,13 @@ func run() -> void:
 	check(main.wash_step == 1 and main.wash_visual.spots_remaining() == 4 and main.hud.wash_targets.get_child_count() == 4, "Pausa conserva le macchie pulite")
 	for i in 4:
 		main.advance_wash()
-	check(main.wash_step == 2 and not main.wash_visual.dirt.visible and main.wash_visual.foam.visible, "Il pulsante pulisce le altre macchie")
-	check(main.hud.wash_targets == null, "I bersagli scompaiono al risciacquo")
-	main.advance_wash()
-	check(not main.wash_visual.foam.visible and main.wash_visual.droplets.visible, "Risciacquo con gocce")
-	main.advance_wash()
+	check(main.wash_step == 2 and not main.wash_visual.dirt.visible and main.wash_visual.foam_active, "Il pulsante pulisce le altre macchie")
+	check(main.hud.wash_targets.get_child_count() == 5, "Cinque zone per il risciacquo")
+	for i in 5:
+		main.advance_wash()
+	check(not main.wash_visual.foam_active and main.wash_visual.droplets.visible, "Risciacquo con gocce")
+	for i in 5:
+		main.advance_wash()
 	check(main.wash_visual.shine.visible and not main.wash_visual.droplets.visible, "Asciugatura e brillantezza")
 	check(main.mission.finished and paused and main.hud.overlay.visible, "Quattro azioni completano la missione")
 	check(main.story_state == "wash_ending" and main.cutscene.scene_id == "level3_outro" and main.cutscene.current_shot == 0, "Cutscene finale avviata")
@@ -229,6 +237,7 @@ func run() -> void:
 	check(restart_button.text == "Ricomincia", "Ricomincia presente durante la missione")
 	restart_button.pressed.emit()
 	check(main.selected_wash and main.mission.stage == 0 and main.mission.collected.is_empty(), "Ricomincia riavvia l'autolavaggio")
+	check(main.world.get_node("FrecceRotta").visible and not main.wash_visual.supplies.visible, "Le frecce tornano e gli attrezzi spariscono alla ripartenza")
 	print("ESITO: %d errori" % errors.size())
 	main.queue_free()
 	await process_frame

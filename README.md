@@ -4,6 +4,12 @@ Un piccolo viaggio, una grande avventura. Prototipo 3D offline per Windows, con 
 
 La specifica originale è `redme.txt`. Sono implementati il prototipo, la cittadina cartoon, due gite nei parchi e la **versione narrativa della Missione Scuola e la rifinitura locale della Fase 6**, su dati pubblici OpenStreetMap e fonti comunali. La Fase 2 conserva una verifica aperta sull'accesso scolastico definitivo. Lo stato aggiornato del lavoro è in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
+## Missione 4: Speciale Natale
+
+Dal menu scegli **Missione 4 - Speciale Natale**. Dopo un dispetto dell'elfo Grimi, Babbo Natale atterra nel giardino di Apollo e chiede al nonno e a Ludo di ritrovare regali e polvere di stelle. Gli oggetti sono sparsi lungo tutto il giro, anche al ritorno attraverso il centro. Le frecce indicano i prossimi tratti verso l'oggetto illuminato e il pannello indica quanti pacchi e stelle mancano. Luminarie, abeti addobbati, una leggera nevicata, decorazioni su Apollo, dialoghi durante la guida e cutscene illustrate accompagnano il viaggio. Con **Movimenti ridotti** la nevicata si ferma, mentre la neve a terra resta visibile. La musica usa `Mission4.mp3` durante la missione e `Mission4_end.mp3` nell'epilogo. A casa, fermati nel fascio di luce per restituire i regali e la polvere di stelle. Il traguardo resta nell'album. Non c'è un limite di tempo.
+
+Senza una casa configurata in `local/home_departure.json`, il ritorno usa il punto di partenza pubblico. Verifica: `--headless --fixed-fps 60 --script tests/christmas_test.gd`.
+
 ## Android: prima versione di prova
 
 È iniziato l'adattamento Android. In orizzontale compaiono comandi multitocco semitrasparenti: frecce per lo sterzo, pedale lungo per l'acceleratore, pedale largo per il freno e R per la retromarcia; altri simboli gestiscono riposizionamento, visuale, fari e clacson. **Nascondi comandi** libera la visuale durante la guida e **Mostra comandi** li ripristina; i comandi premuti vengono rilasciati quando li si nasconde, in pausa o quando l'app perde il focus. Nelle cutscene **Nascondi testo / Mostra testo** permette di osservare l'immagine e tornare alla stessa battuta. Tastiera e controller restano disponibili sul PC. Per visualizzare la disposizione sul PC usare `-- --touch-controls` con `tests/touch_capture.gd`.

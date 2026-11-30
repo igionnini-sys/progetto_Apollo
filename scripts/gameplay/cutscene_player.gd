@@ -10,7 +10,7 @@ extends Node
 signal shot_started(index: int)
 signal finished
 
-const FILES := ["res://data/cutscenes/level1.json", "res://data/cutscenes/level2.json", "res://data/cutscenes/level3.json"]
+const FILES := ["res://data/cutscenes/level1.json", "res://data/cutscenes/level2.json", "res://data/cutscenes/level3.json", "res://data/cutscenes/level4.json"]
 const BAR_HEIGHT := 0.07
 
 var camera: Camera3D

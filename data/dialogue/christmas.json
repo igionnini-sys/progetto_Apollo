@@ -1,0 +1,94 @@
+{
+  "christmas_intro": [
+    {
+      "speaker": "santa",
+      "text": "Oh, oh, oh! Grimi, l’elfo dispettoso, ha fatto cadere dalla mia slitta i regali e il sacchetto di polvere di stelle!"
+    },
+    {
+      "speaker": "santa",
+      "text": "Senza polvere di stelle ho dovuto fare un atterraggio di emergenza proprio nel giardino di Apollo."
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Babbo Natale! Stai bene? Che cosa è successo?"
+    },
+    {
+      "speaker": "santa",
+      "text": "Sto bene, grazie, ma i regali e la polvere sono sparsi per strada. Potreste andare a cercarli con Apollo?"
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Certo! Dai, Apollo, andiamo a cercarli!"
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Dobbiamo svegliarlo: a quest’ora di solito sta già dormendo..."
+    },
+    {
+      "speaker": "santa",
+      "text": "Grazie, amici! Vi aspetterò qui in giardino. Buona fortuna!"
+    }
+  ],
+  "christmas_ending": [
+    {
+      "speaker": "granddaughter",
+      "text": "Evviva, Babbo Natale è ancora lì! Ora i bambini possono avere i loro regali!"
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Evviva, finalmente mangio il panetton... Oh, scusa, Babbo, sei lì!"
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Nonno!!!"
+    }
+  ],
+  "christmas_gift_1": {
+    "speaker": "granddaughter",
+    "text": "Evviva! Abbiamo trovato un regalo!"
+  },
+  "christmas_gift_2": {
+    "speaker": "granddaughter",
+    "text": "Evviva, un altro regalo!"
+  },
+  "christmas_gift_3": {
+    "speaker": "granddaughter",
+    "text": "Evviva! Abbiamo trovato anche questo regalo!"
+  },
+  "christmas_gift_4": {
+    "speaker": "granddaughter",
+    "text": "Evviva! L’ho visto, quello con il fiocco!"
+  },
+  "christmas_gift_5": {
+    "speaker": "granddaughter",
+    "text": "Evviva, un altro regalo al sicuro!"
+  },
+  "christmas_gift_6": {
+    "speaker": "granddaughter",
+    "text": "Evviva! Babbo Natale sarà contentissimo!"
+  },
+  "christmas_open_gift": {
+    "speaker": "grandfather",
+    "text": "Ludo, questo posso aprirlo?"
+  },
+  "christmas_not_yours": {
+    "speaker": "granddaughter",
+    "text": "Non è per te, non fare il furbo!"
+  },
+  "christmas_halfway": {
+    "speaker": "grandfather",
+    "text": "Che bello, abbiamo quasi finito! Ora posso tornare e mangiare il panettone!!!"
+  },
+  "christmas_panettone": {
+    "speaker": "granddaughter",
+    "text": "Nonno, tu pensi solo a mangiare!"
+  },
+  "christmas_hungry": {
+    "speaker": "grandfather",
+    "text": "Ho la pancia che brontola!"
+  },
+  "christmas_almost_done": {
+    "speaker": "granddaughter",
+    "text": "Dai, non lamentarti che abbiamo quasi finito!"
+  }
+}

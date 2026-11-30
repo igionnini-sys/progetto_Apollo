@@ -5,6 +5,7 @@ signal park_requested(id: String)
 signal search_requested(index: int)
 signal story_requested(id: String)
 signal race_requested(id: String)
+signal christmas_requested
 signal wash_requested
 signal dialogue_requested
 signal resume_requested
@@ -37,6 +38,9 @@ var dialogue_view_toggle: Button
 var dialogue_advance_button: Button
 var dialogue_progress: Label
 var wash_targets: Control
+var wash_finger := -1
+var wash_mouse_down := false
+var wash_gesture_step := -1
 const Controls = preload("res://scripts/utilities/controls.gd")
 const GOLD = Color("ffd27a")
 const KEYBOARD_DRIVE := "WASD / Frecce  guida    SPAZIO  frena    R  riposiziona    ESC  pausa"
@@ -77,6 +81,8 @@ func _ready() -> void:
 	status_label = label(meter, "ANDIAMO CON CALMA", 17, Color("eccb82"))
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.custom_minimum_size.x = 256
+	if "christmas_mode" in mission:
+		status_label.add_theme_font_size_override("font_size", 21)
 	var bottom := panel(base, Vector2(48, 878), Vector2(1320, 152))
 	dialogue_label = label(bottom, "Nonno: «Allacciamo le cinture e via!»", 28, Color("eccb82"))
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -372,6 +378,7 @@ func show_menu() -> void:
 	)
 	button("Le consegne di Gino", func(): race_requested.emit("level2_race"))
 	button("Missione 3 - L'autolavaggio di Apollo", func(): wash_requested.emit())
+	button("Missione 4 - Speciale Natale", func(): christmas_requested.emit())
 	var extras := HBoxContainer.new()
 	extras.add_theme_constant_override("separation", 16)
 	content.add_child(extras)
@@ -396,7 +403,8 @@ func show_wash_question(wrong: bool = false) -> void:
 	var prompt: String = entry.question
 	if wrong:
 		prompt += "\nNon importa, rileggi con calma e riprova!"
-	clear_card("Indovinello - " + str(entry.item), prompt)
+	var children := ["Calimero", "Svelto", "Lindo", "Marsiglia"]
+	clear_card("Indovinello di " + children[mission.stage], "Per ottenere: %s\n%s" % [entry.item, prompt])
 	for i in entry.choices.size():
 		var choice: int = i
 		var answer_button := button(str(entry.choices[i]), func(): get_parent().answer_wash(choice))
@@ -421,26 +429,32 @@ func show_wash_church_arrival() -> void:
 
 func show_wash_activity() -> void:
 	var texts := [
-		["Sapone", "Nipotina: Prepariamo tanta schiuma con il sapone!", "Prepara la schiuma"],
-		["Spugna", "Nonno: Passiamo delicatamente la spugna su Apollo.", "Passa la spugna"],
-		["Acqua", "Nipotina: Sciacquiamo la schiuma con l'acqua del secchio!", "Sciacqua Apollo"],
-		["Asciugamano", "Nonno: Ora asciughiamolo per farlo brillare!", "Asciuga Apollo"],
+		["Sapone", "Passa sulle zone segnate per insaponare Apollo.", "Insapona una zona"],
+		["Spugna", "Strofina le macchie con la spugna.", "Strofina una zona"],
+		["Acqua", "Passa sulle zone insaponate per risciacquarle.", "Sciacqua una zona"],
+		["Asciugamano", "Asciuga le gocce per far brillare Apollo.", "Asciuga una zona"],
 	]
 	var main: Node = get_parent()
 	var step: Array = texts[main.wash_step]
-	var description: String = step[1]
-	var action: String = step[2]
+	var completed: int = main.wash_done.count(true)
+	var instructions: String = step[1] + "\nTocca o trascina il dito sulle zone luminose."
 	if main.wash_step == 1:
-		var remaining: int = main.wash_visual.spots_remaining()
-		description = "Tocca le macchie su Apollo o usa il pulsante. Macchie pulite: %d / 5" % (5 - remaining)
-		action = "Pulisci una macchia"
-	clear_card("All'autolavaggio - " + step[0], description)
-	button(action, func(): main.advance_wash())
+		for line: Dictionary in main.dialogue.lines.wash_scrub:
+			instructions += "\n" + main.dialogue.format_line(line)
+	clear_card(step[0], instructions)
+	(content.get_child(0) as Label).text = "LAVAGGIO DI APOLLO  ·  %d / 4" % (main.wash_step + 1)
+	label(content, "ZONE  %d / 5" % completed, 24, Color("bde5df"))
+	var progress := ProgressBar.new()
+	progress.max_value = 5
+	progress.value = completed
+	progress.show_percentage = false
+	progress.custom_minimum_size.y = 18
+	content.add_child(progress)
+	button(step[2], func(): main.advance_wash())
 	button("Menu principale", func(): menu_requested.emit())
 	park_layout()
 	set_gameplay_visible(false)
-	if main.wash_step == 1:
-		show_wash_targets()
+	show_wash_targets()
 
 ## Bersagli sovrapposti alle macchie 3D; il pulsante nel pannello resta disponibile per il controller.
 func show_wash_targets() -> void:
@@ -452,37 +466,64 @@ func show_wash_targets() -> void:
 	overlay.add_child(wash_targets)
 	for i in main.wash_visual.dirt.get_child_count():
 		var spot: Node3D = main.wash_visual.dirt.get_child(i)
-		if not spot.visible or main.park_camera.is_position_behind(spot.global_position):
+		if main.wash_done[i] or main.park_camera.is_position_behind(spot.global_position):
 			continue
-		var target := Button.new()
+		var target := Control.new()
+		target.set_script(load("res://scripts/ui/wash_target.gd"))
+		target.stage = main.wash_step
 		target.name = "Macchia%d" % (i + 1)
 		target.set_meta("spot_index", i)
-		target.text = str(i + 1)
-		target.tooltip_text = "Pulisci questa macchia"
-		target.focus_mode = Control.FOCUS_NONE
-		target.size = Vector2(64, 64)
+		target.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		target.size = Vector2(88, 88)
 		var screen: Vector2 = main.park_camera.unproject_position(spot.global_position)
 		target.position = overlay.get_global_transform_with_canvas().affine_inverse() * screen - target.size * 0.5
-		target.add_theme_font_size_override("font_size", 24)
-		paint_button(target, Color("db963e"))
 		wash_targets.add_child(target)
-		var index: int = i
-		target.pressed.connect(func(): main.scrub_wash(index))
-		# I tocchi sono eventi distinti: non dipendiamo dalla sola emulazione del mouse.
-		target.gui_input.connect(func(event: InputEvent):
-			if event is InputEventScreenTouch and event.pressed:
-				target.accept_event()
-				main.scrub_wash(index)
-		)
+
+func _input(event: InputEvent) -> void:
+	if not is_instance_valid(wash_targets) or not overlay.visible:
+		wash_finger = -1
+		wash_mouse_down = false
+		return
+	var main: Node = get_parent()
+	var point := Vector2.ZERO
+	var moving := false
+	if event is InputEventScreenTouch:
+		if event.pressed and wash_finger == -1:
+			wash_finger = event.index
+			wash_gesture_step = main.wash_step
+			point = event.position
+			moving = true
+		elif not event.pressed and event.index == wash_finger:
+			wash_finger = -1
+	elif event is InputEventScreenDrag and event.index == wash_finger:
+		point = event.position
+		moving = true
+	elif not Controls.touch_mode and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		wash_mouse_down = event.pressed
+		if event.pressed:
+			wash_gesture_step = main.wash_step
+			point = event.position
+			moving = true
+	elif not Controls.touch_mode and event is InputEventMouseMotion and wash_mouse_down:
+		point = event.position
+		moving = true
+	if not moving or wash_gesture_step != main.wash_step:
+		return
+	var local_point: Vector2 = overlay.get_global_transform_with_canvas().affine_inverse() * point
+	for target: Control in wash_targets.get_children():
+		if target.visible and local_point.distance_to(target.position + target.size * 0.5) <= 50.0:
+			main.wash_area(int(target.get_meta("spot_index")))
+			get_viewport().set_input_as_handled()
+			return
 
 ## Mantiene i bersagli sulle macchie anche se la finestra cambia dimensione.
 func update_wash_target_positions() -> void:
 	var main: Node = get_parent()
 	if not is_instance_valid(main.wash_visual) or not is_instance_valid(main.park_camera):
 		return
-	for target: Button in wash_targets.get_children():
+	for target: Control in wash_targets.get_children():
 		var spot: Node3D = main.wash_visual.dirt.get_child(int(target.get_meta("spot_index")))
-		target.visible = spot.visible and not main.park_camera.is_position_behind(spot.global_position)
+		target.visible = not main.park_camera.is_position_behind(spot.global_position)
 		if target.visible:
 			var screen: Vector2 = main.park_camera.unproject_position(spot.global_position)
 			target.position = overlay.get_global_transform_with_canvas().affine_inverse() * screen - target.size * 0.5
@@ -523,11 +564,12 @@ func show_collection() -> void:
 	label(content, ("★ " if "wallet" in gained else "☆ ") + "Portafoglio salvato    " + ("★ " if "all_money" in gained else "☆ ") + "Nemmeno un centesimo perso", 23)
 	label(content, ("★ " if "gino_helper" in gained else "☆ ") + "Aiutante di Gino    " + ("★ " if "gino_express" in gained else "☆ ") + "Consegna lampo", 23)
 	label(content, ("\u2605 " if "apollo_splendente" in gained else "\u2606 ") + "Apollo Splendente", 23)
+	label(content, ("\u2605 " if "natale" in gained else "\u2606 ") + "Aiutante di Babbo Natale", 23)
 	button("Menu principale", show_menu)
 
 func show_story_dialogue() -> void:
 	var storyteller: Node = get_parent().dialogue
-	clear_card("L'autolavaggio di Apollo" if get_parent().selected_wash else ("Le consegne di Gino" if get_parent().selected_race != "" else ("Il Parcheggio Perfetto" if get_parent().selected_story == "parking" else "Missione Scuola")), storyteller.current_text)
+	clear_card("Speciale Natale" if get_parent().selected_christmas else ("L'autolavaggio di Apollo" if get_parent().selected_wash else ("Le consegne di Gino" if get_parent().selected_race != "" else ("Il Parcheggio Perfetto" if get_parent().selected_story == "parking" else "Missione Scuola"))), storyteller.current_text)
 	# Una riga di comandi evita che i pulsanti occupino metà dell'illustrazione.
 	(content.get_child(1) as Label).hide()
 	var actions := HBoxContainer.new()
@@ -536,7 +578,7 @@ func show_story_dialogue() -> void:
 	dialogue_progress = label(actions, "%d / %d" % [storyteller.index+1, storyteller.sequence.size()], 18, Color("c1dcdb"))
 	dialogue_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dialogue_progress.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	dialogue_advance_button = button("Si parte!" if get_parent().story_state in ["intro", "wash_intro"] and storyteller.index == storyteller.sequence.size()-1 else "Avanti", func(): dialogue_requested.emit(), actions)
+	dialogue_advance_button = button("Si parte!" if get_parent().story_state in ["intro", "wash_intro", "christmas_intro"] and storyteller.index == storyteller.sequence.size()-1 else "Avanti", func(): dialogue_requested.emit(), actions)
 	var menu_button := button("Menu principale", func(): menu_requested.emit(), actions)
 	for action: Button in [dialogue_advance_button, menu_button]:
 		action.custom_minimum_size = Vector2(200 if action == dialogue_advance_button else 235, 76 if Controls.touch_mode else 54)
@@ -558,7 +600,7 @@ func show_story_dialogue() -> void:
 		overlay.color.a = 0.0
 	else:
 		park_layout()
-		if get_parent().selected_wash:
+		if get_parent().selected_wash or get_parent().selected_christmas:
 			set_gameplay_visible(false)
 	dialogue_view_toggle.text = "Nascondi testo"
 	dialogue_view_toggle.show()
@@ -714,6 +756,11 @@ func show_delivery_result(stars: int, delivered: int, total: int, seconds: float
 	button("Menu principale", func(): menu_requested.emit())
 	show_save_warning()
 
+func show_christmas_completed() -> void:
+	clear_card("BUON NATALE, APOLLO!", "Avete ritrovato i regali e la polvere di stelle: Babbo Natale può ripartire per le sue consegne!")
+	button("Un altro giro di Natale!", func(): restart_requested.emit())
+	button("Menu principale", func(): menu_requested.emit())
+
 func show_completed() -> void:
 	clear_card("ESPLORAZIONE COMPLETATA!" if mission.route_mode else "GIRO COMPLETATO!", "Bravo pilota! Apollo è pronto per la prossima avventura.\nHai superato tutte le tappe e parcheggiato con cura.")
 	button("Un altro giro!", func(): restart_requested.emit())
@@ -735,7 +782,10 @@ func _process(delta: float) -> void:
 	speed_label.text = "%d km/h" % roundi(absf(vehicle.speed) * 3.6)
 	var boosting: bool = vehicle.effects.is_boosting()
 	speed_lines.intensity = 1.0 if boosting else (0.3 if vehicle.effects.draft_time > 0.0 else 0.0)
-	if "wash_mode" in mission:
+	if "christmas_mode" in mission:
+		mission_label.text = "SPECIALE NATALE"
+		status_label.text = "MANCANO\nPACCHI %d  ·  STELLE %d" % [mission.presents_total - mission.presents_collected, mission.stardust_total - mission.stardust_collected]
+	elif "wash_mode" in mission:
 		status_label.text = "OGGETTI  -  %d / %d" % [mission.collected.size(), mission.items.size()]
 		mission_label.text = "L'AUTOLAVAGGIO DI APOLLO"
 	elif "delivery_mode" in mission:
@@ -755,7 +805,19 @@ func _process(delta: float) -> void:
 	else:
 		mission_label.text = "VOLPIANO  ·  %d / %d" % [mission.stage + 1, mission.points.size()] if mission.route_mode else "PROVA DI GUIDA  ·  %d / 4" % mini(mission.stage + 1, 4)
 	guidance_label.text = mission.instructions()
-	if mission.story_mode or "wash_mode" in mission:
+	if "christmas_mode" in mission:
+		var next: int = mission.next_pickup_index()
+		var talker: Node = get_parent().dialogue
+		if is_instance_valid(talker) and not talker.drive_text.is_empty():
+			dialogue_label.text = talker.drive_text
+		elif next < 0:
+			dialogue_label.text = "Tutti raccolti! Babbo Natale vi aspetta a casa."
+		else:
+			var object_name := "un pacco" if mission.pickups[next].get_meta("present") else "una stella"
+			dialogue_label.text = "Segui le frecce: il prossimo oggetto è %s." % object_name
+	elif "wash_mode" in mission and not get_parent().dialogue.drive_text.is_empty():
+		dialogue_label.text = get_parent().dialogue.drive_text
+	elif mission.story_mode or "wash_mode" in mission:
 		dialogue_label.text = get_parent().dialogue.current_text if is_instance_valid(get_parent().dialogue) else ""
 	elif "delivery_mode" in mission:
 		var talker: Node = get_parent().dialogue

@@ -2,6 +2,7 @@ extends Node3D
 ## Circuito fittizio di collaudo. Non contiene dati geografici o indirizzi.
 const G = preload("res://scripts/utilities/geometry.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
+const DestinationBeacon = preload("res://scripts/gameplay/destination_beacon.gd")
 const TownStyle = preload("res://scripts/environment/town_style.gd")
 const Meshes = preload("res://scripts/utilities/meshes.gd")
 var wash_mode := false
@@ -143,19 +144,12 @@ func build_wash_landmark() -> void:
 	G.sphere(station, Vector3(1.65, 2.3, 0.0), 0.2, Color("e6f8ff"))
 	G.sphere(station, Vector3(1.65, 2.0, 1.0), 0.24, Color("e6f8ff"))
 
-## Un segnale dorato indica sempre la prossima sosta; l'ultima e' il primo arco.
+## Un fascio luminoso indica sempre la prossima sosta; l'ultima e' il primo arco.
 func build_wash_marker() -> void:
 	wash_marker = Node3D.new()
 	wash_marker.name = "ProssimaTappa"
 	add_child(wash_marker)
-	var orb := G.sphere(wash_marker, Vector3(0, 7.0, 0), 0.75, Color("ffcf4c"))
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Color("ffcf4c")
-	glow.emission_enabled = true
-	glow.emission = Color("eeb436")
-	glow.emission_energy_multiplier = 0.8
-	orb.material_override = glow
-	G.cylinder(wash_marker, Vector3(0, 6.15, 0), 0.10, 0.7, Color("ffcf4c"))
+	DestinationBeacon.add_to(wash_marker)
 	set_wash_stage(0)
 
 func set_wash_stage(stage: int) -> void:

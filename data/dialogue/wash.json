@@ -1,22 +1,112 @@
 {
   "wash_intro": [
-    {"speaker": "granddaughter", "text": "Nonno, guarda! Apollo ha ancora tutte quelle macchie di pomodoro."},
-    {"speaker": "grandfather", "text": "Hai ragione! Dopo aver aiutato Gino, il nostro amico merita una bella lavata."},
-    {"speaker": "granddaughter", "text": "Ci serviranno sapone, spugna, un secchio d'acqua e un asciugamano."},
-    {"speaker": "grandfather", "text": "Li troveremo lungo la strada, risolvendo insieme piccoli indovinelli. Nessuna fretta!"},
-    {"speaker": "granddaughter", "text": "Partiamo da Via Trento e arriviamo vicino alla chiesa di Volpiano!"},
-    {"speaker": "grandfather", "text": "Cinture allacciate? Andiamo, Apollo!"}
+    {
+      "speaker": "grandfather",
+      "text": "Oh no! Mi si ? rotta la cassetta di pomodori che avevo messo sopra Apollo. Ora ? tutto sporco!"
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Nonno, allora portiamolo a lavare! Prendi in garage la spugna, il sapone, il secchio e l'asciugamano e andiamo a lavarlo."
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Oh no! I quattro figli di Ava mi hanno preso tutte le cose per lavare Apollo!"
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Sono sempre dei monelli! Per ridarcele vorranno farci rispondere a degli indovinelli, come al solito."
+    }
   ],
-  "wash_drive_0": {"speaker": "granddaughter", "text": "Prima tappa: il sapone! Seguiamo il segnale dorato."},
-  "wash_drive_1": {"speaker": "grandfather", "text": "Sapone preso! Ora ci serve la spugna."},
-  "wash_drive_2": {"speaker": "granddaughter", "text": "Che morbida questa spugna! Adesso cerchiamo il secchio d'acqua."},
-  "wash_drive_3": {"speaker": "grandfather", "text": "Il secchio è pieno. Manca solo l'asciugamano!"},
-  "wash_drive_4": {"speaker": "granddaughter", "text": "Abbiamo tutto! Andiamo verso la chiesa a lavare Apollo."},
+  "wash_drive_0": {
+    "speaker": "granddaughter",
+    "text": "Prima tappa: il sapone! Seguiamo il fascio di luce."
+  },
+  "wash_drive_1": {
+    "speaker": "grandfather",
+    "text": "Sapone preso! Ora ci serve la spugna."
+  },
+  "wash_drive_2": {
+    "speaker": "granddaughter",
+    "text": "Che morbida questa spugna! Adesso cerchiamo il secchio d'acqua."
+  },
+  "wash_drive_3": {
+    "speaker": "grandfather",
+    "text": "Il secchio è pieno. Manca solo l'asciugamano!"
+  },
+  "wash_drive_4": {
+    "speaker": "granddaughter",
+    "text": "Abbiamo tutto! Andiamo verso la chiesa a lavare Apollo."
+  },
   "wash_ending": [
-    {"speaker": "granddaughter", "text": "Guarda, nonno! Apollo brilla come una stella!"},
-    {"speaker": "grandfather", "text": "Sapone, spugna, acqua e asciugamano: che bella squadra!"},
-    {"speaker": "granddaughter", "text": "E risolvere gli indovinelli per trovare tutto è stato divertente!"},
-    {"speaker": "grandfather", "text": "Eccoci vicino alla chiesa di Volpiano. Che bel viaggio insieme."},
-    {"speaker": "granddaughter", "text": "Grazie, Apollo! Pronto per una nuova avventura?"}
+    {
+      "speaker": "granddaughter",
+      "text": "Guarda, nonno! Apollo brilla come una stella!"
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Sapone, spugna, acqua e asciugamano: che bella squadra!"
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "E risolvere gli indovinelli per trovare tutto è stato divertente!"
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Eccoci vicino alla chiesa di Volpiano. Che bel viaggio insieme."
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Grazie, Apollo! Pronto per una nuova avventura?"
+    }
+  ],
+  "wash_chat_1_0": {
+    "speaker": "grandfather",
+    "text": "Brava, Ludo! Hai risposto bene. Io pensavo che la risposta fosse pianoforte."
+  },
+  "wash_chat_1_1": {
+    "speaker": "granddaughter",
+    "text": "Ma nonno, non era neanche tra le opzioni!"
+  },
+  "wash_chat_2_0": {
+    "speaker": "granddaughter",
+    "text": "S???! Abbiamo anche la spugna!"
+  },
+  "wash_chat_2_1": {
+    "speaker": "grandfather",
+    "text": "Bene, volevo proprio lavarmi la testa!"
+  },
+  "wash_chat_2_2": {
+    "speaker": "granddaughter",
+    "text": "Nonno, non ? per te, ? per Apollo!"
+  },
+  "wash_chat_3_0": {
+    "speaker": "granddaughter",
+    "text": "Bene, nonno, ci mancano poche cose!"
+  },
+  "wash_chat_3_1": {
+    "speaker": "grandfather",
+    "text": "Dai, che quando torniamo ci facciamo una pasta al sugo!"
+  },
+  "wash_chat_3_2": {
+    "speaker": "granddaughter",
+    "text": "Nonno, non pensare a mangiare! Per il momento abbiamo solo Apollo al sugo!"
+  },
+  "wash_chat_4_0": {
+    "speaker": "granddaughter",
+    "text": "Siamo stati veloci!"
+  },
+  "wash_chat_4_1": {
+    "speaker": "grandfather",
+    "text": "Certo, Apollo non ce la faceva pi? a stare sporco!"
+  },
+  "wash_scrub": [
+    {
+      "speaker": "grandfather",
+      "text": "Strofina, che Apollo deve tornare rosso splendente!"
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Bianco, nonno! Bianco!"
+    }
   ]
 }

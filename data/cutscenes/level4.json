@@ -1,0 +1,156 @@
+{
+  "level4_intro": {
+    "title": "Speciale Natale · Una notte magica",
+    "mode": "lines",
+    "dialogue": "christmas_intro",
+    "lines": 7,
+    "shots": [
+      {
+        "id": "grimi_il_dispetto",
+        "image": "res://assets/cutscenes/level4-06-grimi.png",
+        "from_line": 0,
+        "anchor": "apollo",
+        "fov": 55,
+        "duration": 10,
+        "from": [
+          7,
+          6,
+          -7
+        ],
+        "to": [
+          6,
+          5,
+          -6
+        ],
+        "look": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "atterraggio_in_giardino",
+        "image": "res://assets/cutscenes/level4-07-atterraggio.png",
+        "from_line": 1,
+        "anchor": "apollo",
+        "fov": 55,
+        "duration": 10,
+        "from": [
+          7,
+          6,
+          -7
+        ],
+        "to": [
+          6,
+          5,
+          -6
+        ],
+        "look": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "svegliamo_apollo",
+        "image": "res://assets/cutscenes/level4-09-risveglio.png",
+        "from_line": 4,
+        "anchor": "apollo",
+        "fov": 55,
+        "duration": 10,
+        "from": [
+          7,
+          6,
+          -7
+        ],
+        "to": [
+          6,
+          5,
+          -6
+        ],
+        "look": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "si_parte",
+        "image": "res://assets/cutscenes/level4-11-partenza.png",
+        "from_line": 6,
+        "anchor": "apollo",
+        "fov": 55,
+        "duration": 10,
+        "from": [
+          7,
+          6,
+          -7
+        ],
+        "to": [
+          6,
+          5,
+          -6
+        ],
+        "look": [
+          0,
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "level4_outro": {
+    "title": "Speciale Natale · Il ritorno a casa",
+    "mode": "lines",
+    "dialogue": "christmas_ending",
+    "lines": 3,
+    "shots": [
+      {
+        "id": "babbo_ci_aspetta",
+        "image": "res://assets/cutscenes/level4-08-ritorno.png",
+        "from_line": 0,
+        "anchor": "apollo",
+        "fov": 55,
+        "duration": 10,
+        "from": [
+          7,
+          6,
+          -7
+        ],
+        "to": [
+          6,
+          5,
+          -6
+        ],
+        "look": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "il_panettone",
+        "image": "res://assets/cutscenes/level4-10-panettone.png",
+        "from_line": 1,
+        "anchor": "apollo",
+        "fov": 55,
+        "duration": 10,
+        "from": [
+          7,
+          6,
+          -7
+        ],
+        "to": [
+          6,
+          5,
+          -6
+        ],
+        "look": [
+          0,
+          1,
+          0
+        ]
+      }
+    ]
+  }
+}

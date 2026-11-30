@@ -29,3 +29,7 @@
 Non sono presenti dipendenze a pagamento, pubblicità, telemetria o account online. I link in questo documento servono allo sviluppo; il gioco non effettua richieste di rete.
 
 - **Cutscene del livello 3 (28 novembre 2026):** due illustrazioni originali generate con lo strumento integrato OpenAI `image_gen`, a partire dalle illustrazioni gia' presenti del furgone, del nonno e di Ludovica. La chiesa e' una rappresentazione stilizzata; le fotografie originali non sono incluse. Dettagli in `assets/cutscenes/LEVEL3_GENERATION.md`.
+
+## Speciale Natale - cutscene
+
+`assets/cutscenes/level4-01-incontro.png`, `level4-02-viaggio.png` e `level4-03-regalo.png`: illustrazioni generate per il progetto con OpenAI image generation, usando le cutscene esistenti di Apollo come riferimenti visivi.

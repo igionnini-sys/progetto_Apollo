@@ -10,6 +10,9 @@ const VolpianoWorld = preload("res://scripts/environment/volpiano_world.gd")
 const RouteMission = preload("res://scripts/gameplay/route_mission.gd")
 const ParkMission = preload("res://scripts/gameplay/park_mission.gd")
 const WashVisual = preload("res://scripts/gameplay/wash_visual.gd")
+const ChristmasMission = preload("res://scripts/gameplay/christmas_mission.gd")
+const ChristmasEnvironment = preload("res://scripts/environment/christmas_environment.gd")
+const ChristmasVehicle = preload("res://scripts/vehicles/christmas_vehicle.gd")
 const WashMission = preload("res://scripts/gameplay/wash_mission.gd")
 const DeliveryMission = preload("res://scripts/gameplay/delivery_mission.gd")
 const GinoModel = preload("res://scripts/vehicles/gino_fiorino.gd")
@@ -29,8 +32,11 @@ var environment: Environment
 var garage_camera: Camera3D
 var garage_active: bool = false
 var garage_display: Node3D
+var selected_christmas: bool = false
+var christmas_environment: Node3D
 var selected_wash: bool = false
 var wash_step: int = 0
+var wash_done: Array[bool] = [false, false, false, false, false]
 var wash_arrival_visible: bool = false
 var wash_visual: Node3D
 var wash_start_transform: Transform3D
@@ -61,7 +67,7 @@ var intro: CanvasLayer
 var intro_for_tests: bool = false
 
 func _ready() -> void:
-	if selected_wash:
+	if selected_wash or selected_christmas:
 		use_volpiano = true
 	save_store = SaveStore.session(get_tree())
 	Controls.setup()
@@ -69,6 +75,8 @@ func _ready() -> void:
 	world = Node3D.new()
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
 	world.set_script(VolpianoWorld if use_volpiano else World)
+	if selected_christmas:
+		world.christmas_mode = true
 	if selected_wash:
 		world.wash_mode = true
 	if use_volpiano:
@@ -90,6 +98,8 @@ func _ready() -> void:
 			var along := Vector3(float(route[1][0]) - float(route[0][0]), 0.0, float(route[1][1]) - float(route[0][1])).normalized()
 			vehicle.position -= along.cross(Vector3.UP) * 1.3
 	add_child(vehicle)
+	if selected_christmas:
+		vehicle.add_child(ChristmasVehicle.new())
 	if selected_wash:
 		wash_start_transform = vehicle.spawn_transform
 	if selected_race != "":
@@ -105,6 +115,8 @@ func _ready() -> void:
 	mission.process_mode = Node.PROCESS_MODE_PAUSABLE
 	mission.name = "ProvaGuida"
 	mission.set_script(ParkMission if selected_park != "" else (RouteMission if use_volpiano else PracticeMission))
+	if selected_christmas:
+		mission.set_script(ChristmasMission)
 	if selected_wash:
 		mission.set_script(WashMission)
 	if selected_story != "":
@@ -119,6 +131,11 @@ func _ready() -> void:
 		mission.set_script(DeliveryMission)
 	mission.vehicle = vehicle
 	mission.points = world.checkpoints.duplicate()
+	if selected_christmas:
+		var join_node: String = str(world.christmas_route_data.outbound[0])
+		mission.configure_route(world.spawn, world.christmas_outbound_count, world.point(world.data.nodes[join_node]))
+		world.get_node("FrecceRotta").hide()
+		world.get_node("Arrivo").hide()
 	if selected_wash:
 		mission.points = world.wash_points.duplicate()
 		mission.configure_stops(world.wash_data.stops)
@@ -134,6 +151,14 @@ func _ready() -> void:
 	if use_volpiano and world.home != null:
 		mission.departure_points = 1
 	add_child(mission)
+	if selected_christmas:
+		christmas_environment = ChristmasEnvironment.new()
+		christmas_environment.world = world
+		christmas_environment.vehicle = vehicle
+		christmas_environment.route.append(world.spawn)
+		for i in mission.points.size():
+			christmas_environment.route.append(mission.points[i])
+		world.add_child(christmas_environment)
 	hud = CanvasLayer.new()
 	hud.set_script(Hud)
 	hud.vehicle = vehicle
@@ -141,7 +166,10 @@ func _ready() -> void:
 	add_child(hud)
 	audio = Node.new()
 	audio.set_script(Audio)
-	if selected_wash:
+	if selected_christmas:
+		audio.music_path = Audio.MISSION_FOUR_MUSIC_PATH
+		audio.ending_music_path = Audio.MISSION_FOUR_ENDING_MUSIC_PATH
+	elif selected_wash:
 		audio.music_path = Audio.MISSION_THREE_MUSIC_PATH
 	elif selected_race != "":
 		audio.music_path = Audio.MISSION_TWO_MUSIC_PATH
@@ -157,7 +185,7 @@ func _ready() -> void:
 	cutscene.set_script(CutscenePlayer)
 	add_child(cutscene)
 	dialogue.line_changed.connect(func():
-		if story_state in ["intro", "ending", "delivery_ending", "wash_intro", "wash_ending"]:
+		if story_state in ["intro", "ending", "delivery_ending", "wash_intro", "wash_ending", "christmas_intro", "christmas_ending"]:
 			cutscene.show_line(dialogue.index)
 			hud.show_story_dialogue()
 	)
@@ -169,6 +197,20 @@ func _ready() -> void:
 	hud.story_requested.connect(visit_story)
 	hud.race_requested.connect(visit_race)
 	hud.wash_requested.connect(visit_wash)
+	hud.christmas_requested.connect(visit_christmas)
+	if selected_christmas:
+		mission.collected_item.connect(func(is_present: bool, halfway: bool):
+			audio.coin()
+			var lines: Array = []
+			if is_present:
+				lines.append("christmas_gift_%d" % (1 + (mission.presents_collected - 1) % 6))
+				if mission.presents_collected == 2:
+					lines.append_array(["christmas_open_gift", "christmas_not_yours"])
+				if mission.presents_total - mission.presents_collected == 3:
+					lines.append_array(["christmas_hungry", "christmas_almost_done"])
+			if halfway:
+				lines.append_array(["christmas_halfway", "christmas_panettone"])
+			dialogue.queue_drive_lines(lines))
 	if selected_wash:
 		mission.changed.connect(func(): world.set_wash_stage(mission.stage))
 		mission.question_ready.connect(show_wash_question)
@@ -223,7 +265,7 @@ func _ready() -> void:
 		)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Scelta una storia o una gita dal menu: si parte subito, senza un secondo menu.
-	if "--smoke-test" in OS.get_cmdline_user_args() or selected_story != "" or selected_park != "" or selected_race != "" or selected_wash:
+	if "--smoke-test" in OS.get_cmdline_user_args() or selected_story != "" or selected_park != "" or selected_race != "" or selected_wash or selected_christmas:
 		start()
 	else:
 		get_tree().paused = true
@@ -244,6 +286,9 @@ func visit_park(id: String) -> void:
 func visit_race(id: String) -> void:
 	change_environment(true, "", "", id)
 
+func visit_christmas() -> void:
+	change_environment(true, "", "", "", false, true)
+
 func visit_wash() -> void:
 	change_environment(true, "", "", "", true)
 
@@ -252,7 +297,7 @@ func visit_story(id: String) -> void:
 		return
 	change_environment(true, "", id)
 
-func change_environment(volpiano: bool, park: String = "", story: String = "", race: String = "", wash: bool = false) -> void:
+func change_environment(volpiano: bool, park: String = "", story: String = "", race: String = "", wash: bool = false, christmas: bool = false) -> void:
 	get_tree().paused = false
 	var next: Node3D = load("res://scenes/main/main.tscn").instantiate()
 	next.use_volpiano = volpiano
@@ -260,6 +305,7 @@ func change_environment(volpiano: bool, park: String = "", story: String = "", r
 	next.selected_story = story
 	next.selected_race = race
 	next.selected_wash = wash
+	next.selected_christmas = christmas
 	get_tree().root.add_child(next)
 	queue_free()
 
@@ -267,13 +313,18 @@ func lighting() -> void:
 	var created := Atmosphere.create(self, use_volpiano)
 	environment = created.environment
 	sun = created.sun
+	if selected_christmas:
+		var sky: ShaderMaterial = environment.sky.sky_material
+		sky.set_shader_parameter("top_color", Color("101b3d"))
+		sky.set_shader_parameter("horizon_color", Color("364a70"))
+		sky.set_shader_parameter("ground_color", Color("28364a"))
+		environment.fog_light_color = Color("354560")
+		environment.ambient_light_energy = 0.48
+		sun.light_color = Color("a9c8ff")
+		sun.light_energy = 0.55
 
 func start() -> void:
 	close_garage()
-	if is_instance_valid(wash_visual):
-		wash_visual.hide()
-		wash_visual.queue_free()
-		wash_visual = null
 	audio.set_music_context("drive")
 	search_open = false
 	park_found = false
@@ -295,6 +346,7 @@ func start() -> void:
 	mission.restart()
 	mission.active = true
 	wash_step = 0
+	wash_done.fill(false)
 	wash_arrival_visible = false
 	if selected_race != "":
 		vehicle.enabled = false
@@ -308,10 +360,22 @@ func start() -> void:
 			play_cutscene("level2_intro")
 	hud.elapsed = 0.0
 	hud.overlay.hide()
+	if selected_christmas:
+		vehicle.lights_on = true
+		mission.active = false
+		vehicle.enabled = false
+		get_tree().paused = true
+		story_state = "christmas_intro"
+		dialogue.reset()
+		play_cutscene("level4_intro")
+		dialogue.begin("christmas_intro")
 	if selected_wash:
-		wash_visual = Node3D.new()
-		wash_visual.set_script(WashVisual)
-		vehicle.add_child(wash_visual)
+		world.get_node("FrecceRotta").show()
+		if not is_instance_valid(wash_visual):
+			wash_visual = WashVisual.new()
+			vehicle.add_child(wash_visual)
+		wash_visual.set_stage(0)
+		wash_visual.supplies.hide()
 		mission.active = false
 		vehicle.enabled = false
 		get_tree().paused = true
@@ -368,6 +432,21 @@ func show_cabin() -> void:
 	park_camera.current = true
 
 func dialogue_finished() -> void:
+	if selected_christmas and story_state == "christmas_intro":
+		mission.santa.hide()
+		story_state = "driving"
+		end_cutscene()
+		vehicle.enabled = true
+		mission.active = true
+		get_tree().paused = false
+		hud.overlay.hide()
+		return
+	if selected_christmas and story_state == "christmas_ending":
+		story_state = "complete"
+		end_cutscene()
+		audio.set_music_context("menu")
+		hud.show_christmas_completed()
+		return
 	if selected_wash and story_state == "wash_intro":
 		story_state = "driving"
 		end_cutscene()
@@ -425,7 +504,7 @@ func resume_game() -> void:
 		return
 	audio.set_music_context("drive")
 	in_menu = false
-	if selected_story != "" or selected_wash or selected_race != "":
+	if selected_story != "" or selected_wash or selected_race != "" or selected_christmas:
 		story_state = "driving"
 	if selected_wash and mission.waiting:
 		# Si torna al pannello aperto prima della pausa: indovinello, chiesa o lavaggio.
@@ -447,7 +526,7 @@ func toggle_pause() -> void:
 		if resume_ok:
 			resume_game()
 		return
-	if mission.finished or (selected_wash and story_state == "wash_intro") or ((selected_story != "" or selected_race != "") and story_state == "intro") or (selected_story != "" and story_state != "driving"):
+	if mission.finished or (selected_christmas and story_state != "driving") or (selected_wash and story_state == "wash_intro") or ((selected_story != "" or selected_race != "") and story_state == "intro") or (selected_story != "" and story_state != "driving"):
 		return
 	menu()
 
@@ -460,7 +539,8 @@ func menu() -> void:
 	resume_ok = started and not in_menu and not mission.finished and not search_open \
 		and (selected_story == "" or story_state == "driving") \
 		and (selected_race == "" or story_state == "driving") \
-		and (not selected_wash or story_state != "wash_intro")
+		and (not selected_wash or story_state != "wash_intro") \
+		and (not selected_christmas or story_state == "driving")
 	story_state = "menu"
 	search_open = false
 	in_menu = true
@@ -478,6 +558,12 @@ func answer_wash(index: int) -> void:
 		vehicle.spawn_transform = vehicle.global_transform
 		audio.chime()
 		say_wash_drive_line()
+		var keys: Array[String] = []
+		for i in 3:
+			var key := "wash_chat_%d_%d" % [mission.stage, i]
+			if dialogue.lines.has(key):
+				keys.append(key)
+		dialogue.queue_drive_lines(keys)
 		hud.show_wash_obtained()
 	else:
 		hud.show_wash_question(true)
@@ -494,9 +580,11 @@ func continue_wash_drive() -> void:
 func show_wash_activity() -> void:
 	world.wash_marker.hide()
 	world.get_node("Arrivo").hide()
+	world.get_node("FrecceRotta").hide()
 	vehicle.enabled = false
 	get_tree().paused = true
 	wash_step = 0
+	wash_done.fill(false)
 	align_for_wash()
 	var view := Camera3D.new()
 	add_child(view)
@@ -517,7 +605,7 @@ func begin_wash() -> void:
 		park_camera = null
 	# Le macchie sono gia' visibili durante la guida, dalla partenza.
 	wash_visual.set_stage(0)
-	wash_visual.supplies.show()
+	wash_visual.show_supplies(VolpianoWorld.PAINT_Y + 0.002)
 	show_wash_camera()
 	hud.show_wash_activity()
 
@@ -574,24 +662,31 @@ func show_wash_camera() -> void:
 	park_camera.current = true
 
 func scrub_wash(index: int) -> void:
-	if wash_step != 1 or not is_instance_valid(wash_visual):
+	if wash_step != 1:
 		return
-	if not wash_visual.scrub(index):
+	wash_area(index)
+
+func wash_area(index: int) -> void:
+	if wash_step < 0 or wash_step > 3 or index < 0 or index >= wash_done.size() or wash_done[index]:
 		return
+	wash_done[index] = true
+	wash_visual.wash_spot(wash_step, index)
 	audio.chime()
-	if wash_visual.spots_remaining() == 0:
-		advance_wash()
+	if not wash_done.has(false):
+		complete_wash_step()
 	else:
 		hud.show_wash_activity()
 
 func advance_wash() -> void:
-	# Il pulsante nel pannello e' un'alternativa ai bersagli sul furgone.
-	if wash_step == 1 and is_instance_valid(wash_visual) and wash_visual.spots_remaining() > 0:
-		for i in wash_visual.dirt.get_child_count():
-			if wash_visual.dirt.get_child(i).visible:
-				scrub_wash(i)
-				return
+	# Alternativa ai gesti per tastiera e controller.
+	for i in wash_done.size():
+		if not wash_done[i]:
+			wash_area(i)
+			return
+
+func complete_wash_step() -> void:
 	wash_step += 1
+	wash_done.fill(false)
 	if is_instance_valid(wash_visual):
 		wash_visual.set_stage(wash_step)
 	if wash_step >= 4:
@@ -602,10 +697,18 @@ func advance_wash() -> void:
 func finish() -> void:
 	vehicle.enabled = false
 	# Il brano conclusivo accompagna l'epilogo; il menu riprende dopo i dialoghi.
-	audio.set_music_context("ending" if selected_story != "" or selected_race != "" or selected_wash else "menu")
+	audio.set_music_context("ending" if selected_story != "" or selected_race != "" or selected_wash or selected_christmas else "menu")
 	audio.complete()
 	get_tree().paused = true
-	if selected_wash:
+	if selected_christmas:
+		mission.santa.show()
+		if not "natale" in save_store.achievements:
+			save_store.achievements.append("natale")
+		persist()
+		story_state = "christmas_ending"
+		play_cutscene("level4_outro")
+		dialogue.begin("christmas_ending")
+	elif selected_wash:
 		if not "apollo_splendente" in save_store.achievements:
 			save_store.achievements.append("apollo_splendente")
 		persist()
