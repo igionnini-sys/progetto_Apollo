@@ -32,6 +32,10 @@ static func walls() -> ShaderMaterial:
 static func roofs() -> ShaderMaterial:
 	return shader("roof.gdshader")
 
+## Segnaletica orizzontale consumata; per le istanze il colore arriva dall'istanza.
+static func road_paint(color: Color = Color.WHITE) -> ShaderMaterial:
+	return shader("road_paint.gdshader", {"paint_tint": color})
+
 static func foliage() -> ShaderMaterial:
 	return shader("foliage.gdshader")
 
@@ -56,6 +60,10 @@ static func instanced(kind: String) -> Material:
 		return shader("roller.gdshader")
 	if kind == "foliage":
 		return foliage()
+	if kind == "bark":
+		return shader("bark.gdshader")
+	if kind == "roadpaint":
+		return shader("road_paint.gdshader")
 	if kind == "shutter":
 		return shader("shutter.gdshader")
 	if kind == "window":

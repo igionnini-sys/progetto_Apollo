@@ -40,6 +40,14 @@ func tap_button(control: Control, index: int) -> void:
 		event.pressed = pressed
 		event.position = point
 		Input.parse_input_event(event)
+		if DisplayServer.get_name() == "headless":
+			# In headless i Button non ricevono l'emulazione mouse dal tocco.
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = pressed
+			click.position = point
+			click.global_position = point
+			Input.parse_input_event(click)
 		Input.flush_buffered_events()
 
 func run() -> void:
@@ -125,6 +133,9 @@ func run() -> void:
 	check(not main.hud.dialogue_view_toggle.visible and main.hud.card.visible, "Il menu non eredita il testo nascosto")
 	paused = false
 	main.free()
+	await process_frame
+	await process_frame
+	OS.delay_msec(100)
 	Controls.clear_touch()
 	print("ESITO TOUCH: %d errori" % failures)
 	quit(failures)

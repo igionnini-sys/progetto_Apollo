@@ -25,11 +25,11 @@ func run() -> void:
 	var main: Node3D = load("res://scenes/main/main.tscn").instantiate()
 	root.add_child(main)
 	valid = valid and main.park_rewards().size() == 2 and main.vehicle.max_speed == 10.0
-	main.visit_story("parking")
+	main.visit_story("school")
 	await process_frame
 	await process_frame
 	var next: Node3D = root.get_child(root.get_child_count() - 1)
-	valid = valid and next.selected_story == "parking" and next.vehicle.max_speed == 10.0
+	valid = valid and next.selected_story == "school" and next.vehicle.max_speed == 10.0
 	for child in root.get_children():
 		child.queue_free()
 	await process_frame
@@ -38,5 +38,5 @@ func run() -> void:
 	for suffix in ["", ".bak", ".tmp", ".corrupt"]:
 		if FileAccess.file_exists(store.path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(store.path + suffix))
-	print("RIAVVIO PROCESSO, PREMI E SFIDA: ", valid)
+	print("RIAVVIO PROCESSO, PREMI E MISSIONE: ", valid)
 	quit(0 if valid else 1)

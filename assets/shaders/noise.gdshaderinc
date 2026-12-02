@@ -29,3 +29,26 @@ float apollo_fbm(vec2 p) {
 vec3 apollo_to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
+
+// Distanza dal bordo delle celle di Voronoi (F2 - F1): vale 0 sulle giunzioni e cresce verso il centro.
+// Usata per reticoli di fessure ("pelle di coccodrillo") e per le zolle.
+float apollo_cell_edge(vec2 p) {
+	vec2 n = floor(p);
+	vec2 f = fract(p);
+	float d1 = 8.0;
+	float d2 = 8.0;
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 g = vec2(float(i), float(j));
+			vec2 o = vec2(apollo_hash(n + g), apollo_hash(n + g + 17.31));
+			float d = length(g + o - f);
+			if (d < d1) {
+				d2 = d1;
+				d1 = d;
+			} else if (d < d2) {
+				d2 = d;
+			}
+		}
+	}
+	return d2 - d1;
+}

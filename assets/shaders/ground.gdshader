@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
-// Prato cartoon con macchie, fiorellini vicini alla camera e campi coltivati lontani.
+// Prato naturale: macchie di colore a più scale, fili d'erba a grana fine vicino alla camera,
+// zone secche e calpestate, minuscole margherite e, lontano, campi coltivati con solchi.
 #include "res://assets/shaders/noise.gdshaderinc"
 
 uniform vec3 grass_light : source_color = vec3(0.53, 0.67, 0.40);
@@ -10,9 +11,11 @@ uniform bool fields = false;
 uniform float flowers = 1.0;
 
 varying vec3 world_pos;
+varying vec3 world_nrm;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 vec3 field_color(vec2 p) {
@@ -25,31 +28,70 @@ vec3 field_color(vec2 p) {
 	else if (pick < 0.45) c = vec3(0.55, 0.70, 0.30);
 	else if (pick < 0.6) c = vec3(0.62, 0.50, 0.36);
 	else if (pick < 0.8) c = vec3(0.46, 0.64, 0.30);
-	float rows = 0.5 + 0.5 * sin(q.x * 2.2);
-	return apollo_to_linear(c) * (0.9 + 0.1 * rows);
+	// Solchi paralleli con andamento diverso per ogni appezzamento.
+	float furrow_angle = apollo_hash(cell + 5.0) * 0.5;
+	float rows = 0.5 + 0.5 * sin((q.x * cos(furrow_angle) + q.y * sin(furrow_angle)) * 2.2);
+	float edge_x = min(fract(q.x / 70.0), 1.0 - fract(q.x / 70.0)) * 70.0;
+	float edge_y = min(fract(q.y / 38.0), 1.0 - fract(q.y / 38.0)) * 38.0;
+	float headland = 1.0 - smoothstep(0.0, 2.2, min(edge_x, edge_y));
+	vec3 base = apollo_to_linear(c) * (0.88 + 0.12 * rows);
+	return mix(base, base * vec3(0.82, 0.78, 0.66), headland * 0.5);
 }
 
 void fragment() {
-	vec2 p = world_pos.xz;
+	// Le siepi (facce verticali) usano coordinate orizzontali+quota, così le striature non si stirano.
+	vec2 p = world_nrm.y > 0.6 ? world_pos.xz : vec2(world_pos.x + world_pos.z, world_pos.y);
 	float distance_to_camera = length(CAMERA_POSITION_WORLD - world_pos);
+	float detail = 1.0 - smoothstep(22.0, 75.0, distance_to_camera);
+	float fine_fade = 1.0 - smoothstep(6.0, 34.0, distance_to_camera);
+
 	float large = apollo_fbm(p * 0.045);
 	vec3 c = mix(grass_dark, grass_light, smoothstep(0.28, 0.72, large));
+	// Chiazze medie: il prato non ha mai un colore uniforme.
+	float mid = apollo_fbm(p * 0.31 + 5.3);
+	c *= 0.84 + mid * 0.32;
 	c = mix(c, grass_dry, smoothstep(0.6, 0.8, apollo_fbm(p * 0.02 + 17.0)) * 0.45);
-	float detail = 1.0 - smoothstep(25.0, 70.0, distance_to_camera);
-	c *= mix(1.0, 0.9 + apollo_noise(p * 2.3) * 0.16, detail);
+	// Ciuffi più chiari e rade zolle gialle seccate dal sole.
+	float sun_burn = smoothstep(0.66, 0.84, apollo_fbm(p * 0.7 + 23.0));
+	c = mix(c, grass_dry * 0.92, sun_burn * 0.5 * detail);
+
+	// Terra battuta: macchie rade dove si cammina.
+	float soil = smoothstep(0.70, 0.82, apollo_fbm(p * 0.85 + 31.0)) * smoothstep(0.42, 0.66, apollo_noise(p * 0.07 + 3.0));
+	vec3 soil_color = apollo_to_linear(vec3(0.43, 0.35, 0.26));
+	c = mix(c, soil_color * (0.85 + apollo_noise(p * 9.0) * 0.3), soil * 0.7 * detail);
+
+	// Fili d'erba: due serie di striature incrociate e una grana più fitta.
+	float blade_a = apollo_noise(vec2(p.x * 38.0 + p.y * 9.0, p.y * 5.5));
+	float blade_b = apollo_noise(vec2(p.y * 33.0 - p.x * 7.0, p.x * 4.8) + 9.0);
+	float tips = apollo_noise(p * 82.0);
+	float blades = blade_a * 0.5 + blade_b * 0.5;
+	c *= mix(1.0, 0.82 + blades * 0.34 + (tips - 0.5) * 0.16, detail);
+	// Trifoglio e fogliame minuto più chiaro, a macchie.
+	float clover = smoothstep(0.62, 0.8, apollo_noise(p * 5.0 + 3.0)) * smoothstep(0.45, 0.7, apollo_noise(p * 0.5));
+	c = mix(c, c * vec3(1.06, 1.14, 0.88), clover * 0.5 * fine_fade);
+
 	if (fields) {
 		c = mix(c, field_color(p), smoothstep(150.0, 260.0, length(p - CAMERA_POSITION_WORLD.xz)));
 	}
-	// Fiorellini sparsi: piccoli punti colorati, attenuati con la distanza.
-	vec2 grid = p * 1.4;
+
+	// Margherite sparse: puntini piccoli, attenuati con la distanza.
+	vec2 grid = p * 1.6;
 	vec2 cell = floor(grid);
 	float h = apollo_hash(cell);
 	vec2 offset = vec2(apollo_hash(cell + 3.1), apollo_hash(cell + 7.7)) - 0.5;
-	float dot_mask = 1.0 - smoothstep(0.07, 0.11, length(fract(grid) - 0.5 - offset * 0.6));
-	float flower = step(0.955, h) * dot_mask * detail * flowers;
-	vec3 petal = h > 0.985 ? vec3(0.95, 0.55, 0.65) : (h > 0.97 ? vec3(1.0, 0.85, 0.30) : vec3(0.98, 0.97, 0.92));
+	float dot_mask = 1.0 - smoothstep(0.035, 0.06, length(fract(grid) - 0.5 - offset * 0.6));
+	float flower = step(0.965, h) * dot_mask * fine_fade * flowers;
+	vec3 petal = h > 0.99 ? vec3(0.95, 0.55, 0.65) : (h > 0.98 ? vec3(1.0, 0.85, 0.30) : vec3(0.98, 0.97, 0.92));
 	c = mix(c, petal, flower);
+
+	// Micro-rilievo: il suolo non è un piano liscio.
+	float e = 0.07;
+	float gx = apollo_noise(p * 11.0 + vec2(e, 0.0)) - apollo_noise(p * 11.0 - vec2(e, 0.0));
+	float gz = apollo_noise(p * 11.0 + vec2(0.0, e)) - apollo_noise(p * 11.0 - vec2(0.0, e));
+	vec3 world_n = normalize(normalize(world_nrm) + vec3(gx, 0.0, gz) * 0.22 * fine_fade);
+	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
+
 	ALBEDO = c;
-	ROUGHNESS = 0.95;
-	SPECULAR = 0.15;
+	ROUGHNESS = 0.93 - soil * 0.08;
+	SPECULAR = 0.14;
 }

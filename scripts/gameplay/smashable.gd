@@ -35,6 +35,11 @@ func _process(delta: float) -> void:
 	if not smashed:
 		return
 	age += delta
+	if get_tree().get_meta("apollo_reduced_motion", false):
+		if age > 0.35:
+			hide()
+			set_process(false)
+		return
 	for piece in pieces:
 		var node: Node3D = piece.node
 		piece.velocity.y -= 14.0 * delta

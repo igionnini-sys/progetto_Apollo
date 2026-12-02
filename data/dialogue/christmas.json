@@ -2,7 +2,7 @@
   "christmas_intro": [
     {
       "speaker": "santa",
-      "text": "Oh, oh, oh! Grimi, l’elfo dispettoso, ha fatto cadere dalla mia slitta i regali e il sacchetto di polvere di stelle!"
+      "text": "Oh, oh, oh! Grimi, l'elfo dispettoso, ha fatto cadere dalla mia slitta i regali e il sacchetto di polvere di stelle!"
     },
     {
       "speaker": "santa",
@@ -22,7 +22,7 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Dobbiamo svegliarlo: a quest’ora di solito sta già dormendo..."
+      "text": "Dobbiamo svegliarlo: a quest'ora di solito sta già dormendo…"
     },
     {
       "speaker": "santa",
@@ -36,11 +36,19 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Evviva, finalmente mangio il panetton... Oh, scusa, Babbo, sei lì!"
+      "text": "Finalmente mangio il panetton… Oh, scusa, Babbo, sei lì!"
     },
     {
       "speaker": "granddaughter",
       "text": "Nonno!!!"
+    },
+    {
+      "speaker": "santa",
+      "text": "Oh, oh, oh! Grazie, amici! E per Apollo ho un regalo speciale: quattro gomme nuove, con tanto di fiocco!"
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Hai visto, Apollo? Con le gomme nuove non scivoli più sulla neve!"
     }
   ],
   "christmas_gift_1": {
@@ -57,7 +65,7 @@
   },
   "christmas_gift_4": {
     "speaker": "granddaughter",
-    "text": "Evviva! L’ho visto, quello con il fiocco!"
+    "text": "Evviva! L'ho visto, quello con il fiocco!"
   },
   "christmas_gift_5": {
     "speaker": "granddaughter",
@@ -69,7 +77,7 @@
   },
   "christmas_open_gift": {
     "speaker": "grandfather",
-    "text": "Ludo, questo posso aprirlo?"
+    "text": "{granddaughter}, questo posso aprirlo?"
   },
   "christmas_not_yours": {
     "speaker": "granddaughter",
@@ -77,7 +85,7 @@
   },
   "christmas_halfway": {
     "speaker": "grandfather",
-    "text": "Che bello, abbiamo quasi finito! Ora posso tornare e mangiare il panettone!!!"
+    "text": "Che bello, siamo a metà! Al ritorno mi aspetta il panettone!!!"
   },
   "christmas_panettone": {
     "speaker": "granddaughter",

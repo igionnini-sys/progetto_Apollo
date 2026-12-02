@@ -26,7 +26,12 @@ func run() -> void:
 	check(stats.trees > 0 and stats.lamps > 0 and stats.benches > 0, "Verde e arredi cittadini presenti")
 	check(stats.crossings > 0, "Attraversamenti derivati dai punti OSM")
 	check(stats.signals == 2 and stats.cars == 0 and stats.street_signs > 0, "Semafori mappati, nessuna auto parcheggiata e targhe stradali")
-	check(stats.batches < 80 and stats.instances > stats.batches * 10, "Dettagli ripetuti raggruppati con MultiMesh")
+	# I ciuffi d'erba sono divisi in blocchi spaziali da 80 m (visibili fino a 150 m): contano a parte.
+	var tuft_chunks := 0
+	for decoration in world.get_node("ArrediCittadini").get_children():
+		if decoration.name.begins_with("Town_tuft_"):
+			tuft_chunks += 1
+	check(stats.batches - tuft_chunks < 80 and stats.instances > stats.batches * 10, "Dettagli ripetuti raggruppati con MultiMesh (%d forme + %d blocchi di ciuffi)" % [stats.batches - tuft_chunks, tuft_chunks])
 	check(not world.town.clear_position(main.vehicle.position, 1.0), "Esclusione decorazioni dalla carreggiata")
 	# L'indice spaziale deve conservare i risultati della ricerca completa, anche ai bordi delle celle.
 	var index: Dictionary = world.town.road_index
@@ -76,10 +81,16 @@ func run() -> void:
 	for candidate: PackedVector2Array in world.town.reserved_frontages:
 		if Geometry2D.is_point_in_polygon(Vector2(entrance.x, entrance.z), candidate):
 			frontage = candidate
-	var tufts: MultiMesh = world.get_node("ArrediCittadini/Town_cone_foliage").multimesh
-	for i in tufts.instance_count:
-		var p := tufts.get_instance_transform(i).origin
-		clear_forecourt = clear_forecourt and not Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), frontage)
+	var tuft_nodes: Array[MultiMeshInstance3D] = []
+	for child in world.get_node("ArrediCittadini").get_children():
+		if child is MultiMeshInstance3D and (child.name.begins_with("Town_tuft_") or child.name == "Town_cone_foliage"):
+			tuft_nodes.append(child)
+	check(not tuft_nodes.is_empty(), "Ciuffi d'erba presenti in blocchi spaziali")
+	for tufts_node in tuft_nodes:
+		var tufts: MultiMesh = tufts_node.multimesh
+		for i in tufts.instance_count:
+			var p := tufts.get_instance_transform(i).origin
+			clear_forecourt = clear_forecourt and not Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), frontage)
 	check(clear_forecourt, "Nessun ciuffo d'erba attraversa il piazzale asfaltato")
 	await physics_frame
 	check(world.town.parked_colliders.is_empty(), "Nessun collider di auto parcheggiate")

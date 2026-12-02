@@ -242,7 +242,20 @@ static func lamps(visual: Node3D) -> void:
 			lens_surface(visual, segment, visual.brake_material if spec.z > 0 else red, "StopPosterioreX250" if spec.z > 0 else "CatadiottroFanale", 0.004)
 		var window := F.rect(Vector2(side * 0.944, 1.140), Vector2(0.113, 0.292), 0.08)
 		lens_surface(visual, window, Materials.plastic(Color("414b50"), 0.4), "FondoOtticaTrasparente", 0.002)
-		for y in [1.074, 1.217]:
+		# Il settore basso della zona trasparente ospita la luce di retromarcia: bianca da spenta, luminosa in retro.
+		lens_surface(visual, F.rect(Vector2(side * 0.944, 1.074), Vector2(0.084, 0.084), 0.45), visual.reverse_material, "LuceRetromarciaX250", 0.010)
+		var reverse_beam := SpotLight3D.new()
+		reverse_beam.name = "FascioRetromarcia"
+		reverse_beam.position = Vector3(side * 0.90, 1.0, 2.72)
+		reverse_beam.rotation = Vector3(deg_to_rad(-40.0), PI, 0.0)
+		reverse_beam.light_color = Color("fff3da")
+		reverse_beam.light_energy = 1.6
+		reverse_beam.spot_range = 6.0
+		reverse_beam.spot_angle = 58.0
+		reverse_beam.visible = false
+		visual.add_child(reverse_beam)
+		visual.reverse_lights.append(reverse_beam)
+		for y in [1.217]:
 			var p := Vector3(side * 0.944, y, lamp_z(side * 0.944) + 0.005)
 			var normal_out := Vector3(side * 0.55, 0, 1).normalized()
 			var bowl := M.lathe(visual, PackedVector2Array([Vector2(0.0, 0.048), Vector2(-0.004, 0.044), Vector2(-0.014, 0.030), Vector2(-0.022, 0.010)]), Color.WHITE, "RiflettorePosteriore", 48)

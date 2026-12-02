@@ -65,7 +65,6 @@ func run() -> void:
 	await process_frame
 	for selection in [
 		{"story": "school", "song": "1a_missione.mp3"},
-		{"story": "parking", "song": "1a_missione.mp3"},
 		{"race": "level2_race", "song": "2a_missione.mp3"},
 		{"park": "madonna", "song": "1a_missione.mp3"},
 		{"wash": true, "song": "3a_missione.mp3"},

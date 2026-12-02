@@ -364,26 +364,24 @@ func clear_card(title: String, subtitle: String) -> void:
 func show_menu() -> void:
 	var main: Node = get_parent()
 	var resumable: bool = main.resume_ok
-	clear_card("APOLLO", "Un viaggio con nonno e nipotina, tre stelle e un semaforo.\nPronta per una nuova avventura?")
+	clear_card("APOLLO", "Un viaggio con nonno e nipotina e tre stelle da raccogliere.\nPronta per una nuova avventura?")
+	content.add_theme_constant_override("separation", 10)
 	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 56)
 	if resumable:
 		button("Riprendi", func(): resume_requested.emit())
-	button("Ricomincia" if resumable else "Avvia gioco", func():
-		if resumable:
-			restart_requested.emit()
-		elif main.selected_story == "school":
+		button("Ricomincia", func(): restart_requested.emit())
+	button("Missione 1 - Missione Scuola", func():
+		if main.selected_story == "school":
 			play_requested.emit()
 		else:
 			story_requested.emit("school")
 	)
-	button("Le consegne di Gino", func(): race_requested.emit("level2_race"))
+	button("Missione 2 - Le consegne di Gino", func(): race_requested.emit("level2_race"))
 	button("Missione 3 - L'autolavaggio di Apollo", func(): wash_requested.emit())
 	button("Missione 4 - Speciale Natale", func(): christmas_requested.emit())
 	var extras := HBoxContainer.new()
 	extras.add_theme_constant_override("separation", 16)
 	content.add_child(extras)
-	var stories_button := button("Le storie di Apollo", show_stories, extras)
-	stories_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var album_button := button("Il nostro album", show_collection, extras)
 	album_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button("Impostazioni", func(): show_settings(false))
@@ -529,38 +527,28 @@ func update_wash_target_positions() -> void:
 			target.position = overlay.get_global_transform_with_canvas().affine_inverse() * screen - target.size * 0.5
 
 func show_wash_completed() -> void:
-	clear_card("APOLLO SPLENDE!", "Nipotina: Ce l'abbiamo fatta insieme!\nHai sbloccato l'adesivo: Apollo Splendente!")
+	var main: Node = get_parent()
+	# Il nome viene dal profilo, come nelle altre battute; lo sblocco si annuncia solo la prima volta.
+	var cheer: String = main.dialogue.format_line({"speaker": "granddaughter", "text": "Ce l'abbiamo fatta insieme!"})
+	var sticker := "Hai sbloccato l'adesivo: Apollo Splendente!" if main.wash_sticker_new else "L'adesivo Apollo Splendente è già nel vostro album."
+	clear_card("APOLLO SPLENDE!", cheer + "\n" + sticker)
 	button("Un altro giro!", func(): restart_requested.emit())
 	button("Menu principale", func(): menu_requested.emit())
 	show_save_warning()
 	park_layout()
 	set_gameplay_visible(false)
 
-func show_stories() -> void:
-	clear_card("Le storie di Apollo", "Missione Scuola · versione racconto\nPartenza su Via Trento; arrivo su Via Trieste vicino alla scuola.\nL'ultima parte a piedi è raccontata, non guidata.")
-	button("Missione Scuola", func(): story_requested.emit("school"))
-	if "school" in get_tree().get_meta("apollo_story_rewards", []):
-		button("Il Parcheggio Perfetto", func(): story_requested.emit("parking"))
-	else:
-		label(content, "Completa il racconto per sbloccare Il Parcheggio Perfetto.", 22, Color("eccb82"))
-	button("Indietro", show_menu)
-	var records: Dictionary = get_parent().save_store.journey_stars
-	label(content, "Record stelle · Scuola: %d / 3 · Parcheggio: %d / 3" % [records.school, records.parking], 22, Color("eccb82"))
-
 func show_collection() -> void:
 	var store: RefCounted = get_parent().save_store
 	var rewards: Array = get_tree().get_meta("apollo_story_rewards", [])
 	clear_card("Il nostro album", "Le stelle e le medaglie restano con Apollo anche dopo la chiusura.")
 	label(content, "STELLE DEI VIAGGI", 24, Color("eccb82"))
-	label(content, "Scuola: %d / 3 · Parcheggio: %d / 3" % [store.journey_stars.school, store.journey_stars.parking], 28)
-	label(content, "PARCHI ESPLORATI: %d / 2" % get_parent().park_rewards().size(), 24, Color("eccb82"))
-	for park in [["madonna", "Madonna delle Grazie"], ["san_grato", "San Grato"]]:
-		label(content, ("★ " if park[0] in get_parent().park_rewards() else "☆ ") + park[1], 25)
-	var medals := "MEDAGLIE · " + str(rewards.size()) + " / 2"
+	label(content, "Scuola: %d / 3" % store.journey_stars.school, 28)
+	var medals := "MEDAGLIE · " + str(1 if "school" in rewards else 0) + " / 1"
 	label(content, medals, 24, Color("eccb82"))
-	label(content, ("★ " if "school" in rewards else "☆ ") + "Compagni di viaggio    " + ("★ " if "parking" in rewards else "☆ ") + "Pilota gentile", 23)
+	label(content, ("★ " if "school" in rewards else "☆ ") + "Compagni di viaggio", 23)
 	var gained: Array = store.achievements
-	label(content, "TRAGUARDI · %d / 5" % gained.size(), 24, Color("eccb82"))
+	label(content, "TRAGUARDI · %d / %d" % [gained.size(), store.ACHIEVEMENTS.size()], 24, Color("eccb82"))
 	label(content, ("★ " if "wallet" in gained else "☆ ") + "Portafoglio salvato    " + ("★ " if "all_money" in gained else "☆ ") + "Nemmeno un centesimo perso", 23)
 	label(content, ("★ " if "gino_helper" in gained else "☆ ") + "Aiutante di Gino    " + ("★ " if "gino_express" in gained else "☆ ") + "Consegna lampo", 23)
 	label(content, ("\u2605 " if "apollo_splendente" in gained else "\u2606 ") + "Apollo Splendente", 23)
@@ -569,7 +557,7 @@ func show_collection() -> void:
 
 func show_story_dialogue() -> void:
 	var storyteller: Node = get_parent().dialogue
-	clear_card("Speciale Natale" if get_parent().selected_christmas else ("L'autolavaggio di Apollo" if get_parent().selected_wash else ("Le consegne di Gino" if get_parent().selected_race != "" else ("Il Parcheggio Perfetto" if get_parent().selected_story == "parking" else "Missione Scuola"))), storyteller.current_text)
+	clear_card("Speciale Natale" if get_parent().selected_christmas else ("L'autolavaggio di Apollo" if get_parent().selected_wash else ("Le consegne di Gino" if get_parent().selected_race != "" else "Missione Scuola")), storyteller.current_text)
 	# Una riga di comandi evita che i pulsanti occupino metà dell'illustrazione.
 	(content.get_child(1) as Label).hide()
 	var actions := HBoxContainer.new()
@@ -589,7 +577,8 @@ func show_story_dialogue() -> void:
 	if get_parent().cutscene.has_slides():
 		set_gameplay_visible(false)
 		# L'illustrazione copre i pannelli di guida ma resta sotto ai comandi del dialogo.
-		(content.get_child(0) as Label).text = get_parent().cutscene.scenes[get_parent().cutscene.scene_id].title
+		# I titoli possono contenere i segnaposto della famiglia, come le battute.
+		(content.get_child(0) as Label).text = storyteller.fill(str(get_parent().cutscene.scenes[get_parent().cutscene.scene_id].title))
 		dialogue_progress.text = "Immagine %d / %d · %d / %d" % [get_parent().cutscene.current_shot + 1, get_parent().cutscene.shots.size(), storyteller.index + 1, storyteller.sequence.size()]
 		var shot: Dictionary = get_parent().cutscene.shots[get_parent().cutscene.current_shot]
 		if shot.get("dialogue_layout", "bottom") == "side":
@@ -636,20 +625,19 @@ func fit_slide_card() -> void:
 	card.offset_top = -24 - card.get_combined_minimum_size().y
 
 func show_story_completed() -> void:
-	var challenge: bool = get_parent().selected_story == "parking"
-	clear_card("PARCHEGGIO PERFETTO!" if challenge else "MISSIONE COMPIUTA!", "Tre soste morbide, bravo pilota!" if challenge else "Grazie Apollo! Anche oggi siamo arrivati a scuola!")
-	label(content, "Stelle del viaggio: %d / 3" % mission.collected_stars, 30, Color("eccb82"))
-	if not challenge:
-		label(content, "Soldi ritrovati: € %s su %s" % [mission.euro(mission.money_cents), mission.euro(mission.money_total_cents)], 26, Color("ffd27a"))
-		label(content, "Casse sfondate: %d" % mission.smashed_crates, 22, Color("c1dcdb"))
-		var result: String = mission.money_result()
-		label(content, ("★ Portafoglio salvato" if result != "lose" else "☆ Portafoglio da recuperare"), 26, Color("eccb82"))
-		label(content, ("★ Nemmeno un centesimo perso" if result == "win" else "☆ Nemmeno un centesimo perso"), 26, Color("eccb82"))
-	label(content, "★ Pilota gentile" if challenge else "★ Compagni di viaggio", 28, Color("eccb82"))
-	if not challenge:
-		button("Sfida: Il Parcheggio Perfetto", func(): story_requested.emit("parking"))
+	var main: Node = get_parent()
+	var new_rewards: Array = main.story_new_rewards
+	var best_stars: int = main.save_store.journey_stars.school
+	clear_card("MISSIONE COMPIUTA!", "Grazie Apollo! Anche oggi siamo arrivati a scuola!")
+	label(content, "Stelle del viaggio: %d / 3  ·  Record: %d / 3" % [mission.collected_stars, best_stars], 28, Color("eccb82"))
+	label(content, "Soldi ritrovati: € %s su %s" % [mission.euro(mission.money_cents), mission.euro(mission.money_total_cents)], 26, Color("ffd27a"))
+	label(content, "Casse sfondate: %d / %d" % [mission.smashed_crates, mission.crates.size()], 22, Color("c1dcdb"))
+	var result: String = mission.money_result()
+	label(content, ("★ Portafoglio salvato" + ("  ·  nuovo traguardo!" if "wallet" in new_rewards else "")) if result != "lose" else "☆ Portafoglio da recuperare", 25, Color("eccb82"))
+	label(content, ("★ Nemmeno un centesimo perso" + ("  ·  nuovo traguardo!" if "all_money" in new_rewards else "")) if result == "win" else "☆ Nemmeno un centesimo perso", 25, Color("eccb82"))
+	label(content, "★ Compagni di viaggio" + ("  ·  nuova medaglia!" if "school" in new_rewards else ""), 26, Color("eccb82"))
+	button("Missione 2 - Le consegne di Gino", func(): race_requested.emit("level2_race"))
 	button("Un altro viaggio", func(): restart_requested.emit())
-	button("Le gite nei parchi", show_parks)
 	button("Menu principale", func(): menu_requested.emit())
 	show_save_warning()
 
@@ -739,14 +727,17 @@ func park_layout() -> void:
 	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 38)
 	fit_side_card.call_deferred()
 
-func show_delivery_result(stars: int, delivered: int, total: int, seconds: float = 0.0, par: float = 0.0, gained: Array = []) -> void:
+## `record`: record della modalità del giro; negativo = record assoluto (chiamate senza modalità).
+func show_delivery_result(stars: int, delivered: int, total: int, seconds: float = 0.0, par: float = 0.0, gained: Array = [], record: float = -1.0) -> void:
 	var talk: String = get_parent().dialogue.current_text
 	var heading := "TUTTO CONSEGNATO!" if delivered >= total else "CONSEGNE FATTE: %d SU %d" % [delivered, total]
 	clear_card(heading, talk if talk != "" else "Grazie dell'aiuto! Gino è contentissimo.")
 	label(content, "★".repeat(stars) + "☆".repeat(3 - stars), 54, GOLD)
 	var results: Dictionary = get_parent().save_store.gino_results
-	label(content, "Tempo: %.1f s (per la terza stella: %d s)%s" % [seconds, roundi(par), ("  ·  Record: %.1f s" % results.best_time) if results.best_time > 0.0 else ""], 24, Color("eccb82"))
-	label(content, "Consegne: %d / %d  ·  Miglior risultato: %d stelle" % [delivered, total, results.best_stars], 22, Color("c1dcdb"))
+	var best: float = float(results.best_time) if record < 0.0 else record
+	label(content, "Tempo: %s s (per la terza stella: %d s)%s" % [decimal(seconds), roundi(par), ("  ·  Record: %s s" % decimal(best)) if best > 0.0 else ""], 24, Color("eccb82"))
+	var best_stars: int = results.best_stars
+	label(content, "Consegne: %d / %d  ·  Miglior risultato: %d %s" % [delivered, total, best_stars, "stella" if best_stars == 1 else "stelle"], 22, Color("c1dcdb"))
 	if "gino_helper" in gained:
 		label(content, "★ Aiutante di Gino  ·  nuovo traguardo!", 26, Color("eccb82"))
 	if "gino_express" in gained:
@@ -756,10 +747,21 @@ func show_delivery_result(stars: int, delivered: int, total: int, seconds: float
 	button("Menu principale", func(): menu_requested.emit())
 	show_save_warning()
 
+## Numero con un decimale e la virgola, come si scrive in italiano: 95,3.
+static func decimal(value: float) -> String:
+	return ("%.1f" % value).replace(".", ",")
+
 func show_christmas_completed() -> void:
-	clear_card("BUON NATALE, APOLLO!", "Avete ritrovato i regali e la polvere di stelle: Babbo Natale può ripartire per le sue consegne!")
+	var main: Node = get_parent()
+	var badge := "Hai ottenuto il traguardo: Aiutante di Babbo Natale!" if main.christmas_badge_new else "Il traguardo Aiutante di Babbo Natale è già nel vostro album."
+	clear_card("BUON NATALE, APOLLO!", "Avete ritrovato i regali e la polvere di stelle: Babbo Natale può ripartire per le sue consegne!\nE per Apollo ci sono quattro gomme nuove con il fiocco.\n" + badge)
 	button("Un altro giro di Natale!", func(): restart_requested.emit())
 	button("Menu principale", func(): menu_requested.emit())
+	show_save_warning()
+	# Con la camera sul regalo il pannello va di lato, così le gomme e Babbo Natale restano visibili.
+	if is_instance_valid(main.park_camera) and main.park_camera.current:
+		park_layout()
+		set_gameplay_visible(false)
 
 func show_completed() -> void:
 	clear_card("ESPLORAZIONE COMPLETATA!" if mission.route_mode else "GIRO COMPLETATO!", "Bravo pilota! Apollo è pronto per la prossima avventura.\nHai superato tutte le tappe e parcheggiato con cura.")
@@ -793,13 +795,10 @@ func _process(delta: float) -> void:
 		mission_label.text = "CONSEGNE  ·  %d / %d  ·  %d / %d m" % [mission.delivered_count(), mission.customers_total(),
 			mini(roundi(mission.player_distance), roundi(mission.total_length())), roundi(mission.total_length())]
 	elif mission.story_mode:
-		var story_title := "TRE SOSTE" if get_parent().selected_story == "parking" else ("SCUOLA" if Controls.touch_mode else "MISSIONE SCUOLA")
+		var story_title := "SCUOLA" if Controls.touch_mode else "MISSIONE SCUOLA"
 		mission_label.text = story_title + "  ·  ★ %d / 3" % mission.collected_stars
-		if not mission.challenge:
-			mission_label.text += "  ·  € %s / %s" % [mission.euro(mission.money_cents), mission.euro(mission.money_total_cents)]
-			status_label.text = "BANCONOTE  ·  %d / %d" % [mission.collected_bills, mission.bills.size()]
-		else:
-			status_label.text = "SOSTE  ·  %d / 3" % mission.completed_stops.size()
+		mission_label.text += "  ·  € %s / %s" % [mission.euro(mission.money_cents), mission.euro(mission.money_total_cents)]
+		status_label.text = "BANCONOTE  ·  %d / %d" % [mission.collected_bills, mission.bills.size()]
 	elif mission.park_mode:
 		mission_label.text = "GITA  ·  " + str(mission.park_name)
 	else:
@@ -818,7 +817,8 @@ func _process(delta: float) -> void:
 	elif "wash_mode" in mission and not get_parent().dialogue.drive_text.is_empty():
 		dialogue_label.text = get_parent().dialogue.drive_text
 	elif mission.story_mode or "wash_mode" in mission:
-		dialogue_label.text = get_parent().dialogue.current_text if is_instance_valid(get_parent().dialogue) else ""
+		var save_error: String = get_parent().save_store.last_error if get_parent().save_store != null else ""
+		dialogue_label.text = save_error if not save_error.is_empty() else (get_parent().dialogue.current_text if is_instance_valid(get_parent().dialogue) else "")
 	elif "delivery_mode" in mission:
 		var talker: Node = get_parent().dialogue
 		dialogue_label.text = talker.current_text if is_instance_valid(talker) and talker.bark_active() else "Passa sulle cassette cadute da Gino · consegna entrando piano nel cerchio giallo · strisce azzurre = turbo"

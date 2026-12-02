@@ -29,8 +29,8 @@
         ]
       },
       {
-        "id": "prepariamo_il_viaggio",
-        "image": "res://assets/cutscenes/level3-01-partenza.png",
+        "id": "occorrente_per_il_lavaggio",
+        "image": "res://assets/cutscenes/level3-03-occorrente.png",
         "from_line": 1,
         "anchor": "apollo",
         "fov": 54,
@@ -52,8 +52,8 @@
         ]
       },
       {
-        "id": "occorrente_per_il_lavaggio",
-        "image": "res://assets/cutscenes/level3-03-occorrente.png",
+        "id": "prepariamo_il_viaggio",
+        "image": "res://assets/cutscenes/level3-01-partenza.png",
         "from_line": 2,
         "anchor": "apollo",
         "fov": 54,

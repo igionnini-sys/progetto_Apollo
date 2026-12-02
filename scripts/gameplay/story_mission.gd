@@ -10,17 +10,9 @@ const Bill = preload("res://scripts/gameplay/route_bill.gd")
 const COIN_CENTS := 20
 const Walker = preload("res://scripts/gameplay/roadside_walker.gd")
 const Star = preload("res://scripts/gameplay/story_star.gd")
-const G = preload("res://scripts/utilities/geometry.gd")
-var challenge: bool = false
 var world: Node3D
-var traffic_index: int = 0
-var traffic_light: Node3D
-var stops: Array[int] = []
-var completed_stops: Array[int] = []
-var stop_time: float = 0
 var stars: Array[Node3D] = []
 var collected_stars: int = 0
-var stop_markers: Array[Node3D] = []
 var coins: Array[Node3D] = []
 var collected_coins: int = 0
 var walkers: Array[Node3D] = []
@@ -30,7 +22,6 @@ var collected_bills: int = 0
 var money_cents: int = 0
 var money_total_cents: int = 0
 var half_said: bool = false
-var traffic_said: bool = false
 var midway_index: int = 0
 var smashed_crates: int = 0
 
@@ -108,29 +99,10 @@ func restart() -> void:
 	money_cents = 0
 	money_total_cents = 0
 	half_said = false
-	traffic_said = false
-	completed_stops.clear()
-	stop_time = 0
-	traffic_light.reset()
 	for star in stars:
 		star.queue_free()
 	stars.clear()
-	stops.clear()
-	for marker in stop_markers:
-		marker.queue_free()
-	stop_markers.clear()
 	midway_index = index_at_fraction(0.5)
-	if challenge:
-		var stop_a := index_at_fraction(0.30, traffic_index - 2)
-		var stop_b := index_at_fraction(0.65, traffic_index - 1)
-		if stop_b <= stop_a:
-			stop_b = mini(traffic_index - 1, stop_a + 1)
-		stops.assign([stop_a, stop_b])
-		for index in stops:
-			var marker := Node3D.new()
-			add_child(marker)
-			G.cylinder(marker, points[index] + Vector3.UP*0.08, 3.0, 0.08, Color("7ab5be"))
-			stop_markers.append(marker)
 	for node in coins + walkers + crates + bills:
 		node.queue_free()
 	coins.clear()
@@ -139,14 +111,12 @@ func restart() -> void:
 	bills.clear()
 	var poly := route_polyline()
 	var total := polyline_length(poly)
-	if not challenge:
-		scatter_coins(poly, total)
-		scatter_crates(poly, total)
-		scatter_bills(poly, total)
-		money_total_cents = coins.size() * COIN_CENTS
-		for bill in bills:
-			money_total_cents += bill.value
-		scatter_walkers(poly, total)
+	scatter_coins(poly, total)
+	scatter_crates(poly, total)
+	scatter_bills(poly, total)
+	money_total_cents = coins.size() * COIN_CENTS
+	for bill in bills:
+		money_total_cents += bill.value
 	for fraction: float in [0.25, 0.55, 0.80]:
 		var sample := sample_polyline(poly, total * fraction)
 		var star := Node3D.new()
@@ -161,10 +131,12 @@ func scatter_coins(poly: Array[Vector3], total: float) -> void:
 	var limit := total - 14.0
 	while dist < limit:
 		var sample := sample_polyline(poly, dist)
-		var wave := sin(dist * 0.11) * 1.1
+		var wave := sin(dist * 0.11) * 0.9
+		var candidate: Vector3 = sample.pos + sample.side * wave
+		var chosen: Vector3 = candidate if clear_roadside(candidate, 0.3) else sample.pos
 		var coin := Node3D.new()
 		coin.set_script(Coin)
-		coin.position = sample.pos + sample.side * wave + Vector3.UP * 1.0
+		coin.position = chosen + Vector3.UP * 1.0
 		add_child(coin)
 		coins.append(coin)
 		dist += 7.5
@@ -192,9 +164,10 @@ func scatter_bills(poly: Array[Vector3], total: float) -> void:
 func money_ratio() -> float:
 	return float(money_cents) / maxf(1.0, float(money_total_cents))
 
-## "win" = quasi tutto o tutto recuperato (≥95%), "ok" = almeno 60%, "lose" = nonna Angela lo saprà.
+## "win" = recuperato fino all'ultimo centesimo, come dicono il finale e il traguardo
+## «Nemmeno un centesimo perso»; "ok" = almeno 60%; "lose" = la nonna lo saprà.
 func money_result() -> String:
-	if money_total_cents > 0 and money_ratio() >= 0.95:
+	if money_total_cents > 0 and money_cents >= money_total_cents:
 		return "win"
 	return "ok" if money_ratio() >= 0.6 else "lose"
 
@@ -296,7 +269,7 @@ func _physics_process(delta: float) -> void:
 					story_event.emit("crates_20")
 	for bill in bills:
 		var distance: Vector3 = vehicle.position - bill.position
-		if not bill.collected and Vector2(distance.x, distance.z).length() < 2.6 and absf(distance.y) < 3.0:
+		if not bill.collected and Vector2(distance.x, distance.z).length() < 2.9 and absf(distance.y) < 3.0:
 			bill.collect()
 			collected_bills += 1
 			money_cents += bill.value
@@ -305,7 +278,7 @@ func _physics_process(delta: float) -> void:
 			check_half()
 	for coin in coins:
 		var gap: Vector3 = vehicle.position - coin.position
-		if not coin.collected and Vector2(gap.x, gap.z).length() < 2.3 and absf(gap.y) < 3.0:
+		if not coin.collected and Vector2(gap.x, gap.z).length() < 2.9 and absf(gap.y) < 3.0:
 			coin.collect()
 			collected_coins += 1
 			money_cents += COIN_CENTS
@@ -321,36 +294,12 @@ func _physics_process(delta: float) -> void:
 			star.collect()
 			collected_stars += 1
 			star_collected.emit(collected_stars)
-	# Il cerchio finale vale anche se si salta una tappa di guida, ma mai prima del semaforo verde e delle soste.
+	# Il cerchio finale resta raggiungibile anche se si salta una tappa di guida.
 	var final_offset := vehicle.position - points[points.size() - 1]
-	var mandatory_done: bool = bool(traffic_light.released) and completed_stops.size() >= stops.size()
-	if mandatory_done and stage < points.size() - 1 and Vector2(final_offset.x, final_offset.z).length() < 5.0:
+	if stage < points.size() - 1 and Vector2(final_offset.x, final_offset.z).length() < 5.0:
 		stage = points.size() - 1
 		changed.emit()
 		story_event.emit("arrival")
-	if stage == traffic_index and not traffic_light.released:
-		if not traffic_said:
-			traffic_said = true
-			story_event.emit("traffic")
-		if stopped_near_target():
-			stop_time += delta
-			if stop_time >= 1.0:
-				traffic_light.release()
-				stop_time = 0
-				story_event.emit("green")
-		else:
-			stop_time = 0
-		return
-	if stage in stops and not stage in completed_stops:
-		if stopped_near_target():
-			stop_time += delta
-			if stop_time >= 1.0:
-				completed_stops.append(stage)
-				stop_time = 0
-				story_event.emit("parking")
-		else:
-			stop_time = 0
-		return
 	var previous := stage
 	super._physics_process(delta)
 	if stage != previous:
@@ -364,27 +313,14 @@ func check_half() -> void:
 		half_said = true
 		story_event.emit("money_half")
 
-func stopped_near_target() -> bool:
-	var offset := vehicle.position - destination()
-	return Vector2(offset.x, offset.z).length() < 5 and absf(vehicle.speed) < 0.4
-
 func instructions() -> String:
-	var final_gap := vehicle.position - points[points.size() - 1]
-	if Vector2(final_gap.x, final_gap.z).length() < 8.0:
-		if completed_stops.size() < stops.size():
-			return "Prima completa tutte le soste (%d / %d)!" % [completed_stops.size(), stops.size()]
-		if not traffic_light.released:
-			return "Prima fermati al semaforo rosso per un secondo!"
-	if stage == traffic_index and not traffic_light.released:
-		if stop_time > 0.0:
-			return "ROSSO · Rimani fermo... %d%%" % mini(100, roundi(stop_time * 100.0))
-		return "ROSSO · Fermati al punto guida per un secondo"
-	if stage in stops and not stage in completed_stops:
-		if stop_time > 0.0:
-			return "SOSTA %d / 3 · Rimani fermo... %d%%" % [completed_stops.size() + 1, mini(100, roundi(stop_time * 100.0))]
-		return "SOSTA %d / 3 · Fermati nel punto guida" % (completed_stops.size() + 1)
+	if finished:
+		return "Arrivati a scuola!"
 	if stage == points.size() - 1:
 		if parking_time > 0.0:
-			return "Sosta finale · Rimani fermo... %d%%" % mini(100, roundi(parking_time * 100.0))
-		return "Sosta finale · Fermati nel cerchio azzurro"
+			return "Sosta finale · Rimani fermo… %d%%" % mini(100, roundi(parking_time * 100.0))
+		var offset := destination() - vehicle.global_position
+		var angle := angle_difference(vehicle.rotation.y, atan2(-offset.x, -offset.z))
+		var arrow := "←" if angle > 0.35 else ("→" if angle < -0.35 else "↑")
+		return "%s  Sosta finale · %d m · Fermati nel cerchio azzurro" % [arrow, roundi(offset.length())]
 	return super.instructions()

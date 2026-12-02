@@ -16,7 +16,7 @@ Brani generati e forniti dall'utente in `assets/audio/songs/`. Il gioco usa dire
 
 I file sono stereo a 44.100 o 48.000 Hz. Riproduzione a ciclo continuo, dissolvenza di 0,45 secondi fra menu, guida ed epilogo anche in pausa, volume e mute condivisi in **Impostazioni > Musica**. Il brano finale ricomincia a ogni epilogo. Motore, effetti e ambiente conservano il controllo separato. Il raccordo del ciclo usa la fine e l'inizio dei file forniti.
 
-All'avvio, `assets/Video/apollo_the_game_intro.ogv` riproduce il filmato fornito con il suo audio originale, regolato dallo stesso volume musica. È una conversione a 1280×720 Theora/Vorbis del file MP4 originale, conservato nella stessa cartella. L'intro si può saltare e viene mostrata una volta per avvio del gioco. Comando di conversione: `ffmpeg -i apollo_the_game_intro.mp4 -map 0:v:0 -map 0:a:0 -vf scale=1280:720 -c:v libtheora -q:v 7 -pix_fmt yuv420p -c:a libvorbis -q:a 5 apollo_the_game_intro.ogv`.
+All'avvio, `assets/Video/apollo_the_game_intro.ogv` riproduce il filmato fornito con il suo audio originale, regolato dallo stesso volume musica. È una conversione a 1280×720 Theora/Vorbis del nuovo file `apollo_intro.mp4`, conservato nella stessa cartella. L'intro si può saltare e viene mostrata una volta per avvio del gioco. Comando di conversione: `ffmpeg -i apollo_intro.mp4 -map 0:v:0 -map 0:a:0 -vf scale=1280:720 -c:v libtheora -q:v 7 -pix_fmt yuv420p -c:a libvorbis -q:a 5 apollo_the_game_intro.ogv`.
 
 Provenienza dichiarata: generazione dell'utente; servizio e condizioni di generazione non indicati. Non viene attribuita a questi MP3 la sintesi procedurale dei vecchi generatori del progetto.
 

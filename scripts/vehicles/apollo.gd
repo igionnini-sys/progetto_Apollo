@@ -64,7 +64,9 @@ func _physics_process(delta: float) -> void:
 	for index in get_slide_collision_count():
 		if absf(get_slide_collision(index).get_normal().y) < 0.5:
 			speed = speed * 0.8
-	visual.animate(delta, speed, steering, stopping or throttle * speed < 0.0, lights_on or effects.is_boosting())
+	# Retromarcia inserita (comando indietro) o furgone che arretra davvero: si accende la luce bianca posteriore.
+	var reversing := enabled and (throttle < -0.1 or speed < -0.2)
+	visual.animate(delta, speed, steering, stopping or throttle * speed < 0.0, lights_on or effects.is_boosting(), reversing)
 	boost_sparks.emitting = effects.is_boosting() and absf(speed) > 1.0 and not get_tree().get_meta("apollo_reduced_motion", false)
 	if global_position.y < -8.0 or Vector2(global_position.x - spawn_transform.origin.x, global_position.z - spawn_transform.origin.z).length() > recovery_radius:
 		reset_vehicle()

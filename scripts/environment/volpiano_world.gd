@@ -7,7 +7,6 @@ const DestinationBeacon = preload("res://scripts/gameplay/destination_beacon.gd"
 const Meshes = preload("res://scripts/utilities/meshes.gd")
 const TownStyle = preload("res://scripts/environment/town_style.gd")
 const Playground = preload("res://scripts/environment/playground.gd")
-const StoryTraffic = preload("res://scripts/environment/story_traffic_light.gd")
 const TrentoReference = preload("res://scripts/environment/trento_reference.gd")
 const NovaraUnderpass = preload("res://scripts/environment/novara_underpass.gd")
 const TriesteStreet = preload("res://scripts/environment/trieste_street.gd")
@@ -17,6 +16,11 @@ const MadonnaSquare = preload("res://scripts/environment/madonna_square.gd")
 const SIDEWALK_Y = -0.085
 const ROAD_Y = -0.07
 const PAINT_Y = -0.064
+## Usura sovrapposta all'asfalto: sopra l'asfalto di Via Trento (+2 mm), sotto la segnaletica.
+const WEAR_Y = -0.0655
+## Ciuffi aggiuntivi vicino alle strade di dettaglio: tentativi per metro lineare e tetto massimo.
+const DENSE_GREENERY_PER_METER := 12.0
+const DENSE_GREENERY_LIMIT := 26000
 var christmas_mode: bool = false
 var christmas_route_data: Dictionary = {}
 var christmas_outbound_count: int = 0
@@ -26,7 +30,6 @@ var wash_points: Array[Vector3] = []
 var wash_marker: Node3D
 var story_id: String = ""
 var story_data: Dictionary = {}
-var story_traffic: Node3D
 var park_id: String = ""
 var race_id: String = ""
 var race_data: Dictionary = {}
@@ -69,13 +72,6 @@ func _ready() -> void:
 	if story_id != "":
 		story_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/map/story_route.json"))
 		data.route = story_data.route
-		# Il semaforo della storia è una regola di gioco: senza impianto OSM sul nodo lo aggiungiamo qui.
-		var signal_id := int(story_data.traffic_node)
-		var has_signal := false
-		for feature: Dictionary in data.get("features", []):
-			has_signal = has_signal or (int(feature.id) == signal_id and feature.kind == "traffic_signals")
-		if not has_signal:
-			data.features.append({"id": signal_id, "kind": "traffic_signals", "point": data.nodes[str(story_data.traffic_node)]})
 	if race_id != "":
 		race_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/%s.json" % race_id))
 		data.route = race_data.route_nodes
@@ -164,7 +160,7 @@ func _ready() -> void:
 	var ground := G.box(self, bounds.get_center() * Vector3(1, 0, 1) - Vector3.UP * 0.6,
 		Vector3(bounds.size.x, 1, bounds.size.z), Color("90ab78"), true)
 	ground.name = "Prato"
-	ground.material_override = Materials.shader("ground.gdshader", {"grass_light": Color("8d9878"), "grass_dark": Color("69785e"), "grass_dry": Color("aaa18a"), "flowers": 0.12})
+	ground.material_override = Materials.shader("ground.gdshader", {"grass_light": Color("879e68"), "grass_dark": Color("5f7a4f"), "grass_dry": Color("aaa07a"), "flowers": 0.12})
 	# Campagna canavesana fuori dal diorama: solo visiva, senza collisioni.
 	var countryside := MeshInstance3D.new()
 	countryside.name = "Campagna"
@@ -303,7 +299,8 @@ func build_roads(bounds: AABB) -> Array:
 	var wash_red_walk := SurfaceTool.new()
 	var paint := SurfaceTool.new()
 	var kerbs := SurfaceTool.new()
-	for builder in [asphalt, walk, trento_walk, trento_asphalt, footpath, wash_paving, wash_red_walk, paint, kerbs]:
+	var road_wear_builder := SurfaceTool.new()
+	for builder in [asphalt, walk, trento_walk, trento_asphalt, footpath, wash_paving, wash_red_walk, paint, kerbs, road_wear_builder]:
 		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var signs: Array = []
 	for road: Dictionary in data.roads:
@@ -345,6 +342,8 @@ func build_roads(bounds: AABB) -> Array:
 			ribbon(road_surface, a, b, width / 2.0, road_y)
 			var junction_a: bool = usage.get(junction_key(road.points[i]), 0) >= 3
 			var junction_b: bool = usage.get(junction_key(road.points[i + 1]), 0) >= 3
+			if not historic_street:
+				road_wear(road_wear_builder, a, b, width, junction_a, junction_b, int(road.id) * 131 + i, int(road.get("oneway", 0)) != 0)
 			var kerb_clear_a: float = width / 2.0 + 2.0 if junction_a else 0.0
 			var kerb_clear_b: float = width / 2.0 + 2.0 if junction_b else 0.0
 			kerb_edges(kerbs, a, b, width / 2.0, kerb_clear_a, kerb_clear_b, road.get("sidewalk", "both"))
@@ -372,12 +371,70 @@ func build_roads(bounds: AABB) -> Array:
 	surface_node(footpath, "Percorsi", Materials.paving(Color("e6d3a8"), 0.45))
 	surface_node(wash_paving, "PavimentazioneViaUmberto", Materials.paving(Color("92877f"), 0.18))
 	surface_node(wash_red_walk, "PercorsoRossoCirconvallazione", Materials.paving(Color("b56e5f"), 0.38))
-	surface_node(asphalt, "Asfalto", Materials.shader("asphalt.gdshader", {"base_color": Color("5d656a"), "wear": 0.45}))
+	surface_node(asphalt, "Asfalto", Materials.shader("asphalt.gdshader", {"base_color": Color("5f6569"), "wear": 0.55}))
 	surface_node(trento_walk, "AutobloccantiViaTrento", Materials.paving(Color("ba9d8c"), 0.24))
-	surface_node(trento_asphalt, "AsfaltoViaTrento", Materials.shader("asphalt.gdshader", {"base_color": Color("646463"), "wear": 1.0}))
-	surface_node(paint, "Segnaletica", G.material(Color("f4efe0")))
+	surface_node(trento_asphalt, "AsfaltoViaTrento", Materials.shader("asphalt.gdshader", {"base_color": Color("5f6569"), "wear": 0.85}))
+	surface_node(road_wear_builder, "UsuraStrada", Materials.shader("road_wear.gdshader"))
+	surface_node(paint, "Segnaletica", Materials.road_paint(Color("f4efe0")))
 	surface_node(kerbs, "BordurePietra", Materials.instanced("plain"), true)
 	return signs
+
+## Quad di usura per lo shader road_wear: tipo 0 tracce, 1 rappezzo, 2 tombino, 3 caditoia.
+## Lo shader non ha facce da orientare (cull_disabled): basta una coppia di triangoli piani.
+func wear_quad(builder: SurfaceTool, center: Vector3, along: Vector3, side: Vector3, half_along: float, half_side: float, kind: int, seed_value: float) -> void:
+	var corners: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
+	for index in [0, 1, 2, 0, 2, 3]:
+		var corner: Vector2 = corners[index]
+		builder.set_normal(Vector3.UP)
+		builder.set_color(Color(float(kind) / 4.0, seed_value, 0.0, 1.0))
+		builder.set_uv(Vector2(corner.y * half_side, corner.x * half_along))
+		builder.set_uv2(Vector2(half_side, half_along))
+		builder.add_vertex(Vector3(center.x, WEAR_Y, center.z) + along * corner.x * half_along + side * corner.y * half_side)
+
+## Usura dell'asfalto di un segmento: tracce delle ruote, qualche scavo rappezzato, tombini e caditoie.
+## Solo estetica e deterministica (seme = identificativo della strada): la città è identica a ogni avvio.
+func road_wear(builder: SurfaceTool, a: Vector3, b: Vector3, width: float, junction_a: bool, junction_b: bool, seed_value: int, oneway: bool) -> void:
+	if width < 3.2:
+		return
+	var length := a.distance_to(b)
+	var clear_a: float = width / 2.0 + 2.5 if junction_a else 0.6
+	var clear_b: float = width / 2.0 + 2.5 if junction_b else 0.6
+	var run := length - clear_a - clear_b
+	if run < 2.5:
+		return
+	var direction := (b - a).normalized()
+	var side := Vector3(direction.z, 0, -direction.x)
+	var start := a + direction * clear_a
+	var tag := float(posmod(seed_value, 997)) / 997.0
+	var lanes: Array[float] = [0.0]
+	if not oneway and width >= 5.0:
+		lanes = [-width * 0.25, width * 0.25]
+	for lane in lanes:
+		for wheel in [-0.78, 0.78]:
+			wear_quad(builder, start + direction * run * 0.5 + side * (lane + wheel), direction, side, run * 0.5, 0.36, 0, fposmod(tag + lane * 0.1 + wheel * 0.07, 1.0))
+	var random := RandomNumberGenerator.new()
+	random.seed = seed_value
+	# Scavi per i sottoservizi: strisce trasversali o rappezzi lungo una corsia.
+	for slot in int(run / 14.0):
+		if random.randf() > 0.32:
+			continue
+		var at := random.randf_range(1.0, maxf(1.1, run - 1.0))
+		if random.randf() < 0.6:
+			var half_along := random.randf_range(0.3, 0.6)
+			if at + half_along < run:
+				wear_quad(builder, start + direction * at, direction, side, half_along, width * 0.5 - 0.12, 1, tag)
+		else:
+			var half_along := random.randf_range(1.5, 3.5)
+			var lateral := random.randf_range(-width * 0.25, width * 0.25)
+			var half_side := random.randf_range(0.5, 0.9)
+			if at > half_along and at + half_along < run:
+				wear_quad(builder, start + direction * at + side * lateral, direction, side, half_along, half_side, 1, tag)
+	if run > 7.0 and random.randf() < 0.3:
+		var lateral := random.randf_range(-width * 0.22, width * 0.22)
+		wear_quad(builder, start + direction * random.randf_range(2.0, run - 2.0) + side * lateral, direction, side, 0.34, 0.34, 2, tag)
+	if run > 9.0 and random.randf() < 0.3:
+		var edge := (width * 0.5 - 0.32) * (1.0 if random.randf() < 0.5 else -1.0)
+		wear_quad(builder, start + direction * random.randf_range(2.0, run - 2.0) + side * edge, direction, side, 0.2, 0.3, 3, tag)
 
 ## Cordoli in pietra di Luserna con smusso e cunetta di scolo a filo asfalto; incroci aperti.
 func kerb_edges(builder: SurfaceTool, a: Vector3, b: Vector3, half_width: float, clear_a: float, clear_b: float, profile: String = "both") -> void:
@@ -445,23 +502,31 @@ func prepare_race_clearance() -> void:
 		for i in range(road.points.size() - 1):
 			var a := Vector2(road.points[i][0], road.points[i][1])
 			var b := Vector2(road.points[i + 1][0], road.points[i + 1][1])
-			widths[[a, b]] = float(road.width)
-			widths[[b, a]] = float(road.width)
+			if wash_mode:
+				var width: float = float(road.width) if road.get("carriageway", road.drivable) else 3.0
+				widths[[a, b]] = maxf(float(widths.get([a, b], 0.0)), width)
+				widths[[b, a]] = maxf(float(widths.get([b, a], 0.0)), width)
+			else:
+				widths[[a, b]] = float(road.width)
+				widths[[b, a]] = float(road.width)
 	race_segments.clear()
 	for i in range(data.route.size() - 1):
 		var a := Vector2(data.nodes[data.route[i]][0], data.nodes[data.route[i]][1])
 		var b := Vector2(data.nodes[data.route[i + 1]][0], data.nodes[data.route[i + 1]][1])
-		# Nelle vie del centro teniamo le facciate vicine: Apollo richiede circa 1,03 m per lato.
-		# La gara conserva invece il margine largo usato per i due furgoni affiancati.
-		var clearance: float = 1.45 if wash_mode else float(widths.get([a, b], 6.0)) * 0.5 + RACE_BUILDING_MARGIN
+		# Proteggere tutta la superficie visibile, non soltanto il passaggio del furgone.
+		var clearance: float = float(widths.get([a, b], 6.0)) * 0.5 + RACE_BUILDING_MARGIN
 		race_segments.append([a, b, clearance])
 
-## Un edificio che invade la carreggiata del percorso (o il suo margine) non viene costruito.
+## Verifica se un'impronta invade la carreggiata del percorso o il suo margine.
 func race_blocks(outline: PackedVector2Array) -> bool:
+	var box := outline_bounds(outline)
 	for entry: Array in race_segments:
 		var a: Vector2 = entry[0]
 		var b: Vector2 = entry[1]
 		var clearance: float = entry[2]
+		var segment_box := Rect2(a.min(b), (a - b).abs()).grow(clearance)
+		if not box.intersects(segment_box, true):
+			continue
 		if Geometry2D.is_point_in_polygon(a, outline) or Geometry2D.is_point_in_polygon(b, outline):
 			return true
 		for i in outline.size():
@@ -476,6 +541,62 @@ func race_blocks(outline: PackedVector2Array) -> bool:
 				return true
 	return false
 
+func outline_bounds(outline: PackedVector2Array) -> Rect2:
+	var result := Rect2(outline[0], Vector2.ZERO)
+	for p in outline:
+		result = result.expand(p)
+	return result
+
+func translated_outline(outline: PackedVector2Array, offset: Vector2) -> PackedVector2Array:
+	var result := PackedVector2Array()
+	for p in outline:
+		result.append(p + offset)
+	return result
+
+## Cerca la posizione libera più vicina senza modificare forma e dimensioni.
+func relocate_wash_building(outline: PackedVector2Array, entries: Array, current: int) -> PackedVector2Array:
+	var fallback := PackedVector2Array()
+	var first_clear_distance := 0.0
+	var smallest_overlap := INF
+	var neighbours: Array = []
+	var search_bounds := outline_bounds(outline).grow(45.0)
+	for i in entries.size():
+		if i == current:
+			continue
+		var other: PackedVector2Array = entries[i][1]
+		var other_bounds := outline_bounds(other)
+		if search_bounds.intersects(other_bounds):
+			neighbours.append([other, other_bounds])
+	for step in range(1, 81):
+		var distance := float(step) * 0.5
+		# Evita di spostare la casa in un altro isolato per separare impronte adiacenti.
+		if not fallback.is_empty() and distance > first_clear_distance + 2.0:
+			break
+		for direction in 24:
+			var angle := TAU * float(direction) / 24.0
+			var candidate := translated_outline(outline, Vector2(cos(angle), sin(angle)) * distance)
+			if race_blocks(candidate):
+				continue
+			if fallback.is_empty():
+				fallback = candidate
+				first_clear_distance = distance
+			var candidate_bounds := outline_bounds(candidate)
+			var overlap_area := 0.0
+			for neighbour: Array in neighbours:
+				if candidate_bounds.intersects(neighbour[1]):
+					for intersection: PackedVector2Array in Geometry2D.intersect_polygons(candidate, neighbour[0]):
+						overlap_area += absf(signed_area(intersection))
+			if overlap_area < smallest_overlap:
+				smallest_overlap = overlap_area
+				fallback = candidate
+			if overlap_area < 0.001:
+				return candidate
+	# In un isolato molto fitto conserva comunque la casa e la strada libera.
+	if not fallback.is_empty():
+		return fallback
+	push_warning("Impossibile arretrare un edificio dalla strada entro 40 metri")
+	return outline
+
 func build_buildings(bounds: AABB) -> Dictionary:
 	var walls := SurfaceTool.new()
 	walls.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -484,6 +605,7 @@ func build_buildings(bounds: AABB) -> Dictionary:
 	var faces := PackedVector3Array()
 	var landmark_ids: Dictionary = {}
 	var facade_entries: Array = []
+	var building_entries: Array = []
 	var scale_factor: float = data.metadata.scale
 	for building: Dictionary in data.buildings:
 		if home != null and home.replaces(int(building.id)):
@@ -498,7 +620,16 @@ func build_buildings(bounds: AABB) -> Dictionary:
 		outline.remove_at(outline.size() - 1)
 		if Geometry2D.triangulate_polygon(outline).is_empty():
 			continue
-		if race_blocks(outline):
+		building_entries.append([building, outline])
+	if wash_mode:
+		for i in building_entries.size():
+			var outline: PackedVector2Array = building_entries[i][1]
+			if race_blocks(outline):
+				building_entries[i][1] = relocate_wash_building(outline, building_entries, i)
+	for entry: Array in building_entries:
+		var building: Dictionary = entry[0]
+		var outline: PackedVector2Array = entry[1]
+		if not wash_mode and race_blocks(outline):
 			continue
 		town.footprints.append(outline)
 		var h: float = town.height(building)
@@ -680,6 +811,14 @@ func add_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, build
 	if posmod(id, 3) == 0 and half_length > 3.0 and id != 897476177:
 		var spot := middle + u * half_length * 0.35 * (1.0 if posmod(id, 2) == 0 else -1.0) + v * half_width * 0.3
 		town.chimney(Vector3(spot.x, h + rise * 0.7 - 0.3, spot.y), 1.3)
+	# Antenne e parabole sul colmo, solo vicino a dove si guida (sono dettagli piccoli e numerosi).
+	if half_length > 3.5 and posmod(id, 3) != 0 and id != 897476177 and posmod(id, 5) in [1, 2, 3] and town.near_route(Vector3(middle.x, 0.0, middle.y)):
+		var roof_spot := middle - u * half_length * 0.3 * (1.0 if posmod(id, 2) == 0 else -1.0)
+		var roof_base := Vector3(roof_spot.x, h + rise - 0.12, roof_spot.y)
+		if posmod(id, 5) == 3:
+			town.satellite_dish(roof_base)
+		else:
+			town.tv_antenna(roof_base, atan2(v.x, v.y) + (PI if posmod(id, 2) == 0 else 0.0))
 
 ## Impronte irregolari: falde in coppi lungo il perimetro e terrazzo piano al centro.
 func terrace_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, roof_color: Color, inset: float, top_color: Color) -> bool:
@@ -754,6 +893,8 @@ func terrace_roof(builder: SurfaceTool, outline: PackedVector2Array, h: float, r
 func decorate(bounds: AABB) -> void:
 	# I punti OSM mantengono la posizione reale; gli arredi nuovi sono illustrativi.
 	for feature: Dictionary in data.get("features", []):
+		if story_id == "school" and feature.kind == "traffic_signals":
+			continue
 		var pos := point(feature.point)
 		if not bounds.has_point(pos):
 			continue
@@ -777,7 +918,7 @@ func decorate(bounds: AABB) -> void:
 			if feature.kind == "crossing":
 				var stripes := maxi(2, floori(float(nearest[2]) * 2 / 0.8))
 				for i in stripes:
-					town.box(pos + side * ((i - float(stripes - 1) / 2) * 0.8) + Vector3.UP * (PAINT_Y - 0.004), Vector3(0.45, 0.02, 3), Color("f6f1e2"), yaw)
+					town.box(pos + side * ((i - float(stripes - 1) / 2) * 0.8) + Vector3.UP * (PAINT_Y - 0.004), Vector3(0.45, 0.02, 3), Color("f6f1e2"), yaw, "roadpaint")
 				town.stats.crossings += 1
 			else:
 				var pole := pos + side * (float(nearest[2]) + 0.8)
@@ -789,14 +930,6 @@ func decorate(bounds: AABB) -> void:
 							pole = candidate
 							break
 				if town.clear_position(pole, 0.15):
-					if story_id != "" and int(feature.id) == int(story_data.traffic_node):
-						story_traffic = Node3D.new()
-						story_traffic.set_script(StoryTraffic)
-						story_traffic.position = pole
-						story_traffic.rotation.y = yaw + PI
-						add_child(story_traffic)
-						town.stats.signals += 1
-						continue
 					town.cylinder(pole + Vector3.UP * 1.8, 0.12, 3.6, Color("38524f"), "metal")
 					town.box(pole + Vector3.UP * 3.3, Vector3(0.55, 1.35, 0.4), Color("2f4342"), yaw)
 					for i in 3:
@@ -891,6 +1024,35 @@ func scatter_greenery(bounds: AABB) -> void:
 			town.bush(pos, attempt, random.randf_range(0.8, 1.4))
 		else:
 			town.grass_tuft(pos, attempt)
+	# Seconda passata, più fitta, solo dove si guida: lungo le strade di dettaglio e il tragitto della missione.
+	var dense: Array = []
+	for street: Array in town.detail_streets:
+		dense.append([street[0], street[1]])
+	for i in range(town.detail_route.size() - 1):
+		dense.append([town.detail_route[i], town.detail_route[i + 1]])
+	var extra := 0
+	for segment: Array in dense:
+		var a: Vector2 = segment[0]
+		var b: Vector2 = segment[1]
+		var direction := (b - a).normalized()
+		var side := Vector2(-direction.y, direction.x)
+		for k in clampi(int(a.distance_to(b) * DENSE_GREENERY_PER_METER), 3, 160):
+			if extra >= DENSE_GREENERY_LIMIT:
+				break
+			var p := a.lerp(b, random.randf()) + side * random.randf_range(-42.0, 42.0)
+			if not bounds.has_point(Vector3(p.x, 0.0, p.y)):
+				continue
+			var x := clampi(int((p.x - origin.x) / cell), 0, columns - 1)
+			var y := clampi(int((p.y - origin.y) / cell), 0, rows - 1)
+			if blocked[y * columns + x] == 1 or p.distance_to(park_center) < park_radius:
+				continue
+			extra += 1
+			var serial := 100000 + extra
+			var pos := Vector3(p.x, -0.1, p.y)
+			if serial % 31 == 0:
+				town.bush(pos, serial, random.randf_range(0.8, 1.3))
+			else:
+				town.grass_tuft(pos, serial)
 
 ## Frecce dorate a terra lungo il percorso, al posto dei vecchi dischi.
 func route_markers(route: Array) -> void:

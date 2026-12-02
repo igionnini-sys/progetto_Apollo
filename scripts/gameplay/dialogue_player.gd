@@ -13,8 +13,12 @@ var last_bark_ms: int = -100000
 var drive_queue: Array[String] = []
 var drive_text: String = ""
 var drive_time: float = 0.0
+var said_queue: Array[String] = []
+var said_time: float = 0.0
 const DRIVE_LINE_SECONDS := 4.5
 const BARK_COOLDOWN_MS := 4500
+## Tempo minimo di lettura di una battuta di `say` prima che la successiva la sostituisca.
+const SAY_MIN_SECONDS := 3.0
 
 func _ready() -> void:
 	profile = Family.load_profile()
@@ -23,15 +27,23 @@ func _ready() -> void:
 	lines.merge(JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/wash.json")))
 	lines.merge(JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/christmas.json")))
 
-## `values`: segnaposto in più per le battute, per esempio {"fruit": "arance", "customer": "Nonna Rina"}.
-func format_line(line: Dictionary, values: Dictionary = {}) -> String:
-	var text := str(line.text).replace("{cats}", str(profile.cats.name)).replace("{grandmother}", str(profile.grandmother.name)).replace("{granddaughter}", str(profile.granddaughter.name)).replace("{accelerate}", Controls.accelerate_hint())
+## Sostituisce i nomi della famiglia e i comandi; usato anche per i titoli delle cutscene.
+## `values`: segnaposto in più, per esempio {"fruit": "arance", "customer": "Nonna Rina"}.
+func fill(text: String, values: Dictionary = {}) -> String:
+	var result := text.replace("{cats}", str(profile.cats.name)).replace("{grandmother}", str(profile.grandmother.name)).replace("{granddaughter}", str(profile.granddaughter.name)).replace("{accelerate}", Controls.accelerate_hint())
 	for key in values:
-		text = text.replace("{%s}" % key, str(values[key]))
-	return ("Babbo Natale" if line.speaker == "santa" else str(profile[line.speaker].name)) + ": «" + text + "»"
+		result = result.replace("{%s}" % key, str(values[key]))
+	return result
+
+func format_line(line: Dictionary, values: Dictionary = {}) -> String:
+	var speaker := "Babbo Natale" if line.speaker == "santa" else str(profile[line.speaker].name)
+	# I nomi predefiniti possono essere minuscoli («le gatte»): come intestazione vanno in maiuscolo.
+	speaker = speaker.left(1).to_upper() + speaker.substr(1)
+	return speaker + ": «" + fill(str(line.text), values) + "»"
 
 func begin(key: String, extra: String = "", tail: String = "") -> void:
 	clear_drive_lines()
+	clear_said_lines()
 	sequence = lines[key].duplicate()
 	if extra != "":
 		sequence.append_array(lines[extra])
@@ -52,12 +64,29 @@ func advance() -> void:
 		current_text = format_line(sequence[index])
 		line_changed.emit()
 
-func say(key: String, once: bool = true) -> void:
+func say(key: String, once: bool = true, urgent: bool = false) -> void:
 	if once and seen.has(key):
 		return
 	seen[key] = true
-	current_text = format_line(lines[key])
+	var text := format_line(lines[key])
+	if urgent:
+		said_queue.clear()
+		_show_said(text)
+		return
+	if said_time > 0.0:
+		# Due eventi ravvicinati: la battuta precedente resta leggibile e questa aspetta il suo turno.
+		said_queue.append(text)
+		return
+	_show_said(text)
+
+func _show_said(text: String) -> void:
+	current_text = text
+	said_time = SAY_MIN_SECONDS
 	line_changed.emit()
+
+func clear_said_lines() -> void:
+	said_queue.clear()
+	said_time = 0.0
 
 ## Battuta ripetibile durante la guida: una variante a caso, non più di una ogni pochi secondi.
 ## `important` scavalca l'attesa fra due battute (consegne fatte o mancate).
@@ -100,7 +129,13 @@ func _next_drive_line() -> void:
 		drive_time = DRIVE_LINE_SECONDS
 
 func _process(delta: float) -> void:
-	if get_tree().paused or drive_time <= 0.0:
+	if get_tree().paused:
+		return
+	if said_time > 0.0:
+		said_time -= delta
+		if said_time <= 0.0 and not said_queue.is_empty():
+			_show_said(said_queue.pop_front())
+	if drive_time <= 0.0:
 		return
 	drive_time -= delta
 	if drive_time <= 0.0:
@@ -113,6 +148,7 @@ func clear_drive_lines() -> void:
 
 func reset() -> void:
 	clear_drive_lines()
+	clear_said_lines()
 	last_bark_ms = -100000
 	seen.clear()
 	sequence = []

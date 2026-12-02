@@ -23,6 +23,7 @@ const IntroPlayer = preload("res://scripts/ui/intro_player.gd")
 const SaveStore = preload("res://scripts/utilities/save_store.gd")
 const Atmosphere = preload("res://scripts/environment/atmosphere.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
+const LoadingScreen = preload("res://scripts/ui/loading_screen.gd")
 ## Telecamera del lavaggio, nel riferimento di Apollo: a destra e dietro, verso il lato con le macchie.
 const WASH_CAMERA_OFFSET := Vector3(9.0, 4.0, 6.0)
 const WASH_CAMERA_LOOK := Vector3(0.0, 1.25, 0.0)
@@ -65,6 +66,10 @@ var resume_ok: bool = false
 var delivery_result: Dictionary = {}
 var intro: CanvasLayer
 var intro_for_tests: bool = false
+var changing_environment: bool = false
+var wash_sticker_new: bool = false
+var story_new_rewards: Array[String] = []
+var christmas_badge_new: bool = false
 
 func _ready() -> void:
 	if selected_wash or selected_christmas:
@@ -122,9 +127,6 @@ func _ready() -> void:
 	if selected_story != "":
 		mission.set_script(StoryMission)
 		mission.world = world
-		mission.challenge = selected_story == "parking"
-		mission.traffic_light = world.story_traffic
-		mission.traffic_index = world.data.route.find(str(world.story_data.traffic_node))-1
 	if selected_park != "":
 		mission.park_name = world.park_data.name
 	if selected_race != "":
@@ -253,7 +255,7 @@ func _ready() -> void:
 		mission.countdown_tick.connect(func(value: int): audio.countdown(value))
 	mission.changed.connect(func(): audio.chime())
 	if selected_story != "":
-		mission.story_event.connect(func(key: String): dialogue.say(key, key != "parking"))
+		mission.story_event.connect(func(key: String): dialogue.say(key, true, key == "arrival"))
 		mission.coin_collected.connect(func(_count: int): audio.coin())
 		mission.bill_collected.connect(func(_cents: int): audio.chime())
 		mission.crate_smashed.connect(func(_count: int): audio.smash())
@@ -293,11 +295,20 @@ func visit_wash() -> void:
 	change_environment(true, "", "", "", true)
 
 func visit_story(id: String) -> void:
-	if id == "parking" and not "school" in get_tree().get_meta("apollo_story_rewards", []):
+	if id != "school":
 		return
 	change_environment(true, "", id)
 
 func change_environment(volpiano: bool, park: String = "", story: String = "", race: String = "", wash: bool = false, christmas: bool = false) -> void:
+	if changing_environment:
+		return
+	changing_environment = true
+	set_process_input(false)
+	var loading := LoadingScreen.new()
+	get_tree().root.add_child(loading)
+	# Lasciamo disegnare la schermata prima della costruzione sincrona della città.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	get_tree().paused = false
 	var next: Node3D = load("res://scenes/main/main.tscn").instantiate()
 	next.use_volpiano = volpiano
@@ -307,6 +318,7 @@ func change_environment(volpiano: bool, park: String = "", story: String = "", r
 	next.selected_wash = wash
 	next.selected_christmas = christmas
 	get_tree().root.add_child(next)
+	loading.finish_when_drawn()
 	queue_free()
 
 func lighting() -> void:
@@ -384,13 +396,14 @@ func start() -> void:
 		play_cutscene("level3_intro")
 		dialogue.begin("wash_intro")
 	if selected_story != "":
+		story_new_rewards.clear()
 		mission.active = false
 		vehicle.enabled = false
 		get_tree().paused = true
 		story_state = "intro"
 		dialogue.reset()
 		play_cutscene("level1_intro")
-		dialogue.begin("parking_intro" if selected_story == "parking" else "intro")
+		dialogue.begin("intro")
 	elif selected_race != "" and story_state == "intro":
 		dialogue.begin("delivery_intro")
 
@@ -404,11 +417,59 @@ func cutscene_anchors() -> Dictionary:
 		anchors["church"] = world.get_node("ChiesaSantiPietroPaolo").global_transform
 	if selected_story != "" and use_volpiano:
 		anchors["school"] = Transform3D(Basis.IDENTITY, world.geo(world.story_data.school_lat_lon[0], world.story_data.school_lat_lon[1]))
+	if selected_christmas and is_instance_valid(mission.gift) and is_instance_valid(mission.santa):
+		anchors["gift"] = christmas_gift_anchor()
 	return anchors
+
+## Riferimento dell'inquadratura del regalo: a metà fra Babbo Natale e le gomme, con la camera dall'alto
+## e di tre quarti (così uno non copre l'altro e si vedono le gomme una per una). Si provano più direzioni,
+## nell'ordine che nelle prove mostrava meglio il regalo, finché nessun muro, edificio o furgone si
+## mette in mezzo. Alberi e cespugli non hanno collisioni: il primo angolo è scelto per evitarli.
+func christmas_gift_anchor() -> Transform3D:
+	var figure: Vector3 = mission.santa.get_child(0).global_position
+	var present: Vector3 = mission.gift.global_position
+	var center := (figure + present) * 0.5
+	var across := present - figure
+	across.y = 0.0
+	var right: Vector3 = across.normalized() if across.length() > 0.1 else mission.santa.global_basis.x
+	# La camera sta sul lato +z del riferimento: lo scegliamo davanti a Babbo Natale, che guarda verso -z.
+	if right.cross(Vector3.UP).dot(-mission.santa.global_basis.z) < 0.0:
+		right = -right
+	var base := Basis(right, Vector3.UP, right.cross(Vector3.UP))
+	var offset := Vector3(0, 2.6, 7.0)
+	for shot: Dictionary in cutscene.scenes.get("level4_outro", {}).get("shots", []):
+		if str(shot.get("id", "")) == "regalo_per_apollo":
+			offset = cutscene._vec(shot.get("from"), offset)
+	var space: PhysicsDirectSpaceState3D = vehicle.get_world_3d().direct_space_state
+	for angle: float in [-PI * 0.25, PI * 0.75, -PI * 0.5, PI * 0.25, 0.0, PI * 0.5, PI, -PI * 0.75]:
+		var frame := Transform3D(base.rotated(Vector3.UP, angle), center)
+		var camera_position: Vector3 = frame * offset
+		var clear := true
+		for target: Vector3 in [figure + Vector3.UP * 1.3, present + Vector3.UP * 1.0]:
+			var query := PhysicsRayQueryParameters3D.create(target, camera_position)
+			query.hit_back_faces = true
+			if not space.intersect_ray(query).is_empty():
+				clear = false
+				break
+		if clear:
+			return frame
+	return Transform3D(base, center)
+
+## Nella schermata finale la camera resta sul regalo, come nell'ultima inquadratura dell'epilogo.
+func show_christmas_gift_camera() -> void:
+	if not is_instance_valid(mission.gift):
+		return
+	var view := Camera3D.new()
+	add_child(view)
+	if cutscene.frame_camera(view, "level4_outro", "regalo_per_apollo", cutscene_anchors()):
+		park_camera = view
+		park_camera.current = true
+	else:
+		view.queue_free()
 
 ## Avvia una cutscene 3D; la sua camera diventa `park_camera` così pausa, garage e test la trattano come le altre.
 func play_cutscene(id: String) -> void:
-	if cutscene.play(id, cutscene_anchors(), save_store.settings.reduced_motion, selected_story != "parking"):
+	if cutscene.play(id, cutscene_anchors(), save_store.settings.reduced_motion, true):
 		park_camera = cutscene.camera
 
 ## Chiude la cutscene (o la camera narrativa dei parchi) e rida la camera di guida.
@@ -444,6 +505,7 @@ func dialogue_finished() -> void:
 	if selected_christmas and story_state == "christmas_ending":
 		story_state = "complete"
 		end_cutscene()
+		show_christmas_gift_camera()
 		audio.set_music_context("menu")
 		hud.show_christmas_completed()
 		return
@@ -468,7 +530,7 @@ func dialogue_finished() -> void:
 		end_cutscene()
 		audio.set_music_context("menu")
 		dialogue.lines_for_delivery(delivery_result.stars, delivery_result.stars >= 2)
-		hud.show_delivery_result(delivery_result.stars, delivery_result.count, delivery_result.total, delivery_result.seconds, delivery_result.par, delivery_result.gained)
+		hud.show_delivery_result(delivery_result.stars, delivery_result.count, delivery_result.total, delivery_result.seconds, delivery_result.par, delivery_result.gained, delivery_result.record)
 		return
 	if selected_race != "" and story_state == "intro":
 		race_intro_done = true
@@ -492,11 +554,6 @@ func dialogue_finished() -> void:
 		story_state = "complete"
 		end_cutscene()
 		audio.set_music_context("menu")
-		var rewards: Array = get_tree().get_meta("apollo_story_rewards", [])
-		if not selected_story in rewards:
-			rewards.append(selected_story)
-		get_tree().set_meta("apollo_story_rewards", rewards)
-		persist()
 		hud.show_story_completed()
 
 func resume_game() -> void:
@@ -702,14 +759,19 @@ func finish() -> void:
 	get_tree().paused = true
 	if selected_christmas:
 		mission.santa.show()
-		if not "natale" in save_store.achievements:
+		# Le gomme nuove compaiono accanto a Babbo Natale: l'epilogo le inquadra e restano nella schermata finale.
+		mission.show_gift()
+		christmas_badge_new = not "natale" in save_store.achievements
+		if christmas_badge_new:
 			save_store.achievements.append("natale")
 		persist()
 		story_state = "christmas_ending"
 		play_cutscene("level4_outro")
 		dialogue.begin("christmas_ending")
 	elif selected_wash:
-		if not "apollo_splendente" in save_store.achievements:
+		# La schermata finale annuncia lo sblocco solo la prima volta.
+		wash_sticker_new = not "apollo_splendente" in save_store.achievements
+		if wash_sticker_new:
 			save_store.achievements.append("apollo_splendente")
 		persist()
 		end_cutscene()
@@ -718,16 +780,21 @@ func finish() -> void:
 		dialogue.begin("wash_ending")
 	elif selected_story != "":
 		story_state = "ending"
-		play_cutscene("level1_parking_outro" if selected_story == "parking" else "level1_outro")
-		if selected_story == "parking":
-			dialogue.begin("parking_ending")
-		else:
-			var result: String = mission.money_result()
-			for id in (["wallet", "all_money"] if result == "win" else (["wallet"] if result == "ok" else [])):
-				if not id in save_store.achievements:
-					save_store.achievements.append(id)
-			persist()
-			dialogue.begin("ending", "ending_" + result, "ending_cats")
+		play_cutscene("level1_outro")
+		story_new_rewards.clear()
+		var result: String = mission.money_result()
+		for id in (["wallet", "all_money"] if result == "win" else (["wallet"] if result == "ok" else [])):
+			if not id in save_store.achievements:
+				save_store.achievements.append(id)
+				story_new_rewards.append(id)
+		# La medaglia vale anche se si torna al menu durante l'epilogo, come i traguardi del portafoglio.
+		var rewards: Array = get_tree().get_meta("apollo_story_rewards", [])
+		if not selected_story in rewards:
+			rewards.append(selected_story)
+			story_new_rewards.append(selected_story)
+		get_tree().set_meta("apollo_story_rewards", rewards)
+		persist()
+		dialogue.begin("ending", "ending_" + result, "ending_cats")
 	elif selected_park != "":
 		search_open = true
 		world.get_node("Arrivo").hide()
@@ -748,9 +815,11 @@ func finish() -> void:
 		var count: int = mission.delivered_count()
 		var total: int = mission.customers_total()
 		var seconds: float = mission.run_time
-		var gained: Array = save_store.record_delivery(count, total, stars, seconds)
+		var mode: String = mission.run_mode if mission.run_mode != "" else mission.mode_key()
+		var gained: Array = save_store.record_delivery(count, total, stars, seconds, mode)
 		persist()
-		delivery_result = {"stars": stars, "count": count, "total": total, "seconds": seconds, "par": mission.par_seconds(), "gained": gained}
+		delivery_result = {"stars": stars, "count": count, "total": total, "seconds": seconds, "par": mission.current_par(), "gained": gained,
+			"record": save_store.best_time_for(mode)}
 		story_state = "delivery_ending"
 		# Due stelle o più vuol dire tutte le consegne fatte.
 		var outro := "level2_outro_all" if stars >= 2 else "level2_outro_some"

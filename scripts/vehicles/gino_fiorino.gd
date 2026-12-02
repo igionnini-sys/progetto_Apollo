@@ -10,22 +10,31 @@ const WHEEL_RADIUS := 0.31
 const AXLES := [-1.17, 1.13]
 const BODY_HALF := 0.76
 const WHEEL_X := 0.68
-var red := Color("d2341d")
+var red := Color("b91f23")
 var black := Color("1f2326")
 var wheels: Array[Node3D] = []
 # Copie proprie: i materiali luminosi in cache sono condivisi e qui l'intensità cambia durante la guida.
 var headlight_material: StandardMaterial3D = Materials.glow(Color("f7f1da"), 0.0).duplicate()
 var brake_material: StandardMaterial3D = Materials.glow(Color("b01616"), 0.15).duplicate()
+## Luci di retromarcia: lenti bianche nei fanali posteriori e due fasci verso il basso, accesi solo andando indietro.
+var reverse_material: StandardMaterial3D = Materials.glow(Color("e8e4d4"), 0.0).duplicate()
+var reverse_lights: Array[SpotLight3D] = []
 var roof_crates: Array[Node3D] = []
+var driver: Node3D
 var _last_speed: float = 0.0
 var _brake_level: float = 0.0
 var _jolt: float = 0.0          # sobbalzo sulla buca, da 1 a 0
 const BRAKE_OFF := 0.15
 const BRAKE_ON := 2.6
-var window := Materials.glass(Color(0.05, 0.08, 0.1, 0.78))
-var paint_material: StandardMaterial3D
-var rubber: StandardMaterial3D
-var bumper_plastic: StandardMaterial3D
+var window: StandardMaterial3D = make_glass()
+## Vetri della cassa e del portellone: fumé quasi opachi, dietro non c'è un abitacolo da mostrare.
+var window_cargo: StandardMaterial3D = make_glass(0.94)
+var rim_material: StandardMaterial3D
+## Vernice con colore dai vertici (carrozzeria) e vernice a colore fisso (piccole parti: sportello, nervature).
+var paint_material: ShaderMaterial
+var paint_flat: ShaderMaterial
+var rubber: Material
+var bumper_plastic: Material
 var chrome: StandardMaterial3D
 var dark_metal: StandardMaterial3D
 
@@ -46,24 +55,35 @@ func _ready() -> void:
 	fruit_crates()
 
 func make_materials() -> void:
-	paint_material = StandardMaterial3D.new()
-	paint_material.vertex_color_use_as_albedo = true
-	paint_material.vertex_color_is_srgb = true
-	paint_material.roughness = 0.3
-	paint_material.metallic_specular = 0.65
-	paint_material.clearcoat_enabled = true
-	paint_material.clearcoat = 0.9
-	paint_material.clearcoat_roughness = 0.07
-	rubber = Materials.plastic(Color("17191b"), 0.85)
-	bumper_plastic = Materials.plastic(Color("2c3034"), 0.62)
+	# Stessa famiglia di materiali di Apollo: vernice con strato trasparente, plastiche granulose, gomma con battistrada.
+	paint_material = Materials.shader("fiorino_paint.gdshader")
+	paint_flat = Materials.shader("fiorino_paint.gdshader", {"use_vertex_color": false, "base_color": Color("a01c20")})
+	rubber = Materials.shader("vehicle_plastic.gdshader", {"tint": Color("141618")})
+	bumper_plastic = Materials.shader("vehicle_plastic.gdshader", {"tint": Color("2a2e31")})
+	# Cerchio in lamiera verniciata chiara: poco metallico, così non diventa uno specchio azzurro.
+	rim_material = StandardMaterial3D.new()
+	rim_material.albedo_color = Color("a9adab")
+	rim_material.metallic = 0.0
+	rim_material.roughness = 0.5
 	chrome = Materials.metal(Color("d9dddd"), 0.12)
 	dark_metal = Materials.metal(Color("2e3336"), 0.45)
+
+## Vetri come quelli di Apollo: scuri e molto lucidi, abbastanza trasparenti da far vedere sedili e conducente.
+static func make_glass(opacity: float = 0.36) -> StandardMaterial3D:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.10, 0.16, 0.18, opacity)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.05
+	glass.metallic = 0.0
+	glass.metallic_specular = 0.6
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return glass
 
 ## Sporco e vernice sbiadita: fango alla base, polvere sulle superfici orizzontali, tetto leggermente schiarito.
 func shade(p: Vector3, base: Color) -> Color:
 	var result := base
 	var mud := 1.0 - smoothstep(0.36, 0.78, p.y)
-	result = result.lerp(Color("5a4636"), mud * 0.28)
+	result = result.lerp(Color("5a4636"), mud * 0.12)
 	var sun := smoothstep(1.4, 1.78, p.y) * 0.12 + smoothstep(0.85, 0.98, p.y) * smoothstep(-1.0, -1.8, p.z) * 0.08
 	result = result.lerp(Color("d96a52"), sun)
 	var streak := (sin(p.z * 23.0 + p.x * 3.0) * 0.5 + 0.5) * smoothstep(0.9, 0.5, p.y) * 0.06
@@ -161,11 +181,19 @@ func body() -> void:
 		[0.15, 0.76, 0.36, 0.96, 0.09, 0.0]], red, "Carrozzeria")
 
 func greenhouse() -> void:
+	# Cabina vuota: solo un tetto sottile appoggiato sui montanti. I vetri sono trasparenti e lasciano vedere
+	# sedili, plancia e Gino alla guida (prima era un blocco pieno dipinto di rosso sotto i vetri).
 	loft([
-		[-0.92, 0.69, 0.90, 0.95, 0.05, 0.04],
-		[-0.68, 0.69, 0.90, 1.22, 0.07, 0.05],
-		[-0.40, 0.69, 0.90, 1.47, 0.09, 0.06],
-		[0.14, 0.69, 0.90, 1.50, 0.10, 0.06]], red, "Abitacolo")
+		[-0.42, 0.69, 1.40, 1.465, 0.05, 0.06],
+		[-0.20, 0.69, 1.41, 1.485, 0.06, 0.06],
+		[0.07, 0.69, 1.43, 1.50, 0.07, 0.06]], red, "TettoCabina")
+	# Pavimento e pareti dell'abitacolo scuri, rivestimento della parete dietro i sedili e fiancate interne delle porte.
+	var lining := Materials.shader("vehicle_plastic.gdshader", {"tint": Color("23272a")})
+	var floor_mat := rbox(Vector3(0, 0.972, -0.42), Vector3(1.34, 0.014, 1.0), 0.005, lining, "PavimentoCabina")
+	floor_mat.name = "PavimentoCabina"
+	rbox(Vector3(0, 1.22, 0.058), Vector3(1.36, 0.5, 0.02), 0.03, lining, "ParetePosteriore")
+	for side in [-1.0, 1.0]:
+		rbox(Vector3(side * 0.672, 1.0, -0.38), Vector3(0.03, 0.14, 0.82), 0.012, lining, "FiancataInternaPorta")
 	var tilt := Vector3(0, 0.84, -0.54) * 0.03
 	var screen := VehicleMesh.quad(self, Vector3(-0.62, 0.98, -0.88), Vector3(0.62, 0.98, -0.88), Vector3(0.58, 1.43, -0.38), Vector3(-0.58, 1.43, -0.38), Color("26373d"), "Parabrezza")
 	screen.position = tilt
@@ -206,7 +234,7 @@ func cargo_box() -> void:
 		[1.87, 0.75, 0.41, 1.735, 0.13, 0.0],
 		[1.92, 0.73, 0.43, 1.68, 0.09, 0.0]], red, "Cassa")
 	var cream := Materials.plastic(Color("ece3c8"), 0.55)
-	var dark_red := paint_material
+	var dark_red := paint_flat
 	for side in [-1.0, 1.0]:
 		# Linea di carattere e fascia decorativa crema sui fianchi.
 		rbox(Vector3(side * 0.774, 0.74, 1.0), Vector3(0.012, 0.02, 1.7), 0.006, cream, "FasciaDecorativa")
@@ -216,7 +244,7 @@ func cargo_box() -> void:
 		# Finestrino laterale della cassa con cornice.
 		var outline := PackedVector2Array([Vector2(0.45, 1.38), Vector2(1.05, 1.38), Vector2(1.05, 1.64), Vector2(0.45, 1.64)])
 		var glass := VehicleMesh.side(self, outline, side * 0.774, Color("26373d"), "FinestrinoCassa")
-		glass.material_override = window
+		glass.material_override = window_cargo
 		for i in outline.size():
 			var p := outline[i]
 			var q := outline[(i + 1) % outline.size()]
@@ -252,7 +280,15 @@ func trim() -> void:
 		rbox(Vector3(side * 0.77, 0.9, -0.12), Vector3(0.026, 0.035, 0.13), 0.012, rubber, "ManigliaPorta")
 		rbox(Vector3(side * 0.775, 0.935, -0.12), Vector3(0.01, 0.012, 0.11), 0.005, chrome, "TastoManiglia")
 		# Montante A e cornice del tetto in tinta nera.
-		bar(Vector3(side * 0.695, 0.96, -0.9), Vector3(side * 0.66, 1.44, -0.38), 0.04, 0.03, Vector3(side, 0, 0), rubber, "MontanteA")
+		# Montante A verniciato: un'unica fascia inclinata fra il bordo del parabrezza e quello del finestrino della porta.
+		var tilt := Vector3(0, 0.84, -0.54) * 0.03
+		var inner_low := Vector3(side * 0.62, 0.98, -0.88) + tilt
+		var inner_high := Vector3(side * 0.58, 1.43, -0.38) + tilt
+		var outer_high := Vector3(side * 0.699, 1.42, -0.46)
+		var outer_low := Vector3(side * 0.699, 1.02, -0.82)
+		for pass_index in 2:
+			var pillar := VehicleMesh.quad(self, inner_low, inner_high, outer_high, outer_low, red, "MontanteA") if pass_index == 0 else VehicleMesh.quad(self, outer_low, outer_high, inner_high, inner_low, red, "MontanteA")
+			pillar.material_override = paint_flat
 		# Ripetitore laterale.
 		rbox(Vector3(side * 0.77, 0.74, -1.6), Vector3(0.018, 0.035, 0.09), 0.008, Materials.glow(Color("e8921b"), 0.35), "RipetitoreLaterale")
 	# Linea del cofano e gocciolatoio.
@@ -299,7 +335,7 @@ func rear_end() -> void:
 	for x in [-0.36, 0.36]:
 		var pane := PackedVector3Array([Vector3(x - 0.27, 1.12, 1.923), Vector3(x + 0.27, 1.12, 1.923), Vector3(x + 0.27, 1.64, 1.923), Vector3(x - 0.27, 1.64, 1.923)])
 		var rear_glass := VehicleMesh.quad(self, pane[0], pane[1], pane[2], pane[3], Color("26373d"), "LunottoPosteriore")
-		rear_glass.material_override = window
+		rear_glass.material_override = window_cargo
 		for i in 4:
 			bar(pane[i] + Vector3(0, 0, 0.002), pane[(i + 1) % 4] + Vector3(0, 0, 0.002), 0.03, 0.014, Vector3(0, 0, 1), rubber, "GuarnizioneLunotto")
 	rbox(Vector3(0.1, 0.9, 1.93), Vector3(0.12, 0.035, 0.03), 0.014, rubber, "Maniglia")
@@ -314,7 +350,23 @@ func rear_end() -> void:
 		var stop := rbox(Vector3(x, 1.0, 1.935), Vector3(0.095, 0.17, 0.02), 0.025, brake_material, "FanaleRosso")
 		stop.name = "FanaleRosso"
 		rbox(Vector3(x, 0.84, 1.935), Vector3(0.095, 0.07, 0.02), 0.02, Materials.glow(Color("e8921b"), 0.2), "FrecciaPosteriore")
-		rbox(Vector3(x, 0.74, 1.935), Vector3(0.095, 0.08, 0.02), 0.02, Materials.glow(Color("e8e4d4"), 0.15), "Retromarcia")
+		rbox(Vector3(x, 0.74, 1.935), Vector3(0.095, 0.08, 0.02), 0.02, reverse_material, "Retromarcia")
+		var reverse_beam := SpotLight3D.new()
+		reverse_beam.name = "FascioRetromarcia"
+		reverse_beam.position = Vector3(x, 0.78, 2.0)
+		reverse_beam.rotation = Vector3(deg_to_rad(-40.0), PI, 0.0)
+		reverse_beam.light_color = Color("fff3da")
+		reverse_beam.light_energy = 1.4
+		reverse_beam.spot_range = 5.5
+		reverse_beam.spot_angle = 58.0
+		reverse_beam.visible = false
+		add_child(reverse_beam)
+		reverse_lights.append(reverse_beam)
+	# Paraspruzzi dietro le ruote posteriori e luce targa.
+	for side in [-1.0, 1.0]:
+		rbox(Vector3(side * 0.62, 0.3, 1.52), Vector3(0.26, 0.28, 0.014), 0.006, rubber, "Paraspruzzi")
+		rbox(Vector3(side * 0.62, 0.17, 1.52), Vector3(0.26, 0.05, 0.02), 0.01, bumper_plastic, "BordoParaspruzzi")
+	rbox(Vector3(0, 0.74, 1.95), Vector3(0.2, 0.03, 0.03), 0.01, bumper_plastic, "LuceTarga")
 	# Paraurti posteriore a gradino, con superficie antiscivolo.
 	rbox(Vector3(0, 0.4, 1.9), Vector3(1.62, 0.2, 0.18), 0.07, bumper_plastic, "ParaurtiPosteriore")
 	rbox(Vector3(0, 0.505, 1.9), Vector3(1.4, 0.016, 0.16), 0.006, rubber, "GradinoAntiscivolo")
@@ -371,42 +423,87 @@ func cab_interior() -> void:
 		rbox(Vector3(x, 1.12, 0.04), Vector3(0.42, 0.44, 0.1), 0.05, fabric, "Schienale")
 		rbox(Vector3(x, 1.4, 0.04), Vector3(0.24, 0.12, 0.07), 0.035, fabric, "Poggiatesta")
 	rbox(Vector3(0, 0.95, -0.2), Vector3(0.1, 0.16, 0.32), 0.04, plastic, "ConsolleCentrale")
+	# Gino alla guida: figura dedicata (capelli ricci, baffi, camicia rossa, grembiule), mani sul volante.
+	driver = Node3D.new()
+	driver.set_script(preload("res://scripts/characters/gino_figure.gd"))
+	driver.position = Vector3(-0.35, 0.97, 0.0)
+	add_child(driver)
 	# Interno della cassa scuro, così i finestrini non lasciano vedere attraverso.
 	G.box(self, Vector3(0, 1.2, 1.0), Vector3(1.4, 0.9, 1.5), Color("111416")).name = "InternoCassa"
 
+## Passaruota: macchia scura con fascia interna più chiara (fodera di plastica) e bordo svasato a sezione arrotondata,
+## che segue l'arco senza spigoli. Il bordo sporge dalla lamiera, così fa ombra e legge come un vero parafango.
 func wheel_arch(side: float, axle: float) -> void:
-	# Pozzetto scuro dietro la ruota (solo mezza ruota sopra la linea di soglia) e bordo di plastica leggermente svasato.
-	var x := side * 0.762
-	var builder := SurfaceTool.new()
-	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# La cassa è un filo più larga della cabina: il passaruota posteriore va appoggiato sulla sua fiancata.
+	var x := side * (0.783 if axle > 0.0 else 0.762)
 	var centre := Vector3(x, WHEEL_RADIUS, axle)
-	var steps := 24
+	var steps := 32
 	var radius := 0.375
+	var liner_radius := 0.335
+	var arch_start := 0.12
+	var arch_span := PI - 0.24
+	var well := SurfaceTool.new()
+	well.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in steps:
-		var a0 := 0.12 + (PI - 0.24) * float(i) / steps
-		var a1 := 0.12 + (PI - 0.24) * float(i + 1) / steps
-		var p0 := Vector3(x, WHEEL_RADIUS + sin(a0) * radius, axle - cos(a0) * radius)
-		var p1 := Vector3(x, WHEEL_RADIUS + sin(a1) * radius, axle - cos(a1) * radius)
-		var tri := [centre, p0, p1]
-		if (tri[1] - tri[0]).cross(tri[2] - tri[0]).x * side > 0.0:
-			tri.reverse()
-		for p: Vector3 in tri:
-			builder.set_normal(Vector3(side, 0, 0))
-			builder.add_vertex(p)
-	var well := MeshInstance3D.new()
-	well.mesh = builder.commit()
-	well.material_override = Materials.plastic(Color("0b0d0e"), 0.95)
-	well.name = "Pozzetto"
-	add_child(well)
+		var a0 := arch_start + arch_span * float(i) / steps
+		var a1 := arch_start + arch_span * float(i + 1) / steps
+		var outer0 := Vector3(x, WHEEL_RADIUS + sin(a0) * radius, axle - cos(a0) * radius)
+		var outer1 := Vector3(x, WHEEL_RADIUS + sin(a1) * radius, axle - cos(a1) * radius)
+		var inner0 := Vector3(x + side * 0.001, WHEEL_RADIUS + sin(a0) * liner_radius, axle - cos(a0) * liner_radius)
+		var inner1 := Vector3(x + side * 0.001, WHEEL_RADIUS + sin(a1) * liner_radius, axle - cos(a1) * liner_radius)
+		# Zona più scura verso l'alto, fodera più chiara in basso e ai lati.
+		var dark := Color("050607")
+		var liner := Color("1d2124")
+		for tri in [[centre, inner0, inner1, dark, dark, dark], [inner0, outer0, outer1, liner, liner, liner], [inner0, outer1, inner1, liner, liner, liner]]:
+			var pts: Array = [tri[0], tri[1], tri[2]]
+			if (pts[1] - pts[0]).cross(pts[2] - pts[0]).x * side > 0.0:
+				pts.reverse()
+			for p: Vector3 in pts:
+				well.set_normal(Vector3(side, 0, 0))
+				well.set_color(dark if p.distance_to(centre) < liner_radius + 0.002 else liner)
+				well.add_vertex(p)
+	var well_node := MeshInstance3D.new()
+	well_node.mesh = well.commit()
+	var well_material := StandardMaterial3D.new()
+	well_material.vertex_color_use_as_albedo = true
+	well_material.roughness = 0.95
+	well_node.material_override = well_material
+	add_child(well_node)
+	well_node.name = "Pozzetto"
+	# Bordo svasato: sezione a mezzo tondo spazzata lungo l'arco, appoggiata sulla lamiera.
+	var section := [Vector2(-0.024, 0.0), Vector2(-0.024, 0.012), Vector2(-0.016, 0.026), Vector2(-0.006, 0.033), Vector2(0.006, 0.033), Vector2(0.016, 0.026), Vector2(0.024, 0.012), Vector2(0.024, 0.0)]
+	var lip := SurfaceTool.new()
+	lip.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rim_radius := radius + 0.03
+	var rings: Array = []
+	for i in steps + 1:
+		var a := arch_start + arch_span * float(i) / steps
+		var radial := Vector3(0, sin(a), -cos(a))
+		var ring: Array[Vector3] = []
+		for s: Vector2 in section:
+			ring.append(Vector3(x + side * (s.y - 0.004), WHEEL_RADIUS, axle) + radial * (rim_radius + s.x))
+		rings.append(ring)
 	for i in steps:
-		var a0 := 0.12 + (PI - 0.24) * float(i) / steps
-		var a1 := 0.12 + (PI - 0.24) * float(i + 1) / steps
-		var r_mid := radius + 0.03
-		var p0 := Vector3(side * 0.768, WHEEL_RADIUS + sin(a0) * r_mid, axle - cos(a0) * r_mid)
-		var p1 := Vector3(side * 0.768, WHEEL_RADIUS + sin(a1) * r_mid, axle - cos(a1) * r_mid)
-		var segment := bar(p0, p1 + (p1 - p0) * 0.08, 0.044, 0.034, Vector3(side, 0, 0), rubber, "BordoPassaruota")
-		segment.position += Vector3(0, 0, 0)
+		for j in section.size() - 1:
+			var a: Vector3 = rings[i][j]
+			var b: Vector3 = rings[i + 1][j]
+			var c: Vector3 = rings[i + 1][j + 1]
+			var d: Vector3 = rings[i][j + 1]
+			for tri in [[a, b, c], [a, c, d]]:
+				var outward: Vector3 = (tri[0] + tri[1] + tri[2]) / 3.0 - Vector3(x - side * 0.02, WHEEL_RADIUS, axle)
+				if (tri[1] - tri[0]).cross(tri[2] - tri[0]).dot(outward) < 0.0:
+					tri.reverse()
+				for p: Vector3 in tri:
+					lip.add_vertex(p)
+	lip.generate_normals()
+	var lip_node := MeshInstance3D.new()
+	lip_node.mesh = lip.commit()
+	lip_node.material_override = rubber
+	add_child(lip_node)
+	lip_node.name = "BordoPassaruota"
 
+## Ruota: pneumatico con spalla bombata e battistrada (shader come Apollo), cerchio in lamiera stampata con canale,
+## fori di aerazione, calotta centrale e dadi esagonali; dietro si vedono disco e pinza del freno e la valvola.
 func wheel(pos: Vector3, side: float) -> void:
 	var pivot := Node3D.new()
 	pivot.position = pos
@@ -414,30 +511,42 @@ func wheel(pos: Vector3, side: float) -> void:
 	var face := Node3D.new()
 	face.rotation.y = 0.0 if side > 0.0 else PI
 	pivot.add_child(face)
-	# Pneumatico: spalla bombata e scanalature del battistrada.
 	var tyre_profile := PackedVector2Array([
 		Vector2(-0.092, 0.19), Vector2(-0.097, 0.215), Vector2(-0.098, 0.25), Vector2(-0.092, 0.285), Vector2(-0.076, 0.304),
 		Vector2(-0.06, 0.31), Vector2(-0.04, 0.31), Vector2(-0.035, 0.303), Vector2(-0.025, 0.303), Vector2(-0.02, 0.31),
 		Vector2(0.02, 0.31), Vector2(0.025, 0.303), Vector2(0.035, 0.303), Vector2(0.04, 0.31), Vector2(0.06, 0.31),
-		Vector2(0.076, 0.304), Vector2(0.092, 0.285), Vector2(0.098, 0.25), Vector2(0.097, 0.215), Vector2(0.092, 0.19)])
-	var tyre := VehicleMesh.lathe(face, tyre_profile, Color("1b1d1f"), "Pneumatico", 48)
-	tyre.material_override = Materials.plastic(Color("1a1c1e"), 0.9)
-	# Cerchio in lamiera con canale, calotta centrale e dadi.
+		Vector2(0.076, 0.304), Vector2(0.092, 0.285), Vector2(0.098, 0.25), Vector2(0.097, 0.215), Vector2(0.092, 0.19),
+		Vector2(0.088, 0.178), Vector2(0.080, 0.17)])
+	var tyre := VehicleMesh.lathe(face, tyre_profile, Color("1b1d1f"), "Pneumatico", 56)
+	tyre.material_override = Materials.shader("vehicle_rubber.gdshader")
+	# Cerchio: bordino, canale, piatto ondulato verso il centro e calotta sporgente.
 	var rim_profile := PackedVector2Array([
-		Vector2(0.085, 0.205), Vector2(0.1, 0.195), Vector2(0.1, 0.18), Vector2(0.09, 0.165), Vector2(0.074, 0.16),
-		Vector2(0.067, 0.125), Vector2(0.07, 0.092), Vector2(0.082, 0.078), Vector2(0.092, 0.05), Vector2(0.094, 0.0)])
-	var rim := VehicleMesh.lathe(face, rim_profile, Color("c3c9c9"), "Cerchio", 40)
-	rim.material_override = Materials.metal(Color("b9c0c1"), 0.28)
+		Vector2(0.084, 0.198), Vector2(0.097, 0.194), Vector2(0.1, 0.184), Vector2(0.096, 0.172), Vector2(0.082, 0.166),
+		Vector2(0.07, 0.164), Vector2(0.062, 0.15), Vector2(0.056, 0.125), Vector2(0.056, 0.095), Vector2(0.064, 0.074),
+		Vector2(0.078, 0.066), Vector2(0.086, 0.058), Vector2(0.09, 0.0)])
+	var rim := VehicleMesh.lathe(face, rim_profile, Color("c3c9c9"), "Cerchio", 48)
+	rim.material_override = rim_material
+	var cap := VehicleMesh.lathe(face, PackedVector2Array([Vector2(0.086, 0.058), Vector2(0.098, 0.05), Vector2(0.106, 0.034), Vector2(0.109, 0.0)]), Color("c3c9c9"), "CalottaCerchio", 28)
+	cap.material_override = rim_material
+	var hole_material := Materials.plastic(Color("0c0e0f"), 0.9)
+	var nut_material := Materials.metal(Color("8d9597"), 0.3)
 	for i in 5:
 		var angle := TAU * i / 5.0 + 0.3
-		var lug := disc(face, Vector3(0.08, cos(angle) * 0.1, sin(angle) * 0.1), 0.014, 0.014, Materials.metal(Color("8d9597"), 0.3), "x", 8)
+		# Dado a sei facce attorno alla calotta.
+		var lug := disc(face, Vector3(0.1, cos(angle) * 0.04, sin(angle) * 0.04), 0.0105, 0.012, nut_material, "x", 6)
 		lug.name = "Dado"
-		var slot := G.box(face, Vector3(0.071, cos(angle + 0.63) * 0.135, sin(angle + 0.63) * 0.135), Vector3(0.006, 0.05, 0.02), Color.WHITE)
-		slot.rotation.x = angle + 0.63
-		slot.material_override = Materials.plastic(Color("2a2f31"), 0.8)
-		slot.name = "FeritoiaCerchio"
+		# Foro di aerazione stampato nel piatto, con bordo rialzato.
+		var hole_angle := angle + 0.63
+		var hole := disc(face, Vector3(0.062, cos(hole_angle) * 0.118, sin(hole_angle) * 0.118), 0.02, 0.006, hole_material, "x", 14)
+		hole.name = "ForoCerchio"
+		var ring := disc(face, Vector3(0.0605, cos(hole_angle) * 0.118, sin(hole_angle) * 0.118), 0.026, 0.004, rim_material, "x", 14)
+		ring.name = "BordoForo"
+	# Valvola di gonfiaggio.
+	disc(face, Vector3(0.09, 0.172, 0.0), 0.006, 0.02, rubber, "y", 6).name = "Valvola"
+	# Disco e pinza del freno, visibili attraverso i fori.
+	var brake_disc := disc(face, Vector3(0.025, 0.0, 0.0), 0.15, 0.014, Materials.metal(Color("7a8083"), 0.5), "x", 36)
+	brake_disc.name = "DiscoFreno"
 	wheels.append(pivot)
-	# Pinza del freno fissa dietro il cerchio.
 	rbox(Vector3(pos.x - side * 0.02, pos.y + 0.1, pos.z + 0.07), Vector3(0.05, 0.1, 0.1), 0.02, Materials.plastic(Color("8a2a1e"), 0.5), "PinzaFreno")
 
 ## Cassette di frutta sul tetto: Gino è un fruttivendolo. Portapacchi, listelli di legno e frutta lucida.
@@ -505,16 +614,25 @@ func fruit(parent: Node3D, pos: Vector3, radius: float, color: Color) -> void:
 ## Ruote che girano e anteriori che sterzano (`steer` in radianti, positivo a sinistra), luci di stop in frenata
 ## e sobbalzo sulla buca. Il nodo che contiene Gino ne imposta prima la posizione a ogni frame.
 func animate(speed: float, delta: float, steer: float = 0.0) -> void:
+	# Gino guarda dove sterza.
+	if is_instance_valid(driver) and driver.has_method("look"):
+		driver.look(steer)
 	for i in wheels.size():
 		var pivot := wheels[i]
 		pivot.rotation.x -= speed / WHEEL_RADIUS * delta
 		# Le prime due ruote sono quelle dell'asse anteriore (AXLES[0]).
 		pivot.rotation.y = steer if i < 2 else 0.0
 	if delta > 0.0:
-		var decel := (_last_speed - speed) / delta
-		var braking := decel > 1.5 or (speed < 0.3 and _last_speed < 0.3)
+		# Frenata = perdita di velocità nel verso di marcia, anche all'indietro: partire in retro non accende gli stop.
+		var decel := (absf(_last_speed) - absf(speed)) / delta
+		var braking := decel > 1.5 or (absf(speed) < 0.3 and absf(_last_speed) < 0.3)
 		_brake_level = lerpf(_brake_level, 1.0 if braking else 0.0, 1.0 - exp(-12.0 * delta))
 		brake_material.emission_energy_multiplier = lerpf(BRAKE_OFF, BRAKE_ON, _brake_level)
+	# Retromarcia: il furgoncino arretra davvero (velocità negativa, stesso segno delle ruote).
+	var reversing := speed < -0.2
+	reverse_material.emission_energy_multiplier = 3.2 if reversing else 0.0
+	for beam in reverse_lights:
+		beam.visible = reversing
 	_last_speed = speed
 	if _jolt > 0.0:
 		_jolt = maxf(_jolt - delta * 2.2, 0.0)
@@ -543,6 +661,9 @@ func reset_visual() -> void:
 	_last_speed = 0.0
 	_brake_level = 0.0
 	brake_material.emission_energy_multiplier = BRAKE_OFF
+	reverse_material.emission_energy_multiplier = 0.0
+	for beam in reverse_lights:
+		beam.visible = false
 	for pivot in wheels:
 		pivot.rotation = Vector3.ZERO
 	for crate in roof_crates:

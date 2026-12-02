@@ -2,6 +2,12 @@ extends RefCounted
 ## Mappature disponibili anche nei test senza impostazioni dell'editor.
 
 static func setup() -> void:
+	# Le azioni UI predefinite includono la tastiera, ma non necessariamente il controller.
+	# Conserva le associazioni esistenti: A conferma nei menu e nei dialoghi.
+	var confirm := InputEventJoypadButton.new()
+	confirm.button_index = JOY_BUTTON_A
+	if not InputMap.action_has_event("ui_accept", confirm):
+		InputMap.action_add_event("ui_accept", confirm)
 	bind("accelerate", [KEY_W, KEY_UP], JOY_BUTTON_A)
 	bind("reverse", [KEY_S, KEY_DOWN], JOY_BUTTON_B)
 	bind("left", [KEY_A, KEY_LEFT], JOY_BUTTON_DPAD_LEFT)
@@ -59,6 +65,9 @@ static func note_event(event: InputEvent) -> void:
 
 static func accelerate_hint() -> String:
 	return "ACCELERA" if touch_mode else ("A o grilletto destro" if gamepad else "W")
+
+static func reverse_hint() -> String:
+	return "R" if touch_mode else ("LT o B" if gamepad else "S")
 
 static func brake_hint() -> String:
 	return "FRENO" if touch_mode else ("X" if gamepad else "Spazio")

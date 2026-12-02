@@ -33,7 +33,7 @@ func inspect_sequence(main: Node3D, name: String) -> void:
 		main.dialogue.advance()
 
 func run() -> void:
-	for selection in [{"story": "school"}, {"story": "parking"}, {"race": "level2_race"}, {"wash": true}]:
+	for selection in [{"story": "school"}, {"race": "level2_race"}, {"wash": true}]:
 		var main: Node3D = load("res://scenes/main/main.tscn").instantiate()
 		main.use_volpiano = true
 		main.selected_story = selection.get("story", "")
@@ -53,5 +53,6 @@ func run() -> void:
 		paused = false
 		main.queue_free()
 		await settled()
+	OS.delay_msec(100)
 	print("ESITO LAYOUT DIALOGHI: %d errori" % failures)
 	quit(0 if failures == 0 else 1)

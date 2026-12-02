@@ -3,7 +3,9 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-ANCHORS = {'apollo', 'gino', 'grid', 'school', 'church'}
+ANCHORS = {'apollo', 'gino', 'grid', 'school', 'church', 'gift'}
+# Inquadrature volutamente in 3D, senza illustrazione: mostrano oggetti creati in gioco.
+SHOTS_3D = {('level4_outro', 'regalo_per_apollo')}
 
 
 def load(path):
@@ -20,7 +22,7 @@ class CutsceneDataTests(unittest.TestCase):
             self.dialogue.update(load(f'data/dialogue/{name}.json'))
 
     def test_expected_scenes_exist(self):
-        for key in ('level1_intro', 'level1_outro', 'level1_parking_outro', 'level2_intro', 'level2_outro_all', 'level2_outro_some', 'level3_intro', 'level3_outro', 'level4_intro', 'level4_outro'):
+        for key in ('level1_intro', 'level1_outro', 'level2_intro', 'level2_outro_all', 'level2_outro_some', 'level3_intro', 'level3_outro', 'level4_intro', 'level4_outro'):
             self.assertIn(key, self.scenes)
 
     def test_shots_are_well_formed(self):
@@ -57,7 +59,9 @@ class CutsceneDataTests(unittest.TestCase):
             self.assertEqual(scene['mode'], 'lines')
             self.assertEqual([shot['from_line'] for shot in scene['shots']], [0, 2])
             lines = self.dialogue[scene['dialogue']]
-            self.assertEqual(lines[2]['speaker'], 'grandfather')
+            # La nipotina scopre Apollo sporco (si rivolge al nonno) e anticipa il lavaggio.
+            self.assertEqual(lines[2]['speaker'], 'granddaughter')
+            self.assertIn('sporco di pomodoro', lines[2]['text'])
             self.assertIn('Prossima missione: laviamo Apollo!', lines[2]['text'])
 
     def test_illustrations_exist_and_have_landscape_resolution(self):
@@ -82,9 +86,13 @@ class CutsceneDataTests(unittest.TestCase):
         for key, starts in (('level3_intro', [0, 1, 2, 3]),
                             ('level3_outro', [0, 1, 3]),
                             ('level4_intro', [0, 1, 4, 6]),
-                            ('level4_outro', [0, 1])):
-            shots = self.scenes[key]['shots']
-            self.assertEqual([shot['from_line'] for shot in shots], starts, key)
+                            ('level4_outro', [0, 1, 3])):
+            all_shots = self.scenes[key]['shots']
+            self.assertEqual([shot['from_line'] for shot in all_shots], starts, key)
+            shots = [shot for shot in all_shots if (key, shot['id']) not in SHOTS_3D]
+            for shot in all_shots:
+                if (key, shot['id']) in SHOTS_3D:
+                    self.assertNotIn('image', shot, f'{key}/{shot["id"]}')
             self.assertEqual(len({shot['image'] for shot in shots}), len(shots), key)
             for shot in shots:
                 path = ROOT / shot['image'].removeprefix('res://')

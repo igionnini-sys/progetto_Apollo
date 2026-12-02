@@ -50,6 +50,38 @@ static func blob() -> ArrayMesh:
 	cache.blob = builder.commit()
 	return cache.blob
 
+## Ciuffo d'erba: nove fili sottili, rastremati e incurvati verso l'esterno. Alto 1, raggio 0,5,
+## base a y = -0,5 come le altre forme centrate. Le normali puntano verso l'alto: i fili si illuminano come un prato.
+static func tuft() -> ArrayMesh:
+	if cache.has("tuft"):
+		return cache.tuft
+	var builder := SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var random := RandomNumberGenerator.new()
+	random.seed = 4417
+	var blades := 9
+	for i in blades:
+		var angle := TAU * float(i) / blades + random.randf() * 0.6
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		var across := Vector3(-out.z, 0.0, out.x)
+		var radius := 0.04 + random.randf() * 0.2
+		var height := 0.6 + random.randf() * 0.4
+		var lean := 0.25 + random.randf() * 0.55
+		var half_width := 0.032 + random.randf() * 0.02
+		var base := out * radius + Vector3.DOWN * 0.5
+		var mid := base + out * lean * height * 0.28 + Vector3.UP * height * 0.55
+		var tip := base + out * lean * height + across * (random.randf() - 0.5) * 0.12 + Vector3.UP * height * 0.92
+		var normal := (Vector3.UP * 1.4 + out * 0.5).normalized()
+		var quad: Array[Vector3] = [base - across * half_width, base + across * half_width, mid + across * half_width * 0.62, mid - across * half_width * 0.62]
+		for index in [0, 1, 2, 0, 2, 3]:
+			builder.set_normal(normal)
+			builder.add_vertex(quad[index])
+		for point: Vector3 in [mid - across * half_width * 0.62, mid + across * half_width * 0.62, tip]:
+			builder.set_normal(normal)
+			builder.add_vertex(point)
+	cache.tuft = builder.commit()
+	return cache.tuft
+
 ## Cono sfaccettato con base a y = -0,5 e punta a y = 0,5: cipressi e abeti.
 static func cone(sides: int = 7) -> ArrayMesh:
 	var key := "cone%d" % sides

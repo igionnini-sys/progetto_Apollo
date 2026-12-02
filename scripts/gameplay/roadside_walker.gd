@@ -20,6 +20,8 @@ func setup(shirt: Color, trousers: Color, child: bool) -> void:
 	phase = position.x * 0.37
 
 func _process(delta: float) -> void:
+	if get_tree().get_meta("apollo_reduced_motion", false):
+		return
 	phase += delta * speed / span * PI
 	var offset := sin(phase)
 	position = origin + axis * offset * span * 0.5

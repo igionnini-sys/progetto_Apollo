@@ -9,7 +9,8 @@ static func create(parent: Node, realistic: bool = false) -> Dictionary:
 	var sky_material := ShaderMaterial.new()
 	sky_material.shader = load("res://assets/shaders/sky.gdshader")
 	if realistic:
-		var colors := {"top_color": Color("6185ac"), "horizon_color": Color("c0cbd0"), "ground_color": Color("8f9685"), "mountain_color": Color("7c8b98"), "hill_color": Color("8a9588")}
+		# Il colore sotto l'orizzonte coincide con quello della nebbia: nessuna fascia di separazione fra campagna e cielo.
+		var colors := {"top_color": Color("4a78ae"), "horizon_color": Color("bccbd6"), "ground_color": Color("c0cfdb"), "mountain_color": Color("7686a0"), "hill_color": Color("8794a0")}
 		for parameter: String in colors:
 			sky_material.set_shader_parameter(parameter, colors[parameter])
 		sky_material.set_shader_parameter("mountain_scale", 0.45)
@@ -41,8 +42,16 @@ static func create(parent: Node, realistic: bool = false) -> Dictionary:
 	env.adjustment_contrast = 1.04
 	env.adjustment_saturation = 1.12
 	if realistic:
-		env.adjustment_saturation = 0.94
-		env.fog_light_color = Color("bcc8d0")
+		# AgX conserva il dettaglio nelle superfici chiare al sole, dove ACES le brucia in bianco.
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		env.tonemap_white = 8.0
+		env.adjustment_saturation = 1.22
+		env.adjustment_contrast = 1.15
+		env.ambient_light_sky_contribution = 0.45
+		env.ambient_light_energy = 0.58
+		env.tonemap_exposure = 1.05
+		env.fog_light_color = Color("c0cfdb")
+		env.fog_aerial_perspective = 0.0
 		env.fog_depth_begin = 180.0
 		env.fog_depth_end = 1600.0
 		env.ambient_light_color = Color("d1dae2")
@@ -68,8 +77,8 @@ static func create(parent: Node, realistic: bool = false) -> Dictionary:
 	sun.light_color = Color("ffe6cb")
 	sun.light_energy = 1.4
 	if realistic:
-		sun.light_color = Color("fff4e4")
-		sun.light_energy = 1.2
+		sun.light_color = Color("fff1dc")
+		sun.light_energy = 1.45
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 0.65

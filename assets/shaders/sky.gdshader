@@ -23,7 +23,9 @@ float ridge_profile(float azimuth, float frequency, float seed) {
 void sky() {
 	vec3 dir = normalize(EYEDIR);
 	float y = dir.y;
-	vec3 col = mix(horizon_color, top_color, pow(clamp(y * 1.65, 0.0, 1.0), 0.48));
+	vec3 col = mix(horizon_color, top_color, pow(clamp(y * 1.5, 0.0, 1.0), 0.55));
+	// Foschia densa vicino all'orizzonte: la polvere diffonde la luce e schiarisce il cielo.
+	col = mix(col, horizon_color * 1.04, (1.0 - smoothstep(0.0, 0.16, y)) * 0.55);
 	col = mix(col, ground_color, smoothstep(0.0, -0.12, y));
 	// Nord = -Z nella proiezione locale; ovest = -X.
 	float azimuth = atan(dir.x, -dir.z);
@@ -35,10 +37,24 @@ void sky() {
 	if (y > -0.02) {
 		float clouds_mask = smoothstep(0.02, 0.12, y);
 		vec2 plane = dir.xz / (y + 0.18);
-		float cloud = apollo_fbm(plane * 1.4 + vec2(4.0, 1.0));
-		cloud = smoothstep(1.0 - cloud_amount * 0.75, 1.0 - cloud_amount * 0.35, cloud) * clouds_mask;
-		vec3 cloud_col = mix(vec3(0.78, 0.87, 0.86), vec3(1.0, 0.98, 0.91), cloud);
-		col = mix(col, cloud_col, cloud * 0.92);
+		// Cumuli: densità di base e densità spostata verso il sole per ombreggiare i fianchi.
+		float density = apollo_fbm(plane * 1.4 + vec2(4.0, 1.0));
+		vec2 sun_shift = normalize(LIGHT0_DIRECTION.xz + vec2(0.0001)) * 0.07;
+		float density_sun = apollo_fbm(plane * 1.4 + vec2(4.0, 1.0) + sun_shift * 6.0);
+		float cloud = smoothstep(1.0 - cloud_amount * 0.75, 1.0 - cloud_amount * 0.35, density) * clouds_mask;
+		float lit = clamp(0.62 + (density - density_sun) * 4.2, 0.0, 1.0);
+		float thick = smoothstep(0.5, 0.85, density);
+		vec3 shadow_col = mix(vec3(0.66, 0.73, 0.80), vec3(0.50, 0.57, 0.67), thick);
+		vec3 lit_col = vec3(1.0, 0.98, 0.93);
+		vec3 cloud_col = mix(shadow_col, lit_col, lit);
+		// Bordo luminoso dove la nuvola si assottiglia davanti al sole.
+		float edge = (1.0 - thick) * cloud;
+		cloud_col += sun_color * pow(max(dot(dir, LIGHT0_DIRECTION), 0.0), 8.0) * edge * 0.35;
+		// Cirri alti e sottili, stirati lungo una direzione.
+		vec2 cirrus_plane = vec2(plane.x * 0.45 + plane.y * 0.1, plane.y * 2.6);
+		float cirrus = smoothstep(0.55, 0.9, apollo_fbm(cirrus_plane * 0.9 + vec2(31.0, 5.0))) * smoothstep(0.08, 0.35, y) * 0.28;
+		col = mix(col, vec3(1.0), cirrus);
+		col = mix(col, cloud_col, cloud * 0.95);
 		if (y < far_ridge) {
 			col = mix(col, mix(mountain_color, horizon_color, 0.55), 0.8);
 		}
@@ -63,7 +79,8 @@ void sky() {
 	if (LIGHT0_ENABLED) {
 		float facing = max(dot(dir, LIGHT0_DIRECTION), 0.0);
 		float disk = smoothstep(0.99955, 0.9998, facing);
-		col += sun_color * (disk * 6.0 + pow(facing, 220.0) * 0.6 + pow(facing, 12.0) * 0.12) * (AT_CUBEMAP_PASS ? 0.4 : 1.0);
+		// Disco, alone stretto e ampio bagliore caldo (diffusione di Mie) attorno al sole.
+		col += sun_color * (disk * 6.0 + pow(facing, 220.0) * 0.6 + pow(facing, 12.0) * 0.12 + pow(facing, 3.0) * 0.05) * (AT_CUBEMAP_PASS ? 0.4 : 1.0);
 	}
 	COLOR = col;
 }

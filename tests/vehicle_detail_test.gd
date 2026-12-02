@@ -108,6 +108,17 @@ func run() -> void:
 	check(visual.wheels.size() == 4 and visual.wheels.all(func(wheel: Node3D) -> bool: return absf(wheel.rotation.x) > 0.01) and visual.front_pivots.all(func(pivot: Node3D) -> bool: return absf(pivot.rotation.y) > 0.01), "Le quattro ruote girano e quelle anteriori sterzano")
 	visual.animate(0.0, 0.0, 0.0, false, false)
 	check(visual.headlight_material.emission_energy_multiplier == 0.0 and visual.reflector_material.emission_energy_multiplier == 0.0 and visual.lamps.all(func(lamp: SpotLight3D) -> bool: return not lamp.visible), "Spegnimento dei fari ripristina entrambe le ottiche")
+	check(visual.reverse_lights.size() == 2 and visual.reverse_lights.all(func(beam: SpotLight3D) -> bool: return not beam.visible) and visual.reverse_material.emission_energy_multiplier == 0.0, "Luci di retromarcia spente in marcia avanti e da ferme")
+	visual.animate(0.1, -2.0, 0.0, false, false, true)
+	check(visual.reverse_material.emission_energy_multiplier > 1.0 and visual.reverse_lights.all(func(beam: SpotLight3D) -> bool: return beam.visible), "Entrambe le luci di retromarcia si accendono andando indietro")
+	check(visual.headlight_material.emission_energy_multiplier == 0.0 and visual.brake_material.emission_energy_multiplier < 0.5, "La retromarcia non accende fari e stop")
+	var reverse_lenses := 0
+	for item in visual.find_children("*", "MeshInstance3D", true, false):
+		if (item as MeshInstance3D).material_override == visual.reverse_material:
+			reverse_lenses += 1
+	check(reverse_lenses == 2, "Una lente bianca di retromarcia per ogni fanale posteriore")
+	visual.animate(0.1, 0.0, 0.0, false, false, false)
+	check(visual.reverse_material.emission_energy_multiplier == 0.0 and visual.reverse_lights.all(func(beam: SpotLight3D) -> bool: return not beam.visible), "Le luci di retromarcia si spengono quando il furgone non è in retro")
 	visual.queue_free()
 	await process_frame
 	print("ESITO DETTAGLI APOLLO: %d errori" % failures)

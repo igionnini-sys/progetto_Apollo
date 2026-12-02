@@ -119,6 +119,7 @@ func run() -> void:
 		main.vehicle.position = mission.points[i]
 		mission._physics_process(0.1)
 	check(mission.all_collected(), "Il giro di ritorno completa la raccolta prima del parcheggio")
+	check(mission.santa.visible, "Babbo Natale ricompare in giardino quando Apollo torna verso casa")
 	var heard: Array[String] = []
 	while not main.dialogue.drive_text.is_empty():
 		heard.append(main.dialogue.drive_text)
@@ -139,9 +140,26 @@ func run() -> void:
 	check(main.cutscene.has_slides() and main.cutscene.current_shot == 0, "Epilogo illustrato del ritorno a casa")
 	main.dialogue.advance()
 	check(main.cutscene.current_shot == 1 and main.cutscene.has_slides(), "Il panettone accompagna l'illustrazione finale")
+	var santa_figure: Vector3 = mission.santa.get_child(0).global_position
+	var gift_top: Vector3 = mission.gift.global_position + Vector3.UP * 1.0 if is_instance_valid(mission.gift) else Vector3.INF
+	check(is_instance_valid(mission.gift) and mission.gift.visible and mission.gift.global_position.distance_to(santa_figure) < 2.0 and mission.gift_spot_clear(mission.gift.global_position),
+		"Le gomme in regalo stanno accanto a Babbo Natale, lontane da muri e furgone")
+	while main.story_state == "christmas_ending" and main.dialogue.index < 3:
+		main.dialogue.advance()
+	var cam: Camera3D = main.cutscene.camera
+	check(main.cutscene.current_shot == 2 and not main.cutscene.has_slides() and cam.current \
+		and cam.is_position_in_frustum(gift_top) and cam.is_position_in_frustum(santa_figure + Vector3.UP * 1.3) and "gomme nuove" in main.dialogue.current_text,
+		"Babbo Natale annuncia il regalo e la camera 3D inquadra lui e le gomme")
 	while main.story_state == "christmas_ending":
 		main.dialogue.advance()
 	check(main.story_state == "complete", "Il dialogo porta alla schermata finale")
+	var final_text := ""
+	for node in main.hud.content.get_children():
+		if node is Label:
+			final_text += node.text + "\n"
+	check(main.park_camera != null and main.park_camera.current and main.park_camera.is_position_in_frustum(gift_top) and main.hud.card.anchor_left == 1.0,
+		"Nella schermata finale il regalo resta inquadrato e il pannello è di lato")
+	check("quattro gomme" in final_text and "Hai ottenuto il traguardo" in final_text, "La schermata finale nomina il regalo e il traguardo appena ottenuto")
 	var store = load("res://scripts/utilities/save_store.gd").new()
 	store.path = "user://apollo_christmas_test_save.json"
 	store.achievements = ["natale"]

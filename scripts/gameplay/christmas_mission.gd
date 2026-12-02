@@ -8,6 +8,10 @@ const Batch = preload("res://scripts/environment/town_batch.gd")
 const Track = preload("res://scripts/gameplay/race_track.gd")
 const PICKUP_SPACING_METRES := 150.0
 const FINAL_APPROACH_METRES := 85.0
+## Babbo Natale «aspetta in giardino»: ricompare quando Apollo, al ritorno, è a questa distanza da casa.
+const SANTA_VISIBLE_METRES := 60.0
+## Posti possibili per il regalo, rispetto a Babbo Natale (-z = davanti a lui), dal preferito.
+const GIFT_SPOTS: Array[Vector3] = [Vector3(1.5, 0, -0.6), Vector3(-1.5, 0, -0.6), Vector3(1.4, 0, 0.9), Vector3(-1.4, 0, 0.9), Vector3(0, 0, -1.7), Vector3(0, 0, 1.7)]
 var christmas_mode: bool = true
 var outbound_count: int = 0
 var pickup_stages: Array[int] = []
@@ -75,6 +79,7 @@ func restart() -> void:
 	pickups.clear()
 	if is_instance_valid(gift):
 		gift.queue_free()
+	gift = null
 	if is_instance_valid(santa):
 		santa.queue_free()
 	_create_santa()
@@ -177,6 +182,10 @@ func _sync_route_progress() -> void:
 func _physics_process(delta: float) -> void:
 	if not active or finished or points.is_empty():
 		return
+	if is_instance_valid(santa) and not santa.visible and stage >= outbound_count:
+		var home := points[-1]
+		if Vector2(vehicle.position.x - home.x, vehicle.position.z - home.z).length() < SANTA_VISIBLE_METRES:
+			santa.show()
 	var next := next_pickup_index()
 	if next >= 0:
 		var item := pickups[next]
@@ -244,19 +253,58 @@ func instructions() -> String:
 	var goal := "Verso casa" if next < 0 else ("Prossimo: pacco" if pickups[next].get_meta("present") else "Prossima: stella")
 	return "%s  %s · segui le frecce" % [arrow, goal]
 
+## Il regalo di Babbo Natale per Apollo: quattro gomme nuove impilate, con nastri e fiocco dorati.
+## Sta accanto a Babbo Natale, nel primo punto libero da muri, cancello e furgone.
 func show_gift() -> void:
+	if is_instance_valid(gift):
+		gift.queue_free()
 	gift = Node3D.new()
 	gift.name = "QuattroGommeInRegalo"
 	get_parent().add_child(gift)
-	gift.global_transform = vehicle.global_transform
-	# Quattro gomme impilate vicino al muso, con nastri dorati ben visibili.
+	var figure: Vector3 = santa.get_child(0).global_position
+	var chosen: Vector3 = santa.global_basis * GIFT_SPOTS[0] + figure
+	for spot: Vector3 in GIFT_SPOTS:
+		var candidate: Vector3 = santa.global_basis * spot + figure
+		if gift_spot_clear(candidate):
+			chosen = candidate
+			break
+	gift.global_transform = Transform3D(santa.global_basis, chosen)
+	# Gomme a ciambella, con il foro e il battistrada scuro: impilate si riconoscono una per una.
+	var rubber := Materials.plastic(Color("1d2126"), 0.92)
 	for i in 4:
-		var tire := G.cylinder(gift, Vector3(2.3, 0.25 + 0.43 * i, -1.8), 0.6, 0.4, Color("20252c"))
+		var shape := TorusMesh.new()
+		shape.inner_radius = 0.3
+		shape.outer_radius = 0.58
+		shape.rings = 40
+		shape.ring_segments = 14
+		var tire := MeshInstance3D.new()
 		tire.name = "Gomma%d" % (i + 1)
-		G.cylinder(gift, Vector3(2.3, 0.47 + 0.43 * i, -1.8), 0.31, 0.025, Color("77818a"))
-	G.box(gift, Vector3(2.3, 2.0, -1.8), Vector3(1.25, 0.08, 0.19), Color("f1c85a"))
-	G.box(gift, Vector3(2.3, 2.0, -1.8), Vector3(0.19, 0.08, 1.25), Color("f1c85a"))
-	G.box(gift, Vector3(2.3, 1.1, -2.4), Vector3(0.2, 1.7, 0.08), Color("f1c85a"))
+		tire.mesh = shape
+		tire.material_override = rubber
+		tire.position = Vector3(0, 0.15 + 0.29 * i, 0)
+		gift.add_child(tire)
+	# Nastri incrociati sopra la pila e lungo i fianchi, poi il fiocco.
+	var top := 0.15 + 0.29 * 3 + 0.15
+	G.box(gift, Vector3(0, top, 0), Vector3(1.22, 0.05, 0.16), Color("f1c85a"))
+	G.box(gift, Vector3(0, top, 0), Vector3(0.16, 0.05, 1.22), Color("f1c85a"))
+	for side in [-1.0, 1.0]:
+		G.box(gift, Vector3(0, top * 0.5, side * 0.59), Vector3(0.16, top, 0.04), Color("f1c85a"))
+		G.box(gift, Vector3(side * 0.59, top * 0.5, 0), Vector3(0.04, top, 0.16), Color("f1c85a"))
+		var loop := G.sphere(gift, Vector3(side * 0.2, top + 0.1, 0), 0.19, Color("ffd661"))
+		loop.scale = Vector3(1.0, 0.45, 0.65)
+	G.sphere(gift, Vector3(0, top + 0.11, 0), 0.1, Color("fff0ad"))
+
+## Vero se la pila di gomme in `center` non entra in edifici, muri, cancello o nel furgone parcheggiato.
+func gift_spot_clear(center: Vector3) -> bool:
+	if vehicle == null or not vehicle.is_inside_tree():
+		return true
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.4, 1.5, 1.4)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	# Sopra il marciapiede: il terreno non conta come ostacolo.
+	query.transform = Transform3D(Basis.IDENTITY, center + Vector3.UP * 1.15)
+	return vehicle.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 func _create_santa() -> void:
 	santa = Node3D.new()

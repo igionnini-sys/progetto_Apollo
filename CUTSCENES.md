@@ -1,6 +1,6 @@
 # Cutscene
 
-Stato: introduzioni illustrate per i livelli 1 e 2, quattro immagini ciascuna; epiloghi illustrati della Missione Scuola e delle consegne di Gino, due immagini ciascuno. Il Parcheggio Perfetto usa la camera 3D su binari. Il livello 3 e lo speciale di Natale hanno introduzioni ed epiloghi illustrati.
+Stato: introduzioni illustrate per i livelli 1 e 2, quattro immagini ciascuna; epiloghi illustrati della Missione Scuola e delle consegne di Gino, due immagini ciascuno. Il livello 3 e lo speciale di Natale hanno introduzioni ed epiloghi illustrati.
 
 ## Cutscene illustrate
 
@@ -10,9 +10,9 @@ Prompt completi, provenienza e risoluzione effettiva di ciascun file sono regist
 
 Livello 1: risveglio di Apollo, carezza sul cruscotto, gatte con il portafoglio, partenza. Livello 2: arrivo di Gino, cassette di frutta sul Fiorino, retro di Apollo dove caricarle, partenza affiancata.
 
-Epilogo del livello 2: Gino, il nonno e Ludovica condividono una mela; poi compare Apollo sporco di pomodoro e il nonno dice «Prossima missione: laviamo Apollo!». Entrambe le varianti del risultato mostrano la scena e aspettano **Avanti** prima dei risultati. Il risultato viene salvato all'arrivo; la musica della missione continua fino al termine del dialogo.
+Epilogo del livello 2: Gino, il nonno e Ludovica condividono una mela; poi compare Apollo sporco di pomodoro: una cassetta si è rotta sul tetto e la nipotina annuncia «Prossima missione: laviamo Apollo!». Entrambe le varianti del risultato mostrano la scena e aspettano **Avanti** prima dei risultati. Il risultato viene salvato all'arrivo; la musica della missione continua fino al termine del dialogo.
 
-Epilogo del livello 1 (21 novembre): `level1-05-saluto-ludo.png` mostra il nonno e Ludo che si salutano al cancello della scuola; `level1-06-passaggio-gatte.png` mostra le due gatte, tigrata e tartarugata, che salgono dalla portiera passeggero aperta per farsi dare un passaggio a casa. Le nuove immagini riprendono gli asset esistenti e il riferimento locale del volto del nonno, a risoluzione nativa 1672×941. Le prime cinque battute mantengono il saluto e il risultato del portafoglio; dalla sesta compare la seconda immagine con le tre battute `ending_cats`, per tutti i risultati. Il giocatore avanza con **Avanti** e riceve la ricompensa dopo l'ultima battuta. Il contatore usa il numero effettivo di immagini.
+Epilogo del livello 1 (21 novembre): `level1-05-saluto-ludo.png` mostra il nonno e Ludo che si salutano al cancello della scuola; `level1-06-passaggio-gatte.png` mostra le due gatte, tigrata e tartarugata, che salgono dalla portiera passeggero aperta per farsi dare un passaggio a casa. Le nuove immagini riprendono gli asset esistenti e il riferimento locale del volto del nonno, a risoluzione nativa 1672×941. Le prime cinque battute mostrano l'arrivo, il risultato del portafoglio e poi il saluto, che chiude ogni variante del risultato: così la nipotina parla prima di entrare a scuola. Dalla sesta compare la seconda immagine con le tre battute `ending_cats`, per tutti i risultati. Il giocatore avanza con **Avanti**; la medaglia è assegnata già all'arrivo. Il contatore usa il numero effettivo di immagini.
 
 Revisione della scuola dalle cinque fotografie dell'utente (21 novembre): nelle due immagini dell'epilogo il precedente edificio generico è sostituito dal plesso basso in mattoni, con portico, tetti metallici chiari, finestre a nastro, vetrata d'ingresso, ringhiere a onde e insegna verde **BENVENUTI**. Nonno, Ludo, gatte e Apollo mantengono le pose delle scene originali. Modifiche con lo strumento integrato `image_gen`; prompt completi e cronologia in `GENERATION.json`, copie precedenti in `build/verifica/scuola-prima-foto-20261121/`. Il modello 3D usa le stesse fotografie come riferimento architettonico.
 
@@ -26,7 +26,7 @@ Il campo facoltativo `image` di ogni inquadratura indica una texture. Lo slidesh
 
 Il campo facoltativo `dialogue_layout: "side"` sposta il pannello a destra nelle immagini degli attrezzi e delle gatte che salgono su Apollo, lasciando visibili cassetta, gradino e passeggeri; le altre immagini usano la fascia inferiore.
 
-Senza `image`, oppure se la risorsa non esiste, resta disponibile la camera 3D. Il Parcheggio Perfetto usa le inquadrature 3D e il proprio dialogo. Immagini e personaggi illustrati non cambiano automaticamente con i profili personali locali. Volti e casa sono adattamenti stilizzati delle fotografie, con proporzioni e disposizione interpretative; non sono scansioni o ricostruzioni metriche. Le fotografie originali non sono incluse negli asset del gioco.
+Senza `image`, oppure se la risorsa non esiste, resta disponibile la camera 3D. Immagini e personaggi illustrati non cambiano automaticamente con i profili personali locali; i titoli invece accettano gli stessi segnaposto delle battute (`{granddaughter}`, `{cats}`, `{grandmother}`), così nella versione pubblica non compaiono nomi personali. Volti e casa sono adattamenti stilizzati delle fotografie, con proporzioni e disposizione interpretative; non sono scansioni o ricostruzioni metriche. Le fotografie originali non sono incluse negli asset del gioco.
 
 ## Come funziona
 
@@ -38,6 +38,8 @@ Senza `image`, oppure se la risorsa non esiste, resta disponibile la camera 3D. 
 | `gino` | trasformazione di Gino (solo livello 2) |
 | `grid` | punto a metà fra Apollo e Gino, orientato come Apollo (solo livello 2) |
 | `school` | posizione della scuola, assi del mondo (solo storia scolastica) |
+| `church` | chiesa dei Santi Pietro e Paolo (solo lavaggio) |
+| `gift` | a metà fra Babbo Natale e le gomme in regalo, con la vista libera (solo finale di Natale) |
 
 Campi di un'inquadratura: `id`, `anchor`, `from`, `to` (facoltativo), `look`, `look_to` (facoltativo), `fov`, `duration` (s), `h_offset` (sposta il soggetto di lato, come nella vista cabina) e, in modalità `lines`, `from_line`.
 
@@ -48,8 +50,7 @@ Modalità: `lines` cambia inquadratura quando il dialogo raggiunge `from_line` (
 | Id | Quando | Modalità | Dialogo |
 |---|---|---|---|
 | `level1_intro` | avvio della Missione Scuola | lines, 4 immagini | `intro` (11 battute) |
-| `level1_outro` | arrivo a scuola | lines, 2 immagini | `ending` (3) + 2 battute sul portafoglio + `ending_cats` (3) |
-| `level1_parking_outro` | fine del Parcheggio Perfetto | lines, 2 | `parking_ending` (2) |
+| `level1_outro` | arrivo a scuola | lines, 2 immagini | `ending` (2) + 3 battute fra portafoglio e saluto + `ending_cats` (3) |
 | `level2_intro` | prima delle consegne con Gino | lines, 4 immagini | `delivery_intro` (7) |
 | `level2_outro_all` / `level2_outro_some` | arrivo in Via Pinetti (tutte le consegne / non tutte) | lines, 2 immagini | `delivery_ending` (3), poi risultati |
 
@@ -68,3 +69,5 @@ Modalità: `lines` cambia inquadratura quando il dialogo raggiunge `from_line` (
 I dialoghi sono in `data/dialogue/wash.json` e le inquadrature in `data/cutscenes/level3.json`. I due nuovi PNG sono stati generati con lo strumento integrato `image_gen`, usando come riferimenti illustrazioni del gioco gia' presenti; la chiesa dell'immagine finale e' una rappresentazione stilizzata. Provenienza e dimensioni in `assets/cutscenes/LEVEL3_GENERATION.md`.
 
 Aggiornamento del 30 novembre 2026: la missione 3 usa quattro immagini nell'introduzione e tre nell'epilogo, includendo l'occorrente, il lavaggio e un saluto vicino alla chiesa. La missione di Natale racconta il dispetto di Grimi, l'atterraggio in giardino, il risveglio di Apollo e il ritorno da Babbo Natale con quattro immagini introduttive e due finali. Le nuove immagini sono state create con `image_gen` integrato dalle illustrazioni esistenti; Ludovica indossa pantaloni. Il cambio d'immagine segue le battute.
+
+Aggiornamento del 1 dicembre 2026: nella missione 3 l'immagine dell'occorrente accompagna la battuta in cui la nipotina elenca gli attrezzi. Nell'epilogo di Natale, dopo le due immagini, l'inquadratura 3D `regalo_per_apollo` mostra Babbo Natale e le quattro gomme in regalo. Usa l'àncora `gift`, calcolata da `main.gd` a metà fra i due e ruotata finché nessun muro copre la vista. La stessa inquadratura resta nella schermata finale.

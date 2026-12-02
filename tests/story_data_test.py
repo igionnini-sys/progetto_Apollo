@@ -29,14 +29,14 @@ class StoryDataTests(unittest.TestCase):
         self.assertLess(first['Via Novara'], first['Via Trieste'])
         self.assertEqual(order[-1], 'Via Trieste')
 
-    def test_traffic_point_is_on_route(self):
+    def test_route_has_no_traffic_light_objective(self):
         story = json.loads((ROOT/'data/map/story_route.json').read_text(encoding='utf-8'))
-        self.assertIn(story['traffic_node'], story['route'][1:-1])
+        self.assertNotIn('traffic_node', story)
 
     def test_dialogue_roles_and_sequences(self):
         family = json.loads((ROOT/'data/characters/family.json').read_text(encoding='utf-8'))
         dialogue = json.loads((ROOT/'data/dialogue/school.json').read_text(encoding='utf-8'))
-        for key in ['intro', 'parking_intro', 'ending', 'parking_ending']:
+        for key in ['intro', 'ending']:
             self.assertGreaterEqual(len(dialogue[key]), 2)
         for value in dialogue.values():
             for line in value if isinstance(value, list) else [value]:

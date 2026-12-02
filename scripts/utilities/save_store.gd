@@ -1,13 +1,18 @@
 extends RefCounted
 ## Un solo documento locale, senza coordinate o dati personali.
 const DEFAULTS = {"music": 0.35, "effects": 0.65, "gentle": false, "reduced_motion": false, "shadows": true, "hq_graphics": true, "camera": 4.0, "race_assist": 0.5}
+## Tutti i traguardi dell'album, nell'ordine in cui compaiono.
+const ACHIEVEMENTS := ["wallet", "all_money", "gino_helper", "gino_express", "apollo_splendente", "natale"]
+## Modalità delle consegne con un record di tempo proprio: livello di aiuto, eventualmente in guida tranquilla.
+const DELIVERY_MODES := ["more_help", "normal", "challenge", "more_help_tranquilla", "normal_tranquilla", "challenge_tranquilla"]
 var path: String = "user://apollo_save.json"
 var memory_only: bool = false
 var settings: Dictionary = DEFAULTS.duplicate()
 var parks: Array = []
 var stories: Array = []
 var achievements: Array = []
-var gino_results: Dictionary = {"runs": 0, "best_stars": 0, "best_deliveries": 0, "best_time": 0.0}
+## `best_time` è il record assoluto (salvataggi precedenti); `best_times` il record per modalità.
+var gino_results: Dictionary = {"runs": 0, "best_stars": 0, "best_deliveries": 0, "best_time": 0.0, "best_times": {}}
 var journey_stars: Dictionary = {"school": 0, "parking": 0}
 var recovered: bool = false
 var last_error: String = ""
@@ -42,7 +47,7 @@ func restore() -> void:
 	parks = []
 	stories = []
 	achievements = []
-	gino_results = {"runs": 0, "best_stars": 0, "best_deliveries": 0, "best_time": 0.0}
+	gino_results = {"runs": 0, "best_stars": 0, "best_deliveries": 0, "best_time": 0.0, "best_times": {}}
 	journey_stars = {"school": 0, "parking": 0}
 	recovered = false
 	var data := read_document(path)
@@ -64,7 +69,7 @@ func apply_document(data: Dictionary) -> void:
 	stories = validated_ids(data.get("stories", []), ["school", "parking"])
 	if "parking" in stories and not "school" in stories:
 		stories.erase("parking")
-	achievements = validated_ids(data.get("achievements", []), ["wallet", "all_money", "gino_helper", "gino_express", "apollo_splendente", "natale"])
+	achievements = validated_ids(data.get("achievements", []), ACHIEVEMENTS)
 	var gino_data: Variant = data.get("gino_results", {})
 	if gino_data is Dictionary:
 		for key in ["runs", "best_stars", "best_deliveries"]:
@@ -74,6 +79,13 @@ func apply_document(data: Dictionary) -> void:
 		var best: Variant = gino_data.get("best_time", 0.0)
 		if (best is int or best is float) and is_finite(float(best)):
 			gino_results.best_time = clampf(float(best), 0.0, 3600.0)
+		var times: Variant = gino_data.get("best_times", {})
+		gino_results.best_times = {}
+		if times is Dictionary:
+			for mode in times:
+				var value: Variant = times[mode]
+				if mode in DELIVERY_MODES and (value is int or value is float) and is_finite(float(value)) and float(value) > 0.0:
+					gino_results.best_times[mode] = clampf(float(value), 0.0, 3600.0)
 	var star_data: Variant = data.get("journey_stars", {})
 	if star_data is Dictionary:
 		for id in journey_stars:
@@ -82,8 +94,9 @@ func apply_document(data: Dictionary) -> void:
 				journey_stars[id] = clampi(int(value), 0, 3)
 
 ## Registra un giro di consegne con Gino: restituisce i traguardi nuovi ottenuti.
-## Il tempo record vale solo quando tutte le consegne sono state fatte.
-func record_delivery(delivered: int, total: int, stars: int, seconds: float) -> Array:
+## Il tempo record vale solo quando tutte le consegne sono state fatte; con `mode` vale anche
+## per quella modalità, così un giro in guida tranquilla non si confronta con uno a piena velocità.
+func record_delivery(delivered: int, total: int, stars: int, seconds: float, mode: String = "") -> Array:
 	gino_results.runs += 1
 	gino_results.best_stars = maxi(gino_results.best_stars, clampi(stars, 0, 3))
 	gino_results.best_deliveries = maxi(gino_results.best_deliveries, delivered)
@@ -91,6 +104,10 @@ func record_delivery(delivered: int, total: int, stars: int, seconds: float) -> 
 	if total > 0 and delivered >= total:
 		if gino_results.best_time <= 0.0 or seconds < gino_results.best_time:
 			gino_results.best_time = snappedf(seconds, 0.1)
+		if mode in DELIVERY_MODES:
+			var previous: float = best_time_for(mode)
+			if previous <= 0.0 or seconds < previous:
+				gino_results.best_times[mode] = snappedf(seconds, 0.1)
 		if not "gino_helper" in achievements:
 			achievements.append("gino_helper")
 			gained.append("gino_helper")
@@ -98,6 +115,11 @@ func record_delivery(delivered: int, total: int, stars: int, seconds: float) -> 
 		achievements.append("gino_express")
 		gained.append("gino_express")
 	return gained
+
+## Record di tempo della modalità indicata (0 se non c'è ancora).
+func best_time_for(mode: String) -> float:
+	var times: Variant = gino_results.get("best_times", {})
+	return float(times.get(mode, 0.0)) if times is Dictionary else 0.0
 
 func validated_ids(values: Variant, allowed: Array) -> Array:
 	var result: Array = []

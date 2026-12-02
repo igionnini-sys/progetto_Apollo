@@ -3,6 +3,8 @@ extends RefCounted
 const Materials = preload("res://scripts/utilities/materials.gd")
 const Meshes = preload("res://scripts/utilities/meshes.gd")
 const FacadeMeshes = preload("res://scripts/environment/facade_meshes.gd")
+const TUFT_CHUNK := 80.0
+const TUFT_VISIBLE := 150.0
 var groups: Dictionary = {}
 var instance_count: int = 0
 
@@ -22,6 +24,9 @@ func tube(a: Vector3, b: Vector3, diameter: float, color: Color, look: String = 
 ## `look`: plain, foliage, glass, metal, paint, glow, marker, shutter, window, paving.
 func add(kind: String, pos: Vector3, size: Vector3, color: Color, yaw: float = 0.0, look: String = "plain") -> void:
 	var key := kind + "_" + look
+	if kind == "tuft":
+		# Ciuffi in blocchi da 80 m: ogni blocco sparisce con la distanza senza pesare sul resto della città.
+		key += "_%d_%d" % [floori(pos.x / TUFT_CHUNK), floori(pos.z / TUFT_CHUNK)]
 	if not groups.has(key):
 		groups[key] = {"kind": kind, "look": look, "transforms": [], "colors": []}
 	var basis := Basis(Vector3.UP, yaw).scaled_local(size)
@@ -68,6 +73,8 @@ func shape(kind: String) -> Mesh:
 			return Meshes.blob()
 		"cone":
 			return Meshes.cone()
+		"tuft":
+			return Meshes.tuft()
 		"car_body":
 			return Meshes.car_body()
 		"car_glass":
@@ -89,7 +96,11 @@ func flush(parent: Node3D) -> void:
 		node.multimesh = instances
 		node.material_override = Materials.instanced(group.look)
 		node.name = "Town_" + key
-		if group.look in ["marker", "glow", "paving"] or group.kind == "car_glass":
+		if group.look in ["marker", "glow", "paving"] or group.kind == "car_glass" or group.kind == "tuft":
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if group.kind == "tuft":
+			node.visibility_range_end = TUFT_VISIBLE
+			node.visibility_range_end_margin = 25.0
+			node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		parent.add_child(node)
 	groups.clear()

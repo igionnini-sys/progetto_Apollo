@@ -1,5 +1,18 @@
 # Verifica grafica
 
+## Revisione del realismo del 2 dicembre 2026
+
+Confronto A/B sullo stesso PC (Godot 4.7.2, Forward+/Vulkan, RTX 4080, 1920 × 1080, metodo di `tests/performance_capture.gd`): la copia «prima» usa gli shader e gli script originali (backup in `build/backup/realismo-20261202/`), la copia «dopo» quelli nuovi; due serie alternate, nessun altro carico grafico.
+
+| Ambiente | Prima: frame mediano | Dopo: frame mediano | Chiamate di disegno |
+| --- | ---: | ---: | ---: |
+| Volpiano | 5,69 / 5,84 ms (175,8 / 171,3 FPS) | 6,17 / 6,12 ms (162,0 / 163,4 FPS) | 1921 → 1948 |
+| Circuito (non modificato) | 3,15 / 3,54 ms | 3,52 / 3,14 ms | 2149 / 2056 → 2134 / 2162 |
+
+Volpiano costa circa 0,4 ms in più per frame (+6%): shader più ricchi (intonaco, asfalto, chiome), 10.727 ciuffi d'erba in 239 blocchi con visibilità a 150 m, 12.438 vertici di usura stradale, antenne e parabole. Il circuito, identico nei due casi, varia del 10% tra una serie e l'altra: la differenza di Volpiano è quindi piccola ma costante nelle due serie. Il tempo di generazione della città passa da circa 7,5–8,0 s a 7,7–8,3 s (comprende l'avvio completo della scena). Con **Grafica avanzata** disattivata o in OpenGL il costo dei nuovi effetti resta quello degli shader, senza SSAO/SSIL. Non misurati: GPU di fascia media, Android.
+
+Per rivedere l'aspetto: `--script tests/realism_capture.gd -- --tag=NOME` salva in `build/verifica/realismo/` panorama, strada, facciata, Apollo, asfalto, erba, albero e tetti (aggiungere `--rendering-method gl_compatibility` per OpenGL).
+
 ## Modello Ducato realistico del 18 ottobre 2026
 
 Nuova base GLB locale (circa 1,28 MiB), geometria adattata e materiali condivisi tra veicolo e vetrina. Il frontale precedente e i suoi generatori inutilizzati sono stati sostituiti. La vetrina usa luci dedicate e uno sky shader di studio, senza sonde di riflessione aggiornate a ogni frame. `tests/vehicle_capture.gd` salva viste effettive del modello, del fianco, del retro, delle ottiche e dei fari accesi; disponibile anche `--rendering-method gl_compatibility`. Queste catture verificano l'aspetto, non misurano gli FPS. Non è stato eseguito un nuovo benchmark isolato: i dati delle revisioni precedenti non descrivono il carico del nuovo modello.

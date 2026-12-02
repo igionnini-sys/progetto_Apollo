@@ -19,7 +19,7 @@ func _initialize() -> void:
 func run() -> void:
 	# Dati: ogni scena a battute copre tutte le righe del dialogo.
 	var library: Dictionary = preload("res://scripts/gameplay/cutscene_player.gd").load_library()
-	check(library.size() == 10, "Dieci cutscene caricate (%d)" % library.size())
+	check(library.size() == 9, "Nove cutscene caricate (%d)" % library.size())
 	# Livello 1: introduzione.
 	var main: Node3D = load("res://scenes/main/main.tscn").instantiate()
 	main.use_volpiano = true
@@ -123,13 +123,15 @@ func run() -> void:
 		main.dialogue.advance()
 		check(cs.current_shot == 0, "La mela resta visibile durante la seconda battuta")
 		main.dialogue.advance()
-		check(cs.current_shot == 1 and "Prossima missione: laviamo Apollo!" in main.dialogue.current_text, "Apollo sporco e battuta del nonno")
+		check(cs.current_shot == 1 and main.dialogue.current_text == main.dialogue.format_line(main.dialogue.lines.delivery_ending[2]), "Apollo sporco e battuta finale")
 		check(main.story_state == "delivery_ending" and main.hud.overlay.visible, "Il finale aspetta la conferma prima dei risultati")
 		main.dialogue.advance()
 		check(main.story_state == "complete" and not cs.active and main.hud.overlay.visible, "Dopo l'ultima battuta si mostrano i risultati")
 		main.start()
 		check(not cs.active and main.park_camera == null, "Si riprova: cutscene chiusa")
 	main.queue_free()
-	await frames(3)
+	await process_frame
+	await process_frame
+	OS.delay_msec(100)
 	print("Cutscene: %d errori" % failures)
 	quit(1 if failures > 0 else 0)

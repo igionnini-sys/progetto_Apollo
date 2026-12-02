@@ -390,13 +390,40 @@ func chimney(pos: Vector3, height_above: float) -> void:
 			box(pos + Vector3(sx, height_above + 0.18, sz), Vector3(0.09, 0.24, 0.09), Color("9e5b44"))
 	box(pos + Vector3.UP * (height_above + 0.34), Vector3(0.78, 0.09, 0.78), Color("8e5440"))
 
+## Antenna televisiva a elementi (Yagi) su palo: sagoma tipica dei tetti italiani. `yaw` è la direzione di puntamento.
+func tv_antenna(pos: Vector3, yaw: float) -> void:
+	var metal := Color("b4b9bb")
+	batch.tube(pos, pos + Vector3.UP * 2.4, 0.045, Color("8c9294"), "metal")
+	var forward := Vector3(sin(yaw), 0.0, cos(yaw))
+	var across := Vector3(cos(yaw), 0.0, -sin(yaw))
+	var top := pos + Vector3.UP * 2.35
+	batch.tube(top - forward * 0.55, top + forward * 0.75, 0.03, metal, "metal")
+	for k in 6:
+		var along := -0.45 + 0.28 * float(k)
+		var half := 0.55 - 0.06 * float(k)
+		batch.tube(top + forward * along - across * half, top + forward * along + across * half, 0.018, metal, "metal")
+	stats.antennas = int(stats.get("antennas", 0)) + 1
+
+## Parabola satellitare bianca con braccio e convertitore (LNB), puntata verso sud-est come in Italia.
+func satellite_dish(pos: Vector3) -> void:
+	var face := Vector3(0.5, 0.6, 0.62).normalized()
+	var x_axis := face.cross(Vector3.UP).normalized()
+	var z_axis := x_axis.cross(face).normalized()
+	var center := pos + Vector3.UP * 1.1
+	batch.tube(pos, center - face * 0.1, 0.05, Color("9aa0a2"), "metal")
+	batch.add_transform("sphere", Transform3D(Basis(x_axis * 0.72, face * 0.2, z_axis * 0.72), center), Color("e3e5e2"), "paint")
+	var lnb := center + face * 0.42
+	batch.tube(center, lnb, 0.018, Color("6f7476"), "metal")
+	batch.add("sphere", lnb, Vector3(0.06, 0.1, 0.06), Color("4f5558"), 0.0, "plain")
+	stats.antennas = int(stats.get("antennas", 0)) + 1
+
 func tree(pos: Vector3, seed_value: int) -> void:
 	var size := 0.85 + float(posmod(seed_value * 13, 5)) * 0.09
 	var kind := posmod(seed_value, 7)
 	stats.trees += 1
 	if kind == 0:
 		# Cipresso slanciato.
-		batch.add("trunk", pos + Vector3.UP * 0.6 * size, Vector3(0.4, 1.2, 0.4) * size, Color("7a5a40"))
+		batch.add("trunk", pos + Vector3.UP * 0.6 * size, Vector3(0.4, 1.2, 0.4) * size, Color("7a5a40"), 0.0, "bark")
 		batch.add("cone", pos + Vector3.UP * 4.0 * size, Vector3(1.9, 7.2, 1.9) * size, Color("3f6d43"), 0.0, "foliage")
 		batch.add("cone", pos + Vector3.UP * 2.6 * size, Vector3(2.3, 4.4, 2.3) * size, Color("4a7a49"), float(seed_value), "foliage")
 		return
@@ -404,27 +431,57 @@ func tree(pos: Vector3, seed_value: int) -> void:
 	if posmod(seed_value * 17, 9) == 0:
 		leaves = autumn_palette[posmod(seed_value, autumn_palette.size())]
 	var yaw := float(posmod(seed_value * 7, 628)) / 100.0
-	batch.add("trunk", pos + Vector3.UP * 1.6 * size, Vector3(0.5, 3.2, 0.5) * size, Color("86664a"))
-	batch.add("blob", pos + Vector3.UP * 3.9 * size, Vector3(3.8, 3.3, 3.8) * size, leaves, yaw, "foliage")
-	batch.add("blob", local(pos, yaw, Vector3(0.9, 4.7, 0.3)) + Vector3.UP * (size - 1.0) * 4.7, Vector3(2.6, 2.4, 2.6) * size, leaves.lightened(0.12), yaw + 1.0, "foliage")
-	batch.add("blob", local(pos, yaw, Vector3(-0.8, 4.4, -0.6)) + Vector3.UP * (size - 1.0) * 4.4, Vector3(2.3, 2.1, 2.3) * size, leaves.darkened(0.08), yaw + 2.0, "foliage")
+	if kind == 1:
+		# Pioppo: tronco alto e chioma stretta a più piani, tipico delle rive e dei filari padani.
+		batch.add("trunk", pos + Vector3.UP * 2.2 * size, Vector3(0.42, 4.4, 0.42) * size, Color("7b6a58"), 0.0, "bark")
+		for level in 3:
+			var height := (4.2 + level * 2.3) * size
+			var radius := (2.1 - level * 0.35) * size
+			batch.add("blob", local(pos, yaw + level, Vector3(0.12, height, 0.1)), Vector3(radius, 2.9 * size, radius), leaves.darkened(0.04 - level * 0.05), yaw + level, "foliage")
+		return
+	var trunk_height := 3.2 * size
+	batch.add("trunk", pos + Vector3.UP * trunk_height * 0.5, Vector3(0.5 * size, trunk_height, 0.5 * size), Color("86664a"), 0.0, "bark")
+	# Rami principali che reggono le chiome laterali.
+	var crowns: Array[Dictionary] = [
+		{"offset": Vector3(0.0, 3.9, 0.0), "size": Vector3(3.8, 3.3, 3.8), "color": leaves, "yaw": yaw},
+		{"offset": Vector3(0.9, 4.7, 0.3), "size": Vector3(2.6, 2.4, 2.6), "color": leaves.lightened(0.12), "yaw": yaw + 1.0},
+		{"offset": Vector3(-0.8, 4.4, -0.6), "size": Vector3(2.3, 2.1, 2.3), "color": leaves.darkened(0.08), "yaw": yaw + 2.0},
+		{"offset": Vector3(-1.5, 3.4, 0.9), "size": Vector3(2.0, 1.8, 2.0), "color": leaves.darkened(0.14), "yaw": yaw + 3.0},
+		{"offset": Vector3(1.4, 3.3, -1.0), "size": Vector3(2.1, 1.9, 2.1), "color": leaves.lightened(0.05), "yaw": yaw + 4.0},
+	]
+	var branch_top := pos + Vector3.UP * trunk_height * 0.92
+	for crown: Dictionary in crowns:
+		var center := local(pos, yaw, crown.offset * Vector3(size, size, size)) + Vector3.UP * 0.0
+		batch.add("blob", center, crown.size * size, crown.color, crown.yaw, "foliage")
+		if crown.offset.x != 0.0:
+			batch.tube(branch_top, local(pos, yaw, crown.offset * size) - Vector3.UP * 0.5 * size, 0.16 * size, Color("7c6044"), "bark")
 
 func bush(pos: Vector3, seed_value: int, scale_factor: float = 1.0) -> void:
 	var leaves: Color = leaf_palette[posmod(seed_value, leaf_palette.size())].darkened(0.1)
 	batch.add("blob", pos + Vector3.UP * 0.45 * scale_factor, Vector3(1.6, 1.1, 1.5) * scale_factor, leaves, float(seed_value), "foliage")
 	if seed_value % 3 == 0:
-		for i in 4:
-			var angle := float(i) * TAU / 4.0 + float(seed_value)
-			batch.add("blob", pos + Vector3(cos(angle) * 0.5, 0.95, sin(angle) * 0.45) * scale_factor, Vector3.ONE * 0.24 * scale_factor, [Color("f2f0e6"), Color("e98ab4"), Color("f5c94e")][seed_value % 3], 0.0, "foliage")
+		# Fioritura: tanti fiorellini piccoli sparsi sulla superficie della chioma, non palline sopra di essa.
+		var flower_color: Color = [Color("f2f0e6"), Color("e98ab4"), Color("f5c94e")][(seed_value / 3) % 3]
+		for i in 9:
+			var angle := float(i) * 2.4 + float(seed_value)
+			var lift := 0.28 + 0.24 * float(i % 3)
+			var spread := sqrt(maxf(0.0, 1.0 - lift * lift))
+			batch.add("blob", pos + Vector3(cos(angle) * 0.62 * spread, 0.45 + lift * 0.62, sin(angle) * 0.56 * spread) * scale_factor, Vector3(0.1, 0.07, 0.1) * scale_factor, flower_color, angle, "foliage")
 
 func grass_tuft(pos: Vector3, seed_value: int) -> void:
-	var tone: Color = leaf_palette[posmod(seed_value, leaf_palette.size())].darkened(0.05)
-	var s := 0.7 + float(posmod(seed_value * 5, 6)) * 0.12
-	batch.add("cone", pos + Vector3.UP * 0.18 * s, Vector3(0.35, 0.45, 0.35) * s, tone, float(seed_value), "foliage")
-	batch.add("cone", pos + Vector3(0.14, 0.14, 0.08) * s, Vector3(0.28, 0.32, 0.28) * s, tone.lightened(0.1), float(seed_value) + 1.0, "foliage")
+	# Erba bassa: tono meno brillante delle chiome, con qualche ciuffo più secco.
+	var tone: Color = leaf_palette[posmod(seed_value, leaf_palette.size())].darkened(0.08).lerp(Color("97a263"), 0.3 + 0.25 * float(posmod(seed_value, 3)) / 2.0)
+	var s := 0.7 + float(posmod(seed_value * 5, 6)) * 0.1
+	batch.add("tuft", pos + Vector3.UP * 0.21 * s, Vector3(0.72, 0.42, 0.72) * s, tone, float(seed_value) * 1.7, "foliage")
+	if posmod(seed_value, 3) == 0:
+		batch.add("tuft", pos + Vector3(0.22, 0.17 * s, -0.12) * s, Vector3(0.46, 0.34, 0.46) * s, tone.lightened(0.1), float(seed_value) + 2.0, "foliage")
 	if posmod(seed_value, 4) == 0:
+		# Margherita o fiorellino: stelo sottile e piccola corolla appiattita.
 		var petal: Color = [Color("ffffff"), Color("ffd84a"), Color("f28cb1"), Color("b99af2")][posmod(seed_value / 4, 4)]
-		batch.add("blob", pos + Vector3(-0.08, 0.42, 0.05) * s, Vector3.ONE * 0.16 * s, petal, 0.0, "foliage")
+		var base := pos + Vector3(-0.08, 0.0, 0.05) * s
+		var head := base + Vector3(0.0, 0.34 * s, 0.0)
+		batch.tube(base, head, 0.014, Color("5c8a3c"), "foliage")
+		batch.add("blob", head, Vector3(0.075, 0.035, 0.075) * s, petal, float(seed_value), "foliage")
 
 func lamp(pos: Vector3, yaw: float) -> void:
 	var pole := Color("6d726d")

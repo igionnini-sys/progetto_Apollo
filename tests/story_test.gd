@@ -26,7 +26,7 @@ func capture(path: String) -> void:
 	root.get_texture().get_image().save_png("res://build/verifica/" + path + ".png")
 
 func next_line(main: Node3D) -> void:
-	(main.hud.content.get_child(3) as Button).pressed.emit()
+	main.dialogue.advance()
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute("res://build/verifica")
@@ -43,7 +43,7 @@ func run() -> void:
 	main.selected_story = "school"
 	root.add_child(main)
 	main.visit_story("parking")
-	check(not main.is_queued_for_deletion(), "Sfida parcheggio bloccata prima di completare la storia")
+	check(not main.is_queued_for_deletion(), "La sfida parcheggio non è più accessibile")
 	main.start()
 	check(paused and not main.vehicle.enabled and not main.mission.active, "Introduzione ferma Apollo e la missione")
 	var origin: Vector3 = main.vehicle.position
@@ -67,7 +67,7 @@ func run() -> void:
 		next_line(main)
 	check(not paused and main.vehicle.enabled and main.mission.active and main.story_state == "driving", "Fine introduzione attiva la guida")
 	check(main.mission.crates.size() >= 20 and main.mission.crates.all(func(c: Node3D) -> bool: return main.mission.clear_roadside(c.position, 0.6)), "Almeno 20 casse (evento crates_20 raggiungibile) e tutte fuori da sottopasso ed edifici")
-	check(main.mission.walkers.size() > 0 and main.mission.walkers.all(func(w: Node3D) -> bool: return main.mission.clear_roadside(w.position, 0.5)), "Tutti i passanti restano fuori dai muri del sottopasso e dagli edifici")
+	check(main.mission.walkers.is_empty(), "Nessun passante nella missione scuola")
 	check(main.mission.coins.size() > 0 and Vector2(main.mission.coins[0].position.x - main.vehicle.position.x, main.mission.coins[0].position.z - main.vehicle.position.z).length() < 25.0, "Prima moneta già nel tratto iniziale del percorso")
 	check(main.audio.sfx_pool.size() >= 4 and main.audio.sfx_clips.has("coin"), "Pool audio ed effetti pre-generati pronti")
 	set_meta("apollo_reduced_motion", true)
@@ -77,13 +77,30 @@ func run() -> void:
 	main.mission.bills[0]._process(0.5)
 	check(is_equal_approx(main.mission.coins[0].rotation.y, coin_rot) and is_equal_approx(main.mission.bills[0].rotation.y, bill_rot), "Movimenti ridotti ferma monete e banconote")
 	set_meta("apollo_reduced_motion", false)
-	# Tentare di andare direttamente al cerchio finale non deve saltare il semaforo rosso.
-	var saved_pos: Vector3 = main.vehicle.position
-	main.vehicle.position = main.mission.points[-1]
-	main.vehicle.speed = 0.0
-	await frames(70)
-	check(not main.mission.finished and not main.world.story_traffic.released and main.mission.stage < main.mission.points.size() - 1, "Il cerchio finale non aggira il semaforo rosso")
-	main.vehicle.position = saved_pos
+	var Controls := preload("res://scripts/utilities/controls.gd")
+	var prev_pad: bool = Controls.gamepad
+	var prev_touch: bool = Controls.touch_mode
+	Controls.touch_mode = false
+	Controls.gamepad = false
+	var kb_rev: String = Controls.reverse_hint()
+	Controls.gamepad = true
+	var pad_rev: String = Controls.reverse_hint()
+	Controls.touch_mode = true
+	var touch_rev: String = Controls.reverse_hint()
+	Controls.gamepad = prev_pad
+	Controls.touch_mode = prev_touch
+	check(kb_rev == "S" and pad_rev == "LT o B" and touch_rev == "R", "Suggerimento retromarcia adattato a tastiera, controller e touch")
+	# Coda battute e priorità dell'avviso di arrivo.
+	main.dialogue.clear_said_lines()
+	main.dialogue.seen.erase("midway")
+	main.dialogue.seen.erase("arrival")
+	main.dialogue.say("midway", false)
+	main.dialogue.say("coins_15", false)
+	check(main.dialogue.said_queue.size() == 1, "Eventi ravvicinati vengono messi in coda")
+	main.dialogue.say("arrival", false, true)
+	check(main.dialogue.said_queue.is_empty() and "cerchio azzurro" in main.dialogue.current_text, "Avviso di arrivo ha priorità immediata sulla coda")
+	main.dialogue.clear_said_lines()
+	main.dialogue.seen.clear()
 	main.toggle_pause()
 	check(paused, "Pausa disponibile durante la storia")
 	var menu_buttons: Array[String] = []
@@ -94,7 +111,7 @@ func run() -> void:
 			for sub in node.get_children():
 				if sub is Button:
 					menu_buttons.append(sub.text)
-	check("Le storie di Apollo" in menu_buttons and "Il nostro album" in menu_buttons, "Storie e album raggiungibili dal menu")
+	check("Missione 2 - Le consegne di Gino" in menu_buttons and "Il nostro album" in menu_buttons, "Missioni e album raggiungibili dal menu")
 	main.resume_game()
 	check(not paused, "Ripresa della guida narrativa")
 	# Percorrenza di tutti i segmenti con input fisico; orientamento impostato alle giunzioni.
@@ -123,24 +140,27 @@ func run() -> void:
 		check(reached, "Segmento narrativo %d raggiunto" % (i+1))
 		if not reached:
 			break
-		if i == main.mission.traffic_index:
-			check(not main.world.story_traffic.released, "Semaforo ancora rosso prima della sosta")
-			Input.action_press("brake")
-			await frames(30)
-			check(not main.world.story_traffic.released, "Mezzo secondo non basta per il verde")
-			await frames(70)
-			Input.action_release("brake")
-			check(main.world.story_traffic.released, "Sosta completa sblocca il verde")
-			await capture("fase5-semaforo")
 	Input.action_press("brake")
 	await frames(100)
 	Input.action_release("brake")
 	check(main.mission.finished and main.story_state == "ending" and paused, "Arresto finale apre l'epilogo")
 	check(main.mission.collected_stars == 3, "Tre stelle raccolte lungo la strada senza uscire dal percorso")
+	# Il finale «fino all'ultimo centesimo» richiede tutto: deve essere raggiungibile restando sulla strada.
+	check(main.mission.money_total_cents > 0 and main.mission.money_cents == main.mission.money_total_cents and main.mission.money_result() == "win",
+		"Tutto il portafoglio recuperato lungo la strada (€ %s / %s)" % [main.mission.euro(main.mission.money_cents), main.mission.euro(main.mission.money_total_cents)])
+	var collected_cents: int = main.mission.money_cents
+	main.mission.money_cents = main.mission.money_total_cents - main.mission.COIN_CENTS
+	check(main.mission.money_result() == "ok", "Con una sola moneta mancante non si ottiene il finale «nemmeno un centesimo perso»")
+	main.mission.money_cents = collected_cents
 	await capture("fase5-arrivo")
 	while main.story_state == "ending":
 		next_line(main)
-	check(main.story_state == "complete" and "school" in get_meta("apollo_story_rewards", []), "Epilogo assegna medaglia e sblocca sfida")
+	check(main.story_state == "complete" and "school" in get_meta("apollo_story_rewards", []), "Epilogo assegna la medaglia della scuola")
+	var complete_texts: Array[String] = []
+	for child in main.hud.content.get_children():
+		if child is Label or child is Button:
+			complete_texts.append(child.text)
+	check("Missione 2 - Le consegne di Gino" in complete_texts and complete_texts.any(func(t: String) -> bool: return "nuovo traguardo!" in t) and complete_texts.any(func(t: String) -> bool: return "Record: 3 / 3" in t), "Schermata finale mostra record stelle, nuovi traguardi e passaggio a Missione 2")
 	await capture("fase5-completamento")
 	# Una cassa sfondata sparisce dopo tre secondi ma resta della missione, che la libera al riavvio.
 	var smashed: Node3D = main.mission.crates[0]
@@ -150,45 +170,10 @@ func run() -> void:
 	check(is_instance_valid(smashed) and not smashed.visible and not smashed.is_processing(), "Cassa sfondata nascosta e ancora nella missione")
 	var old_crates: Array[Node3D] = main.mission.crates.duplicate()
 	main.start()
-	check(main.mission.collected_stars == 0 and not main.world.story_traffic.released and main.story_state == "intro", "Nuovo viaggio azzera stelle e semaforo")
+	check(main.mission.collected_stars == 0 and main.story_state == "intro", "Nuovo viaggio azzera le stelle e riavvia l'introduzione")
+	check(main.mission.walkers.is_empty(), "Nessun passante dopo il riavvio della missione")
 	check(old_crates.all(func(crate: Node3D) -> bool: return crate.is_queued_for_deletion()) and main.mission.crates.size() == old_crates.size() and main.mission.smashed_crates == 0, "Nuovo viaggio libera le vecchie casse e ne prepara di nuove")
 	check(main.mission.crates.all(func(crate: Node3D) -> bool: return not crate.smashed and crate.visible), "Casse nuove intatte")
-	# La sfida viene attivata attraverso il pulsante presente nella schermata storie.
-	main.menu()
-	main.hud.show_stories()
-	(main.hud.content.get_child(4) as Button).pressed.emit()
-	await process_frame
-	await process_frame
-	main = root.get_child(root.get_child_count()-1)
-	check(main.selected_story == "parking", "Menu sblocca e carica Il Parcheggio Perfetto")
-	main.start()
-	for i in 3:
-		next_line(main)
-	# Pausa e Ricomincia in Parcheggio Perfetto devono riavviare la sfida, non Missione Scuola.
-	main.toggle_pause()
-	var restart_btn: Button = main.hud.content.get_child(4)
-	check(restart_btn.text == "Ricomincia", "Ricomincia presente in pausa nel Parcheggio Perfetto")
-	restart_btn.pressed.emit()
-	await process_frame
-	check(main.selected_story == "parking" and main.story_state == "intro" and not main.is_queued_for_deletion(), "Ricomincia in pausa riavvia Il Parcheggio Perfetto")
-	for i in 3:
-		next_line(main)
-	# Andare subito al cerchio finale non deve saltare le soste intermedie.
-	var parking_origin: Vector3 = main.vehicle.position
-	main.vehicle.position = main.mission.points[-1]
-	main.vehicle.speed = 0.0
-	await frames(70)
-	check(not main.mission.finished and main.mission.completed_stops.is_empty(), "Il cerchio finale non aggira le soste del Parcheggio Perfetto")
-	main.vehicle.position = parking_origin
-	# Stati della sfida: preparazione delle soste, non secondo test completo di guida.
-	for i in main.mission.points.size():
-		main.vehicle.position = main.mission.points[i]
-		main.vehicle.speed = 0
-		await frames(125)
-	check(main.mission.completed_stops.size() == 2 and main.mission.finished, "Sfida richiede due soste intermedie e parcheggio finale")
-	for i in 2:
-		next_line(main)
-	check("parking" in get_meta("apollo_story_rewards", []), "Sfida assegna la medaglia Pilota gentile")
 	main.queue_free()
 	await process_frame
 	await process_frame

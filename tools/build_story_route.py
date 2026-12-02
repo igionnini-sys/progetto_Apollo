@@ -36,10 +36,7 @@ for n, label in [(pasubio_end, 'Via Pasubio'), (underpass, 'Via Novara')]:
 assert any('Via Pasubio' in names[tuple(by_id[n])] for n in route), 'Via Pasubio non percorsa'
 assert any('Via Novara' in names[tuple(by_id[n])] for n in route), 'Via Novara non percorsa'
 assert sum('Via Trieste' in names[tuple(by_id[n])] for n in route) > 10, 'Via Trieste non percorsa per intero'
-# Semaforo di gioco all'incrocio Via Trieste/Via Fiume, poco prima della scuola: regola narrativa, non impianto reale.
-traffic_node = '921141638'
-assert traffic_node in route[1:-1], 'Semaforo previsto non incluso nel percorso: verificare i dati.'
-result = {'route': route, 'traffic_node': traffic_node, 'school_lat_lon': [45.1993144, 7.781281],
+result = {'route': route, 'school_lat_lon': [45.1993144, 7.781281],
           'metadata': {'preview': True, 'school_vehicle_access_verified': False, 'length_m': round(sum(math.dist(town['nodes'][a], town['nodes'][b]) for a, b in zip(route, route[1:]))),
                        'description': 'Via Trento, Via Pasubio, Via Novara con sottopasso, poi tutta Via Trieste fino alla scuola primaria; ultimo tratto a piedi raccontato, non simulato.',
                        'attribution': '© OpenStreetMap contributors', 'license': 'ODbL 1.0'}}

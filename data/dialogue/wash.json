@@ -2,7 +2,7 @@
   "wash_intro": [
     {
       "speaker": "grandfather",
-      "text": "Oh no! Mi si ? rotta la cassetta di pomodori che avevo messo sopra Apollo. Ora ? tutto sporco!"
+      "text": "Oh no! Mi si è rotta la cassetta di pomodori che avevo messo sopra Apollo. Ora è tutto sporco!"
     },
     {
       "speaker": "granddaughter",
@@ -10,7 +10,7 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Oh no! I quattro figli di Ava mi hanno preso tutte le cose per lavare Apollo!"
+      "text": "Accidenti! I quattro figli di Ava mi hanno preso tutte le cose per lavare Apollo!"
     },
     {
       "speaker": "granddaughter",
@@ -35,7 +35,7 @@
   },
   "wash_drive_4": {
     "speaker": "granddaughter",
-    "text": "Abbiamo tutto! Andiamo verso la chiesa a lavare Apollo."
+    "text": "Abbiamo tutto! Andiamo vicino alla chiesa: c'è una postazione per il lavaggio."
   },
   "wash_ending": [
     {
@@ -44,24 +44,24 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Sapone, spugna, acqua e asciugamano: che bella squadra!"
+      "text": "Sapone, spugna, acqua e asciugamano: che fatica, ma abbiamo finito!"
     },
     {
       "speaker": "granddaughter",
-      "text": "E risolvere gli indovinelli per trovare tutto è stato divertente!"
+      "text": "Anche se io ho dovuto pensare agli indovinelli, mentre tu pensavi solo a mangiare!"
     },
     {
       "speaker": "grandfather",
-      "text": "Eccoci vicino alla chiesa di Volpiano. Che bel viaggio insieme."
+      "text": "A proposito, chissà se {grandmother} ha preparato una buona pasta al sugo di pomodoro!"
     },
     {
       "speaker": "granddaughter",
-      "text": "Grazie, Apollo! Pronto per una nuova avventura?"
+      "text": "Non parlare di pomodoro vicino ad Apollo, se no si spaventa!!!"
     }
   ],
   "wash_chat_1_0": {
     "speaker": "grandfather",
-    "text": "Brava, Ludo! Hai risposto bene. Io pensavo che la risposta fosse pianoforte."
+    "text": "Brava, {granddaughter}! Hai risposto bene. Io pensavo che la risposta fosse pianoforte."
   },
   "wash_chat_1_1": {
     "speaker": "granddaughter",
@@ -69,7 +69,7 @@
   },
   "wash_chat_2_0": {
     "speaker": "granddaughter",
-    "text": "S???! Abbiamo anche la spugna!"
+    "text": "Sììì! Abbiamo anche la spugna!"
   },
   "wash_chat_2_1": {
     "speaker": "grandfather",
@@ -77,11 +77,11 @@
   },
   "wash_chat_2_2": {
     "speaker": "granddaughter",
-    "text": "Nonno, non ? per te, ? per Apollo!"
+    "text": "Nonno, non è per te, è per Apollo!"
   },
   "wash_chat_3_0": {
     "speaker": "granddaughter",
-    "text": "Bene, nonno, ci mancano poche cose!"
+    "text": "Bene, nonno, ci manca solo una cosa!"
   },
   "wash_chat_3_1": {
     "speaker": "grandfather",
@@ -93,11 +93,11 @@
   },
   "wash_chat_4_0": {
     "speaker": "granddaughter",
-    "text": "Siamo stati veloci!"
+    "text": "Dai, Apollo, tieni duro, che ora torni pulito!!"
   },
   "wash_chat_4_1": {
     "speaker": "grandfather",
-    "text": "Certo, Apollo non ce la faceva pi? a stare sporco!"
+    "text": "Certo, Apollo non ce la fa più a stare sporco!"
   },
   "wash_scrub": [
     {

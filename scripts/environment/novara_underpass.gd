@@ -204,7 +204,7 @@ func add_bridge(world: Node3D, s: float) -> void:
 		var pole: Vector3 = center + tangent3 * end * 10.5 + Vector3(across.x, 0, across.y) * 3.0
 		town.cylinder(pole + Vector3.UP * (GROUND + deck_bottom + 4.0), 0.22, 6.0, Color("7f8581"), "metal")
 	town.box(center + Vector3.UP * (GROUND + deck_bottom + 6.2), Vector3(22.0, 0.04, 0.04), Color("2e2e30"), yaw, "metal")
-	# Limite di altezza 3,60 m e semaforo sotto l'impalcato, sul lato da cui si arriva.
+	# Limite di altezza 3,60 m sotto l'impalcato, sul lato da cui si arriva.
 	var face := Vector3(across.x, 0, across.y)
 	var approach := Vector3(tangent.x, 0, tangent.y)
 	if face.dot(approach) > 0.0:
@@ -219,11 +219,12 @@ func add_bridge(world: Node3D, s: float) -> void:
 	label.pixel_size = 0.0045
 	label.modulate = Color("202020")
 	label.outline_size = 0
-	var lamp := sign_pos + Vector3(across.x, 0, across.y) * 1.2 + face * 0.1
-	town.box(lamp, Vector3(0.34, 0.95, 0.3), Color("262a2a"), yaw)
-	for k in 3:
-		var tone: Color = [Color("6b2a26"), Color("6f5a24"), Color("3fc46c")][k]
-		town.sphere(lamp + face * 0.18 + Vector3.UP * (0.3 - k * 0.3), Vector3.ONE * 0.2, tone, "glow" if k == 2 else "plain")
+	if world.story_id != "school":
+		var lamp := sign_pos + Vector3(across.x, 0, across.y) * 1.2 + face * 0.1
+		town.box(lamp, Vector3(0.34, 0.95, 0.3), Color("262a2a"), yaw)
+		for k in 3:
+			var tone: Color = [Color("6b2a26"), Color("6f5a24"), Color("3fc46c")][k]
+			town.sphere(lamp + face * 0.18 + Vector3.UP * (0.3 - k * 0.3), Vector3.ONE * 0.2, tone, "glow" if k == 2 else "plain")
 	stats.bridge = 1
 	if distance > 0.0:
 		stats["bridge_face_distance"] = distance

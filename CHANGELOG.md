@@ -1,5 +1,85 @@
 # Registro modifiche
 
+## 2 dicembre 2026 — Fiorino di Gino: grafica al livello di Apollo
+
+Confronto fra le catture di studio e in gioco (`tests/gino_capture.gd`, `build/verifica/consegne-*.png`): rispetto ad Apollo mancavano materiali evoluti, ruote credibili e vetri che lasciassero vedere l'interno.
+
+- **Vernice** (`fiorino_paint.gdshader`, nuovo): strato trasparente lucido come Apollo, buccia d'arancia e scaglie visibili solo da vicino, schiaritura sul tetto, polvere sulle superfici orizzontali, fango e schizzi in basso, rosso più profondo. Lo sportello carburante e le nervature del tetto, prima bianchi per un colore dei vertici mancante, ora sono rossi.
+- **Plastiche e gomma**: guarnizioni, paraurti e specchietti con lo shader granuloso delle plastiche di Apollo; pneumatici con il suo shader del battistrada.
+- **Ruote**: cerchio in lamiera stampata con canale, piatto con cinque fori di aerazione, calotta e dadi esagonali, valvola, disco e pinza del freno (le barrette nere piatte sono sparite); cerchio in acciaio verniciato, non più uno specchio azzurro del cielo.
+- **Passaruota**: macchia scura con fodera più chiara e bordo svasato a sezione arrotondata che segue l'arco. Quello posteriore stava dietro la fiancata della cassa (più larga della cabina) e non si vedeva: ora è appoggiato sulla cassa; paraspruzzi dietro le ruote posteriori.
+- **Cabina vuota**: il blocco pieno rosso sotto i vetri è stato sostituito da un tetto sottile, montanti e pavimento e pareti interne scure. I vetri (come quelli di Apollo) lasciano vedere sedili, plancia e **Gino alla guida**; il montante A è una fascia verniciata unica. Vetri di cassa e portellone fumé quasi opachi. Luce targa.
+- **Figura di Gino** (`scripts/characters/gino_figure.gd`, nuova): al posto del passeggero di Apollo rimpicciolito, un personaggio dedicato con capelli ricci scuri, baffi, sopracciglia, occhi, naso, guance e sorriso (niente occhiali), camicia rossa con maniche rimboccate e colletto, grembiule beige con bretelle e taschino, pantaloni scuri, scarpe e mani sul volante. Proporzioni raccolte per la cabina bassa, a scala reale (prima era un modello ridotto a 0,36). La testa segue lo sterzo.
+- Test nuovo `tests/gino_model_test.gd` (12 controlli); `gino_lights_test`, `delivery_test`, `delivery_logic_test` e `race_clearance_test` superati. In gioco il Fiorino resta visibile da lontano come prima (rosso, cassette sul tetto): il dettaglio si nota da vicino, nelle inquadrature laterali e agli arrivi.
+
+## 2 dicembre 2026 — Luce di retromarcia di Apollo
+
+- Andando in retromarcia (comando indietro premuto o furgone che arretra) si accende la luce bianca nel fanale posteriore, una lente per lato nel settore basso della zona trasparente, e due fasci illuminano la strada dietro al furgone. Da fermo, in marcia avanti e durante le sequenze (veicolo non attivo) restano spente; fari e stop non cambiano.
+- Anche il Fiorino di Gino: i due riquadri «Retromarcia» dei fanali sono diventati lenti luminose con due fasci a terra (accesi con velocità negativa passata a `animate()`, spenti da `reset_visual()`). Gli stop non si accendono più mentre arretra a velocità costante: la frenata ora si misura sul modulo della velocità. L'IA di Gino non va mai indietro (segue il percorso solo in avanti), quindi in partita la luce resta spenta finché non gli verrà affidata una manovra in retro; verificata con `tests/gino_lights_test.gd` e `tests/gino_capture.gd` (`gino-notte-retro-*.png`).
+- `ApolloVisual.animate()` accetta un sesto parametro `reversing` (facoltativo, quindi studio e test esistenti non cambiano). `vehicle_detail_test` ha cinque controlli nuovi; `vehicle_capture` salva `apollo-realistico-notte-retro-*.png`.
+
+## 2 dicembre 2026 — Revisione grafica: più realismo e più dettaglio
+
+Verifica con catture reali Forward+/Vulkan (`tests/realism_capture.gd`, viste in `build/verifica/realismo/`: `base-*` prima, `v13-*` dopo) e interventi su materiali, luce e dettagli. Tutto resta procedurale (nessuna texture esterna) e solo visivo: nessuna collisione o regola di gioco cambiata. Backup dei file sostituiti in `build/backup/realismo-20261202/`.
+
+**Problemi trovati**: prato verde uniforme e piatto; crepe dell'asfalto come serpenti neri spessi; intonaci puliti e quasi bianchi sulle facciate più chiare (ACES bruciava le alte luci); marciapiedi senza sporco; chiome degli alberi a sfere sfaccettate e ciuffi d'erba a coni; tetti piani senza dettaglio; due asfalti di tono diverso che disegnavano un cerchio di raccordo ai nodi stradali; segnaletica perfetta.
+
+- **Prato** (`ground.gdshader`): macchie di colore a tre scale, zone secche e di terra battuta, fili d'erba a grana fine vicino alla camera, trifoglio, margherite minuscole, micro-rilievo; campi con solchi e capezzagne. Le siepi di confine usano coordinate verticali.
+- **Ciuffi d'erba veri** (`Meshes.tuft`): nove fili rastremati e incurvati con vento, al posto dei coni. Seconda passata, più fitta, solo lungo strade di dettaglio e tragitto; blocchi da 80 m con distanza di visibilità 150 m. Fiori con stelo e corolla piccola, fioriture sui cespugli come tanti fiorellini.
+- **Alberi**: chiome con contorno sfrangiato, ammassi di foglie in luce/ombra, normali arrotondate e luce in controluce (`foliage.gdshader`); cinque chiome per pianta con rami, pioppo oltre al cipresso, tronchi con corteccia (`bark.gdshader`).
+- **Asfalto** (`asphalt.gdshader`): inerti a due scale, rappezzi morbidi, polvere, macchie d'olio, pelle di coccodrillo solo nelle zone ammalorate e sigillature di bitume di larghezza fisica costante (prima erano chiazze). Tinta unica per tutte le strade.
+- **Usura sovrapposta** (`road_wear.gdshader`, `UsuraStrada`): tracce delle ruote, rappezzi di scavo trasversali e lungo la corsia, tombini in ghisa e caditoie, su quad semitrasparenti appena sopra l'asfalto; deterministica dall'id della strada, nessuna collisione. Segnaletica orizzontale e strisce pedonali consumate (`road_paint.gdshader`).
+- **Facciate** (`building.gdshader`): ridipinture a zone, frattazzo a rilievo, colature sotto i marcapiani, umidità di risalita con efflorescenze, schizzi alla base, lacune d'intonaco che lasciano vedere il laterizio nelle zone vecchie.
+- **Pavimentazioni** (`paving.gdshader`): lastre con tono e usura propri, fughe con muschio ed erbe, umido e polvere a chiazze, gomme masticate. **Tetti** (`roof.gdshader`): file sfalsate, tegole rifatte e vecchie, licheni, colature; i terrazzi piani ora hanno pianelle e sporco. Antenne TV e parabole sui colmi vicino al percorso.
+- **Cielo e luce**: nuvole con lato in ombra e bordo luminoso, cirri, foschia e bagliore del sole; tonemapper AgX con contrasto e saturazione ritoccati; luce solare 1,45, ambiente dal cielo; nebbia e colore sotto l'orizzonte coincidono. Cambiano solo gli ambienti con `realistic` (Volpiano e missioni); il circuito resta in stile cartoon.
+- Nuovi controlli: `tests/realism_test.gd` (struttura e determinismo) e `tests/realism_capture.gd` (inquadrature mirate: asfalto, erba, albero, tetti). `tests/town_test.gd` aggiornato per i ciuffi in blocchi.
+
+**Verifiche**: `realism_test` (nuovo), `town_test`, `volpiano_test`, `smoke_test`, `wash_test`, `christmas_test`, `delivery_test`, `story_test`, `parks_test`, `phase6_test`, `race_clearance_test`, `wash_route_clearance_test`, `home_departure_test`, `touch_test` e `dialogue_layout_test` superati; catture reali di città, consegne, scuola e Natale senza errori di shader. `trento_reference_test` continua a fallire su un solo controllo («Rifinitura fotografica conserva impronte, nodi e rotta OSM»): fallisce identico sulla copia con i file precedenti a questa revisione, quindi dipende dalle modifiche ai dati/mondo già presenti nell'albero di lavoro, non dalla grafica. **Costo**: Volpiano a 1080p su RTX 4080, due serie A/B alternate, 5,7–5,8 ms → 6,1–6,2 ms per frame (circa +6%, 171–176 → 162–163 FPS); la differenza resta più piccola della variazione del circuito (non modificato) tra serie. Dettagli in `PERFORMANCE.md`.
+
+## 1 dicembre 2026 — Rifinitura Missione 1 (Missione Scuola)
+
+- Raccolta monete e banconote più affidabile in curva (zig-zag dolce con controllo `clear_roadside` e raggio 2,9 m): recuperabile il 100% del portafoglio anche con partenza da casa (`--with-home`).
+- Istruzioni di guida: retromarcia dal cortile adattata a tastiera/controller/touch (`Controls.reverse_hint()`); ultimo segmento con freccia direzionale, distanza in metri ed ellissi tipografica.
+- Dialoghi e HUD: avviso `arrival` prioritario rispetto alla coda di `say()`; errori di salvataggio non più sovrascritti durante la guida; cliccare *Missione 1* dalla pausa non ricarica l'intera mappa; rimosso `!!` in `ending_lose`.
+- Schermata finale allineata a Missione 2 e 3: pulsante diretto per *Missione 2 - Le consegne di Gino*, record stelle, totale casse e indicazione di nuovi traguardi/medaglie.
+- Accessibilità: *Movimenti ridotti* applicato anche ai passanti e alle casse sfondate.
+- Aggiornati `STORY_NOTES.md` e i test automatici (`story_test.gd`, `story_arrival_test.gd`, `touch_test.gd`).
+
+## 1 dicembre 2026 — Revisione dello Speciale Natale
+
+- Il regalo per Apollo compare nel finale: Babbo Natale annuncia «quattro gomme nuove, con tanto di fiocco» e un'inquadratura 3D mostra lui e la pila di gomme. Le gomme si posano accanto a lui nel primo punto libero da muri, cancello e furgone; la vista resta sul regalo nella schermata finale, con il pannello di lato.
+- Babbo Natale ricompare in giardino quando Apollo, al ritorno, è a 60 m da casa (prima appariva solo dopo la sosta). Con entrambe le partenze resta a 3,8 m dalla strada.
+- Schermata finale: avviso se il salvataggio non riesce e annuncio del traguardo «Aiutante di Babbo Natale» (solo la prima volta), come nelle altre missioni.
+- A metà giro il nonno dice «siamo a metà» invece di «abbiamo quasi finito»; tolto il doppio «Evviva» nel finale; apostrofi e puntini uniformati agli altri dialoghi.
+
+## 1 dicembre 2026 — Revisione dell'autolavaggio di Apollo
+
+- Introduzione: l'immagine con sapone, spugna, secchio e asciugamano ora accompagna la battuta in cui la nipotina li elenca, non quella in cui il nonno dice che sono spariti.
+- Schermata finale: la battuta usa il nome del profilo e «Hai sbloccato l'adesivo» compare solo la prima volta; rigiocando si legge che l'adesivo è già nell'album.
+- Battute: «nonna angela» sostituito dal segnaposto della nonna; tolte le ripetizioni «Oh no!» e «Abbiamo tutto!»; «ci manca solo una cosa» dopo il secchio; corretti «c'è», «chissà», «Apollo», «mangiare» e la punteggiatura.
+- `wash_test` aggiornato alle cutscene illustrate del 30 novembre (quattro immagini nell'introduzione, tre nell'epilogo): falliva già prima di questa revisione.
+
+## 1 dicembre 2026 — Revisione delle consegne di Gino
+
+- Finale: la nipotina scopre Apollo sporco di pomodoro («una cassetta si è rotta sul tetto») e annuncia «Prossima missione: laviamo Apollo!». Prima la battuta era del nonno ma rivolta al nonno, e parlava di una cassetta dimenticata anche quando era stata consegnata.
+- Gino non dice più «la cassetta è davanti a noi» (è dietro di lui): ora «davanti a voi».
+- Il limite per la terza stella si fissa alla partenza; attivare la guida tranquilla in pausa durante il giro non lo allarga più.
+- Record di tempo separati per livello di aiuto e guida tranquilla; il record assoluto resta nel salvataggio per compatibilità.
+- Risultati: «1 stella» al singolare e tempi con la virgola (95,3 s).
+- Battute dell'introduzione e della scia riallineate alle immagini e agli eventi; corretti refusi e maiuscole («Apollo», «Gino», «così», «riusciamo», «però», «davanti»).
+- La partenza lanciata resta spiegata nel pannello del conto alla rovescia; `delivery_test` controlla lì il tasto mostrato.
+
+## 1 dicembre 2026 — Revisione della Missione Scuola
+
+- Il finale «fino all'ultimo centesimo» e il traguardo «Nemmeno un centesimo perso» richiedono ora tutto il denaro (prima bastava il 95%). Il test di guida verifica che restando sulla strada si recuperi tutto.
+- Epilogo riordinato: arrivo, risultato del portafoglio, saluto alla nipotina, poi le gatte. Prima la nipotina parlava dopo essere entrata a scuola.
+- La medaglia Compagni di viaggio viene assegnata all'arrivo, anche tornando al menu durante l'epilogo.
+- Titoli delle cutscene con i segnaposto della famiglia: nella versione pubblica non compare più «Ludo». Lo stesso per una battuta di Natale e una del lavaggio.
+- Nome di chi parla sempre con l'iniziale maiuscola («Le gatte»); evitato «a le gatte» nel finale parziale.
+- Durante la guida ogni battuta resta leggibile almeno 3 secondi; le successive aspettano il proprio turno.
+- Album: il totale dei traguardi deriva dall'elenco (6), non più fisso a 5.
+- Corretti refusi nelle battute (cinture, più, qualità, «L'ho», «Su, salite,») e aggiornati test e documenti rimasti al semaforo e al Parcheggio Perfetto.
+
 ## 27 novembre 2026 — Comandi e dialoghi Android
 
 - Ingranditi comandi e aree tattili, centrati i testi e aumentate le dimensioni dei pulsanti nelle cutscene.

@@ -30,7 +30,7 @@ func run() -> void:
 		main.dialogue.advance()
 		if main.cutscene.active and main.cutscene.current_shot != seen_intro[-1]:
 			seen_intro.append(main.cutscene.current_shot)
-	check(seen_intro == [0, 1, 2] and not main.cutscene.active, "Tre inquadrature e partenza al termine")
+	check(seen_intro == [0, 1, 2, 3] and not main.cutscene.active, "Quattro immagini e partenza al termine")
 	check(not paused and main.mission.points.size() == 5, "Percorso con quattro tappe e arrivo")
 	check(", ".join(main.mission.items) == "sapone, spugna, secchio d'acqua, asciugamano" and main.mission.stop_streets.size() == 5, "Oggetti e vie presi dalle tappe del percorso")
 	check(main.dialogue.current_text.contains("sapone"), "Battuta di guida verso il sapone")
@@ -105,7 +105,10 @@ func run() -> void:
 	check(not main.world.wash_marker.visible and not main.world.get_node("Arrivo").visible, "Segnali nascosti all'arrivo")
 	check(not main.world.get_node("FrecceRotta").visible, "Frecce di guida nascoste nella scena di lavaggio")
 	check(main.wash_arrival_visible and main.park_camera.current, "Vista della chiesa all'arrivo")
-	var church_shot: Dictionary = main.cutscene.scenes.level3_outro.shots[1]
+	var church_shot: Dictionary = {}
+	for shot: Dictionary in main.cutscene.scenes.level3_outro.shots:
+		if shot.id == "saluto_alla_chiesa":
+			church_shot = shot
 	var church_frame: Transform3D = main.world.get_node("ChiesaSantiPietroPaolo").global_transform
 	var shot_from := Vector3(church_shot.from[0], church_shot.from[1], church_shot.from[2])
 	check(church_shot.id == "saluto_alla_chiesa" and main.park_camera.global_position.is_equal_approx(church_frame * shot_from) \
@@ -166,8 +169,21 @@ func run() -> void:
 		main.dialogue.advance()
 		if main.cutscene.active and main.cutscene.current_shot != seen_outro[-1]:
 			seen_outro.append(main.cutscene.current_shot)
-			check(not main.cutscene.has_slides() and main.cutscene.camera.current and not main.hud.speed_label.is_visible_in_tree(), "Epilogo mostra la chiesa 3D senza pannelli di guida")
-	check(seen_outro == [0, 1] and not main.cutscene.active and main.park_camera.current, "Epilogo e ritorno alla schermata premio")
+			check(main.cutscene.has_slides() and main.cutscene.camera.current and not main.hud.speed_label.is_visible_in_tree(), "Epilogo illustrato senza pannelli di guida")
+	check(seen_outro == [0, 1, 2] and not main.cutscene.active and main.park_camera.current, "Epilogo e ritorno alla schermata premio")
+	var completed_text := ""
+	for node in main.hud.content.get_children():
+		if node is Label:
+			completed_text += node.text + "\n"
+	check("Hai sbloccato l'adesivo" in completed_text and main.dialogue.format_line({"speaker": "granddaughter", "text": "Ce l'abbiamo fatta insieme!"}) in completed_text,
+		"Premio: battuta con il nome del profilo e adesivo annunciato al primo completamento")
+	main.wash_sticker_new = false
+	main.hud.show_wash_completed()
+	var replay_text := ""
+	for node in main.hud.content.get_children():
+		if node is Label:
+			replay_text += node.text + "\n"
+	check("già nel vostro album" in replay_text and not "Hai sbloccato" in replay_text, "Rigiocando, l'adesivo non viene annunciato di nuovo")
 	check(main.audio.music_context == "menu", "La musica del menu parte con la schermata premio")
 	await process_frame
 	check(not main.hud.speed_label.is_visible_in_tree() and not main.hud.guidance_label.text.to_lower().contains("fermati") and main.mission.instructions().begins_with("Apollo splende"), "Schermata premio senza indicazioni di guida")

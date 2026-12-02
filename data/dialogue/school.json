@@ -30,7 +30,7 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Un momento… il portafoglio! Non ce l'ho più. Passeggiando mi è scivolato dalla tasca e {cats} l'hanno portato via di corsa."
+      "text": "Un momento… il portafoglio! Non ce l'ho più. L'ho appoggiato un attimo e {cats} l'hanno portato via di corsa."
     },
     {
       "speaker": "granddaughter",
@@ -42,35 +42,17 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Allora cinture: un clic per te, un clic per me… e via con calma che Apollo è ancora mezzo addormentato!"
-    }
-  ],
-  "parking_intro": [
-    {
-      "speaker": "grandfather",
-      "text": "Oggi alleniamo Apollo con il parcheggio perfetto in tre soste."
-    },
-    {
-      "speaker": "granddaughter",
-      "text": "Six Seven! Cinture allacciate?"
-    },
-    {
-      "speaker": "grandfather",
-      "text": "Allacciate! Apollo, devi seguire i cerchi azzurri e non finire nel fosso come l'ultima volta."
+      "text": "Allacciamo le cinture e via… con calma che Apollo è ancora mezzo addormentato!"
     }
   ],
   "ending": [
     {
       "speaker": "grandfather",
-      "text": "Eccoci arrivati, {granddaughter}! Apollo riposa qui, ti accompagno fino al cancello."
+      "text": "Eccoci arrivati, {granddaughter}! Apollo non ce la fa più, ti accompagno io fino al cancello."
     },
     {
       "speaker": "granddaughter",
       "text": "Eccoci a scuola! Grazie, Apollo!"
-    },
-    {
-      "speaker": "grandfather",
-      "text": "Ciao {granddaughter}, buona scuola! Io e Apollo ti aspettiamo all'uscita!"
     }
   ],
   "ending_cats": [
@@ -84,34 +66,16 @@
     },
     {
       "speaker": "grandfather",
-      "text": "Una sul gradino e l'altra già sul sedile! Va bene, salite tutte e due: Apollo vi riporta a casa. Ma il portafoglio lo tengo io!"
-    }
-  ],
-  "parking_ending": [
-    {
-      "speaker": "granddaughter",
-      "text": "Tre soste morbide! Apollo merita una medaglia."
-    },
-    {
-      "speaker": "grandfather",
-      "text": "Medaglia di pilota gentile: consegnata ad Apollo!"
+      "text": "Su, salite, ma fate in fretta: Apollo vi riporta a casa. Ma il portafoglio lo tengo io!"
     }
   ],
   "departure": {
     "speaker": "granddaughter",
-    "text": "Apollo, dai che si va!"
+    "text": "Apollo, sveglia, che se no faccio tardi a scuola!"
   },
   "midway": {
     "speaker": "grandfather",
-    "text": "Che bel viaggio. Piano piano, che Apollo si deve scaldare."
-  },
-  "traffic": {
-    "speaker": "grandfather",
-    "text": "Semaforo rosso, uffa dobbiamo fermarci proprio ora che Apollo stava accelerando."
-  },
-  "green": {
-    "speaker": "granddaughter",
-    "text": "Verde! Dai Apollo possiamo andare."
+    "text": "Dai, Apollo, che dobbiamo recuperare tutte le monete che quelle pesti hanno perso."
   },
   "coins_15": {
     "speaker": "granddaughter",
@@ -119,7 +83,7 @@
   },
   "coins_50": {
     "speaker": "grandfather",
-    "text": "Cinquanta monete! Con questa paga Apollo si compra il pieno e un biscotto."
+    "text": "Cinquanta monete! Stasera compro ad Apollo dell'olio di qualità."
   },
   "crates_5": {
     "speaker": "granddaughter",
@@ -127,15 +91,11 @@
   },
   "crates_20": {
     "speaker": "grandfather",
-    "text": "Venti casse... speriamo che il fruttivendolo non ci mandi il conto."
+    "text": "Venti casse… speriamo che il fruttivendolo non ci mandi il conto."
   },
   "star": {
     "speaker": "granddaughter",
     "text": "Una stella per Apollo!"
-  },
-  "parking": {
-    "speaker": "grandfather",
-    "text": "Sosta perfetta! Apollo stavolta mi hai stupito."
   },
   "arrival": {
     "speaker": "grandfather",
@@ -149,6 +109,10 @@
     {
       "speaker": "granddaughter",
       "text": "Missione compiuta, nonno! Apollo è un campione di recupero."
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Ciao {granddaughter}, buona scuola! Io e Apollo ti aspettiamo all'uscita!"
     }
   ],
   "ending_ok": [
@@ -158,17 +122,25 @@
     },
     {
       "speaker": "granddaughter",
-      "text": "Missione compiuta! Il resto lo chiediamo a {cats}."
+      "text": "Missione compiuta! Il resto lo chiediamo a quelle pesti."
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Ciao {granddaughter}, buona scuola! Io e Apollo ti aspettiamo all'uscita!"
     }
   ],
   "ending_lose": [
     {
       "speaker": "grandfather",
-      "text": "Oh no! Abbiamo recuperato troppo poco… ora chi la sente {grandmother}!!"
+      "text": "Oh no! Abbiamo recuperato troppo poco… ora chi la sente {grandmother}!"
     },
     {
       "speaker": "granddaughter",
       "text": "Coraggio nonno, domani riproviamo con Apollo."
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Ciao {granddaughter}, buona scuola! Io e Apollo ti aspettiamo all'uscita!"
     }
   ],
   "bill_first": {

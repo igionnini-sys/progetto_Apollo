@@ -14,6 +14,9 @@ var passengers: Array[Node3D] = []
 var wheels: Array[Node3D] = []
 var front_pivots: Array[Node3D] = []
 var brake_material := StandardMaterial3D.new()
+## Luce di retromarcia: lente bianca nel fanale posteriore e due fasci verso il basso, accesi solo andando indietro.
+var reverse_material := StandardMaterial3D.new()
+var reverse_lights: Array[SpotLight3D] = []
 var lamps: Array[SpotLight3D] = []
 var steering_wheel: Node3D
 var specification: Dictionary
@@ -31,6 +34,11 @@ func _ready() -> void:
 	brake_material.emission_enabled = true
 	brake_material.emission = Color("ef201b")
 	brake_material.emission_energy_multiplier = 0.08
+	reverse_material.albedo_color = Color("e9ece6")
+	reverse_material.roughness = 0.12
+	reverse_material.emission_enabled = true
+	reverse_material.emission = Color("fff6e2")
+	reverse_material.emission_energy_multiplier = 0.0
 	reflector_material.albedo_color = Color("b4bdc2")
 	reflector_material.metallic = 0.9
 	reflector_material.roughness = 0.18
@@ -81,7 +89,7 @@ func interior() -> void:
 	light.light_energy = 0.08
 	add_child(light)
 
-func animate(delta: float, speed: float, steering: float, braking: bool, headlights: bool) -> void:
+func animate(delta: float, speed: float, steering: float, braking: bool, headlights: bool, reversing: bool = false) -> void:
 	for wheel in wheels:
 		wheel.rotate_x(-speed * delta / WHEEL_RADIUS)
 	for pivot in front_pivots:
@@ -90,6 +98,9 @@ func animate(delta: float, speed: float, steering: float, braking: bool, headlig
 	brake_material.emission_energy_multiplier = 1.8 if braking else 0.08
 	headlight_material.emission_energy_multiplier = 2.6 if headlights else 0.0
 	reflector_material.emission_energy_multiplier = 0.45 if headlights else 0.0
+	reverse_material.emission_energy_multiplier = 3.2 if reversing else 0.0
+	for beam in reverse_lights:
+		beam.visible = reversing
 	for lamp in lamps:
 		lamp.visible = headlights
 	if is_instance_valid(exhaust):
@@ -120,7 +131,7 @@ func finish_materials() -> void:
 			continue
 		if item.has_meta("realistic_material"):
 			continue
-		if item.material_override == brake_material:
+		if item.material_override == brake_material or item.material_override == reverse_material:
 			continue
 		var albedo: Color = (item.material_override as StandardMaterial3D).albedo_color
 		if item.material_override == headlight_material:

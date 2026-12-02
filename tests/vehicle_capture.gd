@@ -50,6 +50,12 @@ func run() -> void:
 	await shot("notte-spenti", Vector3(-1.6, 1.45, -4.35), Vector3(-0.15, 1.0, -2.5), 43.0)
 	visual.animate(0.0, 0.0, 0.0, false, true)
 	await shot("notte-accesi", Vector3(-1.6, 1.45, -4.35), Vector3(-0.15, 1.0, -2.5), 43.0)
+	# Retromarcia: stesso retro in penombra, con e senza la luce bianca e il fascio sulla pavimentazione.
+	visual.animate(0.0, 0.0, 0.0, false, false, false)
+	await shot("notte-retro-spenta", Vector3(-2.2, 1.5, 6.4), Vector3(0, 0.9, 2.6), 44.0)
+	visual.animate(0.0, -2.0, 0.0, false, false, true)
+	await shot("notte-retro-accesa", Vector3(-2.2, 1.5, 6.4), Vector3(0, 0.9, 2.6), 44.0)
+	await shot("notte-retro-dritto", Vector3(0, 1.6, 8.0), Vector3(0, 0.8, 2.6), 46.0)
 	studio.queue_free()
 	for i in 4:
 		await process_frame

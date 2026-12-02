@@ -36,11 +36,11 @@ func run() -> void:
 	main.start()
 	check(paused and main.story_state == "intro" and main.cutscene.scene_id == "level2_intro", "Riavvio dopo uscita dall'intro riparte dalla presentazione")
 	var lines_count: int = main.dialogue.sequence.size()
-	var last_intro_line := ""
 	for i in lines_count:
-		last_intro_line = main.dialogue.current_text
 		main.dialogue.advance()
-	check(not "{accelerate}" in last_intro_line and "tieni premuto W" in last_intro_line, "Hint accelerazione dinamico nella presentazione di Gino")
+	# La partenza lanciata si spiega nel pannello del conto alla rovescia, con il tasto del dispositivo in uso.
+	var countdown_hint: String = mission.instructions()
+	check(not "{accelerate}" in countdown_hint and "tieni premuto W" in countdown_hint, "Hint accelerazione dinamico nel conto alla rovescia")
 	check(main.audio.sfx_clips.has("countdown_tick") and main.audio.sfx_clips.has("countdown_go"), "Suoni del conto alla rovescia pronti")
 	check(not paused and main.story_state == "driving" and main.race_intro_done and mission.active and main.park_camera == null, "Fine presentazione: parte il conto alla rovescia")
 	main.menu()
@@ -278,6 +278,14 @@ func run() -> void:
 		drop_gap = minf(drop_gap, g)
 	check(drop_gaps.size() == 5 and drop_gap > 5.0, "Le cassette cadono da Gino davanti ad Apollo (distacco minimo %.0f m)" % drop_gap)
 	check("gino_helper" in main.save_store.achievements and "gino_express" in main.save_store.achievements, "Traguardi Aiutante di Gino e Consegna lampo")
+	check(main.save_store.best_time_for(mission.run_mode) > 0.0 and main.delivery_result.record == main.save_store.best_time_for(mission.run_mode), "Record salvato e mostrato per la modalità del giro (%s)" % mission.run_mode)
+	# Il limite della terza stella è fissato alla partenza: la guida tranquilla attivata durante il giro non lo allarga.
+	var strict_par: float = mission.current_par()
+	mission.running = true
+	main.vehicle.max_speed = 10.0
+	mission.configure(mission.track.points, mission.assist)
+	check(is_equal_approx(mission.current_par(), strict_par) and mission.par_seconds() > strict_par, "Cambiare modalità durante il giro non allarga il limite della terza stella")
+	main.vehicle.max_speed = 15.0
 	var store = load("res://scripts/utilities/save_store.gd").new()
 	store.memory_only = true
 	var gained: Array = store.record_delivery(5, 5, 3, 95.0)
@@ -285,7 +293,14 @@ func run() -> void:
 	check(store.record_delivery(5, 5, 2, 130.0).is_empty() and store.gino_results.best_time == 95.0, "Un tempo peggiore non sostituisce il record")
 	store.record_delivery(2, 5, 0, 80.0)
 	check(store.gino_results.best_time == 95.0 and store.gino_results.best_stars == 3, "Senza tutte le consegne il tempo non vale come record")
+	store.record_delivery(5, 5, 3, 100.0, "normal")
+	store.record_delivery(5, 5, 2, 140.0, "normal_tranquilla")
+	check(store.best_time_for("normal") == 100.0 and store.best_time_for("normal_tranquilla") == 140.0 and store.best_time_for("challenge") == 0.0,
+		"Record di tempo separati per modalità")
 	var reloaded = load("res://scripts/utilities/save_store.gd").new()
+	reloaded.apply_document({"gino_results": {"best_times": {"normal": 88.0, "turbo": 10.0, "challenge": "x", "more_help": -4.0}}})
+	check(reloaded.gino_results.best_times == {"normal": 88.0}, "Record per modalità non validi vengono ripuliti")
+	reloaded = load("res://scripts/utilities/save_store.gd").new()
 	reloaded.apply_document({"gino_results": {"runs": "x", "best_stars": 9, "best_deliveries": -5, "best_time": 1e12}, "achievements": ["gino_helper", "beat_gino"]})
 	check(reloaded.gino_results.runs == 0 and reloaded.gino_results.best_stars == 3 and reloaded.gino_results.best_deliveries == 0 \
 		and reloaded.gino_results.best_time == 3600.0 and reloaded.achievements == ["gino_helper"], "Risultati non validi e traguardi della vecchia gara vengono ripuliti")

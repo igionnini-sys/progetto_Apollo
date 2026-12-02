@@ -103,7 +103,7 @@
     "title": "Speciale Natale · Il ritorno a casa",
     "mode": "lines",
     "dialogue": "christmas_ending",
-    "lines": 3,
+    "lines": 5,
     "shots": [
       {
         "id": "babbo_ci_aspetta",
@@ -148,6 +148,28 @@
         "look": [
           0,
           1,
+          0
+        ]
+      },
+      {
+        "id": "regalo_per_apollo",
+        "from_line": 3,
+        "anchor": "gift",
+        "fov": 50,
+        "duration": 8,
+        "from": [
+          0,
+          5.4,
+          6.8
+        ],
+        "to": [
+          0,
+          4.6,
+          5.4
+        ],
+        "look": [
+          0,
+          0.8,
           0
         ]
       }

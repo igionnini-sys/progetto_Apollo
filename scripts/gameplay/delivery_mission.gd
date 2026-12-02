@@ -72,6 +72,8 @@ var message: String = ""
 var message_time: float = 0.0
 var collision_count: int = 0
 var run_time: float = 0.0
+var run_par: float = 0.0         # limite per la terza stella del giro in corso (0 = non ancora partito)
+var run_mode: String = ""        # modalità del giro per i record, vedi mode_key()
 var stars: int = 0
 var _hit_cooldown: float = 0.0
 var _accel_since: float = -1.0
@@ -95,6 +97,8 @@ func configure(line: Array, assist_level: String, ground_y: float = 0.0) -> void
 	gino.setup(track, assist, vehicle.max_speed if vehicle else 15.0)
 	for stop in stops:
 		stop.set_radius(delivery_radius())
+	if running:
+		note_run_settings()
 
 ## Crea cassette, clienti e strisce turbo dai dati del livello.
 func build_level(parent: Node3D, data: Dictionary) -> void:
@@ -173,6 +177,23 @@ func par_seconds() -> float:
 	var max_speed: float = vehicle.max_speed if vehicle else 15.0
 	return base * clampf(15.0 / maxf(max_speed, 1.0), 1.0, 1.5)
 
+## Modalità per i record di tempo: livello di aiuto, più "tranquilla" quando Apollo è limitato.
+func mode_key() -> String:
+	var gentle: bool = vehicle != null and vehicle.max_speed < 15.0
+	return assist + ("_tranquilla" if gentle else "")
+
+## Fissa limite e modalità alla partenza; se le impostazioni cambiano durante il giro (per esempio in pausa)
+## conserva il limite più severo, così attivare la guida tranquilla prima dell'arrivo non regala la stella.
+func note_run_settings() -> void:
+	var par := par_seconds()
+	if run_par <= 0.0 or par < run_par:
+		run_par = par
+		run_mode = mode_key()
+
+## Limite del giro in corso; prima della partenza vale quello delle impostazioni attuali.
+func current_par() -> float:
+	return run_par if run_par > 0.0 else par_seconds()
+
 func restart() -> void:
 	super.restart()
 	countdown = 3.0
@@ -181,6 +202,8 @@ func restart() -> void:
 	launch_result = ""
 	collision_count = 0
 	run_time = 0.0
+	run_par = 0.0
+	run_mode = ""
 	stars = 0
 	_hit_cooldown = 0.0
 	draft_charge = 0.0
@@ -271,6 +294,7 @@ func count_down(delta: float) -> void:
 	if countdown > 0.0:
 		return
 	running = true
+	note_run_settings()
 	# Gino parte sempre sgommando: deve fare strada anche se Apollo azzecca la partenza lanciata.
 	gino.effects.boost(GINO_LAUNCH_BOOST)
 	if Controls.pressed("accelerate") and _accel_since >= 0.0:
@@ -527,7 +551,7 @@ func compute_stars(count: int, total: int, seconds: float) -> int:
 	if total == 0:
 		return 0
 	if count >= total:
-		return 3 if seconds <= par_seconds() else 2
+		return 3 if seconds <= current_par() else 2
 	return 1 if count * 5 >= total * 3 else 0
 
 func finish_run() -> void:
