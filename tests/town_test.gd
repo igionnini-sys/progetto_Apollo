@@ -21,6 +21,33 @@ func run() -> void:
 	var stats: Dictionary = world.town_stats
 	print("CITTA: ", stats)
 	check(stats.buildings > 50 and stats.windows > 100, "Facciate generate sulle impronte OSM")
+	check(int(stats.get("basic_facades", 0)) > 100, "Finestre e dettagli anche sugli edifici lontani dalla missione")
+	check(int(stats.get("neighborhood_furniture", 0)) > 10, "Arredi distribuiti nei quartieri oltre il percorso")
+	# Una casa a nord della scuola interseca la SP3 nei dati originali: deve
+	# restare presente, ma senza occupare la carreggiata o il suo margine.
+	var source_building: Dictionary = {}
+	for building: Dictionary in world.data.buildings:
+		if int(building.id) == 215468953:
+			source_building = building
+	var original := PackedVector2Array()
+	for xy: Array in source_building.get("outline", []):
+		original.append(Vector2(xy[0], xy[1]))
+	if not original.is_empty():
+		original.remove_at(original.size() - 1)
+	var old_segments: Array = world.race_segments.duplicate()
+	world.race_segments.clear()
+	for line: Array in world.trieste.lines:
+		for i in range(line.size() - 1):
+			world.race_segments.append([line[i], line[i + 1], 3.8])
+	var clipped: Array = world.clear_trieste_outline(original)
+	var road_clear: bool = not clipped.is_empty() and world.race_blocks(original)
+	for piece: PackedVector2Array in clipped:
+		road_clear = road_clear and not world.race_blocks(piece)
+	for footprint: PackedVector2Array in world.town.footprints:
+		road_clear = road_clear and not world.race_blocks(footprint)
+	world.race_segments = old_segments
+	check(road_clear, "Via Trieste libera dagli edifici, conservando la casa oltre la scuola")
+	check(world.has_node("CortiliStimati") and world.has_node("ParcheggiOSM") and not world.urban_ground.is_empty(), "Cortili stimati e parcheggi mappati visibili")
 	check(stats.landmarks == 4, "Municipio, chiesa, santuario e plesso scolastico nelle impronte reali")
 	check(world.has_node("PiazzaMadonnaDelleGrazie/Autobloccanti") and world.has_node("SantuarioMadonnaDelleGrazie/CupolaRame") and world.has_node("Parco_madonna/AreaGiochiFoto"), "Piazza Madonna e area giochi visibili anche nell'esplorazione della città")
 	check(stats.trees > 0 and stats.lamps > 0 and stats.benches > 0, "Verde e arredi cittadini presenti")

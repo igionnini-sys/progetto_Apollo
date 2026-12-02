@@ -29,7 +29,7 @@ func run() -> void:
 	for outline: PackedVector2Array in world.town.footprints:
 		if world.race_blocks(outline):
 			road_issues.append(["impronta sulla carreggiata", outline])
-	# Ogni edificio valido resta presente, con la stessa impronta eventualmente traslata.
+	# Ogni edificio valido resta presente; su Via Trieste si ritaglia prima la carreggiata.
 	var building_index := 0
 	var moved_count := 0
 	var max_move := 0.0
@@ -44,22 +44,24 @@ func run() -> void:
 		original.remove_at(original.size() - 1)
 		if Geometry2D.triangulate_polygon(original).is_empty():
 			continue
-		if building_index >= world.town.footprints.size():
-			road_issues.append(["edificio mancante", building.id])
-			continue
-		var actual: PackedVector2Array = world.town.footprints[building_index]
-		building_index += 1
-		if actual.size() != original.size():
-			road_issues.append(["impronta modificata", building.id])
-			continue
-		var offset: Vector2 = actual[0] - original[0]
-		if offset.length() > 0.01:
-			moved_count += 1
-			max_move = maxf(max_move, offset.length())
-		for i in original.size():
-			if (actual[i] - original[i]).distance_to(offset) > 0.001:
-				road_issues.append(["impronta deformata", building.id])
-				break
+		# Via Trieste may clip an overlapping corner before wash relocation.
+		for expected: PackedVector2Array in world.clear_trieste_outline(original):
+			if building_index >= world.town.footprints.size():
+				road_issues.append(["edificio mancante", building.id])
+				continue
+			var actual: PackedVector2Array = world.town.footprints[building_index]
+			building_index += 1
+			if actual.size() != expected.size():
+				road_issues.append(["impronta modificata", building.id])
+				continue
+			var offset: Vector2 = actual[0] - expected[0]
+			if offset.length() > 0.01:
+				moved_count += 1
+				max_move = maxf(max_move, offset.length())
+			for i in expected.size():
+				if (actual[i] - expected[i]).distance_to(offset) > 0.001:
+					road_issues.append(["impronta deformata", building.id])
+					break
 	if moved_count == 0:
 		road_issues.append(["nessun edificio riposizionato"])
 	print("BUILDINGS ", building_index, " MOVED ", moved_count, " MAX MOVE ", max_move)

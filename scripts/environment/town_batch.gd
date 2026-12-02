@@ -5,6 +5,10 @@ const Meshes = preload("res://scripts/utilities/meshes.gd")
 const FacadeMeshes = preload("res://scripts/environment/facade_meshes.gd")
 const TUFT_CHUNK := 80.0
 const TUFT_VISIBLE := 150.0
+const DETAIL_CHUNK := 180.0
+const DETAIL_VISIBLE := 400.0
+var spatial_details_enabled := false
+var spatial_detail_active := false
 var groups: Dictionary = {}
 var instance_count: int = 0
 
@@ -27,6 +31,8 @@ func add(kind: String, pos: Vector3, size: Vector3, color: Color, yaw: float = 0
 	if kind == "tuft":
 		# Ciuffi in blocchi da 80 m: ogni blocco sparisce con la distanza senza pesare sul resto della città.
 		key += "_%d_%d" % [floori(pos.x / TUFT_CHUNK), floori(pos.z / TUFT_CHUNK)]
+	elif spatial_details_enabled and spatial_detail_active:
+		key += "_detail_%d_%d" % [floori(pos.x / DETAIL_CHUNK), floori(pos.z / DETAIL_CHUNK)]
 	if not groups.has(key):
 		groups[key] = {"kind": kind, "look": look, "transforms": [], "colors": []}
 	var basis := Basis(Vector3.UP, yaw).scaled_local(size)
@@ -98,6 +104,10 @@ func flush(parent: Node3D) -> void:
 		node.name = "Town_" + key
 		if group.look in ["marker", "glow", "paving"] or group.kind == "car_glass" or group.kind == "tuft":
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if "_detail_" in key:
+			node.visibility_range_end = DETAIL_VISIBLE
+			node.visibility_range_end_margin = 35.0
+			node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		if group.kind == "tuft":
 			node.visibility_range_end = TUFT_VISIBLE
 			node.visibility_range_end_margin = 25.0

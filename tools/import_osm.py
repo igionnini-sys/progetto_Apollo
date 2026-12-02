@@ -20,6 +20,32 @@ DETAIL_QUERY = ('[out:json][timeout:60];('
                 f'way["amenity"="school"]{BBOX};);out body;>;out skel qt;')
 
 
+SURFACE_QUERY = ('[out:json][timeout:60];('
+                 f'way["amenity"="parking"]{BBOX};'
+                 f'way["highway"="pedestrian"]["area"="yes"]{BBOX};'
+                 f'way["surface"~"^(asphalt|paving_stones|concrete)$"]["area"="yes"]{BBOX};'
+                 ');out body;>;out skel qt;')
+
+
+def convert_surfaces(raw, origin=ORIGIN, scale=1.0):
+    """Aree mappate su ways chiusi; niente multipoligoni o superfici sotterranee."""
+    locations = {e['id']: project(e['lat'], e['lon'], origin, scale)
+                 for e in raw['elements'] if e['type'] == 'node'}
+    surfaces = []
+    for e in raw['elements']:
+        if e['type'] != 'way':
+            continue
+        tags = e.get('tags', {})
+        ids = e.get('nodes', [])
+        if (len(ids) < 4 or ids[0] != ids[-1] or any(n not in locations for n in ids)
+                or tags.get('parking') in {'underground', 'multi-storey'}
+                or tags.get('location') == 'underground' or tags.get('surface') in {'grass', 'dirt', 'ground', 'gravel', 'unpaved'}):
+            continue
+        kind = 'parking' if tags.get('amenity') == 'parking' else 'paving'
+        surfaces.append({'id': e['id'], 'kind': kind, 'outline': [locations[n] for n in ids]})
+    return surfaces
+
+
 def project(lat, lon, origin=ORIGIN, scale=1.0):
     """Piano equirettangolare locale: X est, Z sud; un'unità = un metro."""
     return [round(math.radians(lon-origin[1])*6371000*math.cos(math.radians(origin[0]))*scale, 3),
@@ -50,15 +76,21 @@ def road_profile(tags):
     """Aspetto della via separato dai permessi di guida. Misure mancanti stimate."""
     kind = tags.get('highway', '')
     carriageway = kind in DRIVABLE | {'primary', 'primary_link', 'secondary_link', 'tertiary_link', 'trunk', 'trunk_link', 'motorway', 'motorway_link'}
-    fallback = 7.0 if kind in {'primary', 'secondary', 'tertiary'} else 6.0
+    fallback = 7.0 if kind in {'primary', 'secondary', 'tertiary'} else (3.5 if kind == 'service' else 6.0)
     try:
         width = float(tags.get('width', fallback))
         if not math.isfinite(width) or not 2.0 <= width <= 25.0:
             width = fallback
     except (ValueError, TypeError):
         width = fallback
+    sidewalk = tags.get('sidewalk')
+    if sidewalk is None:
+        left = tags.get('sidewalk:left') == 'yes'
+        right = tags.get('sidewalk:right') == 'yes'
+        sidewalk = ('both' if left and right else 'left' if left else 'right' if right
+                    else 'both' if carriageway and kind != 'service' else 'no')
     return {'highway': kind, 'carriageway': carriageway, 'width': width if carriageway else 3.0,
-            'sidewalk': tags.get('sidewalk', 'left' if tags.get('sidewalk:left') == 'yes' else 'both' if carriageway else 'no')}
+            'sidewalk': sidewalk}
 
 
 def shortest(nodes, edges, start, goal):
@@ -109,7 +141,7 @@ def convert(raw, origin=ORIGIN, scale=1.0):
                               'commercial': tags.get('building') in {'retail', 'commercial'} or 'shop' in tags})
         # Via Trieste (SP3) percorribile: è la strada reale verso la scuola primaria.
         allowed = accessible(tags) and e['id'] not in restricted
-        if 'highway' not in tags:
+        if 'highway' not in tags or tags.get('area') == 'yes':
             continue
         roads.append({'id': e['id'], 'name': tags.get('name', ''), 'points': [locations[n] for n in ids],
                       'drivable': allowed, 'oneway': direction(tags) or 0,
@@ -135,10 +167,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--download', action='store_true')
     parser.add_argument('--download-details', action='store_true')
+    parser.add_argument('--download-surfaces', action='store_true')
     parser.add_argument('--config', type=Path, help='Configurazione privata sotto local/, mai distribuita')
     args = parser.parse_args()
     source = ROOT/'local/volpiano.osm.json'
     details_source = ROOT/'local/volpiano.details.osm.json'
+    surfaces_source = ROOT/'local/volpiano.surfaces.osm.json'
+    if args.download_surfaces:
+        surfaces_source.parent.mkdir(exist_ok=True)
+        url = 'https://overpass-api.de/api/interpreter?' + urllib.parse.urlencode({'data': SURFACE_QUERY})
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Apollo-local-prototype/0.4'}), timeout=90) as response:
+            payload = response.read()
+        if json.loads(payload).get('remark'):
+            raise ValueError('Estrazione superfici Overpass incompleta')
+        surfaces_source.write_bytes(payload)
     if args.download_details:
         details_source.parent.mkdir(exist_ok=True)
         url = 'https://overpass-api.de/api/interpreter?' + urllib.parse.urlencode({'data': DETAIL_QUERY})
@@ -171,6 +213,10 @@ def main():
     origin = tuple(config.get('origin', ORIGIN))
     data = convert(raw, origin, scale)
     data['features'] = []
+    if surfaces_source.exists():
+        surfaces_raw = json.loads(surfaces_source.read_text(encoding='utf-8'))
+        data['surfaces'] = convert_surfaces(surfaces_raw, origin, scale)
+        data['metadata']['surfaces_timestamp'] = surfaces_raw.get('osm3s', {}).get('timestamp_osm_base')
     if details_source.exists():
         details = json.loads(details_source.read_text(encoding='utf-8'))
         data['metadata']['details_timestamp'] = details.get('osm3s', {}).get('timestamp_osm_base')

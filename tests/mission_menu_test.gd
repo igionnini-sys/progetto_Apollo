@@ -17,7 +17,7 @@ func run() -> void:
 	root.add_child(main)
 	main.hud.show_menu()
 	var buttons := button_texts(main.hud.content)
-	var expected := ["Missione 1 - Missione Scuola", "Missione 2 - Le consegne di Gino", "Missione 3 - L'autolavaggio di Apollo", "Missione 4 - Speciale Natale"]
+	var expected := ["Missione 1 - Missione Scuola", "Missione 2 - Le consegne di Gino", "Missione 3 - L'autolavaggio di Apollo", "Missione 4 - Speciale Natale", "Guida libera - Esplora Volpiano"]
 	var valid := true
 	for title: String in expected:
 		valid = valid and buttons.has(title)
@@ -34,6 +34,13 @@ func run() -> void:
 	var card_rect: Rect2 = main.hud.card.get_global_rect()
 	var viewport_rect := Rect2(Vector2.ZERO, root.get_visible_rect().size)
 	valid = valid and viewport_rect.encloses(card_rect)
+	# The pause card must also fit when both optional save messages are shown.
+	main.save_store.last_error = "Messaggio di salvataggio"
+	main.save_store.achievements.append("apollo_splendente")
+	main.hud.show_menu()
+	await process_frame
+	await process_frame
+	valid = valid and viewport_rect.encloses(main.hud.card.get_global_rect())
 	main.visit_story("parking")
 	valid = valid and not main.changing_environment
 	print("MISSION MENU ", buttons, " PAUSE CARD ", card_rect, " VALID ", valid)

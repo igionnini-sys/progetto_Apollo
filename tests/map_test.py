@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
-from import_osm import accessible, convert, direction, project, shortest, road_profile
+from import_osm import accessible, convert, convert_surfaces, direction, project, shortest, road_profile
 
 
 class MapTests(unittest.TestCase):
@@ -15,9 +15,27 @@ class MapTests(unittest.TestCase):
             self.assertTrue(road_profile(tags)['carriageway'])
             self.assertFalse(accessible(tags))
         self.assertFalse(road_profile({'highway': 'footway'})['carriageway'])
+        self.assertEqual(road_profile({'highway': 'service'})['width'], 3.5)
+        self.assertEqual(road_profile({'highway': 'service'})['sidewalk'], 'no')
+        self.assertEqual(road_profile({'highway': 'service', 'sidewalk:right': 'yes'})['sidewalk'], 'right')
         self.assertEqual(road_profile({'highway': 'tertiary', 'width': '8.5'})['width'], 8.5)
         for value in ['nan', '-2', 'unknown']:
             self.assertEqual(road_profile({'highway': 'tertiary', 'width': value})['width'], 7.0)
+
+    def test_surface_import_filters_and_projection(self):
+        nodes = [{'type': 'node', 'id': n, 'lat': 45.198 + lat, 'lon': 7.773 + lon}
+                 for n, lat, lon in [(1, 0, 0), (2, 0.0001, 0), (3, 0, 0.0001)]]
+        ways = [
+            {'type': 'way', 'id': 10, 'nodes': [1, 2, 3, 1], 'tags': {'amenity': 'parking'}},
+            {'type': 'way', 'id': 11, 'nodes': [1, 2, 3, 1], 'tags': {'amenity': 'parking', 'surface': 'grass'}},
+            {'type': 'way', 'id': 12, 'nodes': [1, 2, 3, 1], 'tags': {'amenity': 'parking', 'parking': 'underground'}},
+            {'type': 'way', 'id': 13, 'nodes': [1, 2, 3], 'tags': {'amenity': 'parking'}},
+            {'type': 'way', 'id': 14, 'nodes': [1, 2, 3, 1], 'tags': {'highway': 'pedestrian', 'area': 'yes'}},
+        ]
+        surfaces = convert_surfaces({'elements': nodes + ways})
+        self.assertEqual([(a['id'], a['kind']) for a in surfaces], [(10, 'parking'), (14, 'paving')])
+        self.assertEqual(surfaces[0]['outline'][0], [0.0, 0.0])
+        self.assertEqual(convert({'elements': nodes + ways})['roads'], [])
 
     def test_projection(self):
         self.assertEqual(project(45.198, 7.773), [0.0, 0.0])

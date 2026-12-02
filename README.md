@@ -1,8 +1,18 @@
 # APOLLO — Missione Scuola
 
+
+**Facciate e Via Trieste — 2 dicembre 2026:** finestre, porte, persiane e balconi aggiunti agli edifici lontani, con altezze e arredi più vari. La casa oltre la scuola non occupa più la carreggiata. [Dettagli e limiti](data/map/SOURCES.md#facciate-e-via-trieste).
+
+**Volpiano più urbana — 2 dicembre 2026:** aggiunti parcheggi e superfici pavimentate mappate da OpenStreetMap, cortili stimati presso gli edifici e passaggi di servizio più stretti. Questi dettagli sono disponibili anche nella guida libera. [Fonti e limiti](data/map/SOURCES.md#superfici-e-viabilità--2-dicembre-2026).
 Un piccolo viaggio, una grande avventura. Prototipo 3D offline per Windows, con un furgone bianco dettagliato, guida arcade e interfaccia italiana.
 
 La specifica originale è `redme.txt`. Sono implementati il prototipo, la cittadina cartoon, due gite nei parchi e la **versione narrativa della Missione Scuola e la rifinitura locale della Fase 6**, su dati pubblici OpenStreetMap e fonti comunali. La Fase 2 conserva una verifica aperta sull'accesso scolastico definitivo. Lo stato aggiornato del lavoro è in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+## Guida libera a Volpiano
+
+Dal menu scegli **Guida libera - Esplora Volpiano**. Puoi guidare senza tappe, traguardi o tempo limite nell'intero rettangolo coperto dall'estratto OpenStreetMap, circa 2,35 × 2,89 km. La mappa ha comunque un confine e non rappresenta tutto il territorio comunale. Si parte dalla stessa zona di Via Trento delle altre esplorazioni. Fermandoti su una strada aggiorni il punto di recupero: premi **R** sulla tastiera o **Y** sul controller per tornare all'ultima sosta. Da pausa puoi riprendere, ricominciare o scegliere un'altra missione.
+
+La città viene caricata all'avvio della modalità, quindi l'attesa e il carico grafico possono essere maggiori rispetto alle missioni. Le facciate lontane sono suddivise in zone e nascoste oltre una certa distanza. Fonti e limiti geografici sono in [data/map/SOURCES.md](data/map/SOURCES.md). Test: `tests/free_roam_test.gd`.
 
 ## Missione 4: Speciale Natale
 

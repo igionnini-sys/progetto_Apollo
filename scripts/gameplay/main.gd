@@ -8,6 +8,7 @@ const Audio = preload("res://scripts/utilities/audio.gd")
 const Apollo = preload("res://scenes/vehicles/apollo.tscn")
 const VolpianoWorld = preload("res://scripts/environment/volpiano_world.gd")
 const RouteMission = preload("res://scripts/gameplay/route_mission.gd")
+const FreeRoamMission = preload("res://scripts/gameplay/free_roam_mission.gd")
 const ParkMission = preload("res://scripts/gameplay/park_mission.gd")
 const WashVisual = preload("res://scripts/gameplay/wash_visual.gd")
 const ChristmasMission = preload("res://scripts/gameplay/christmas_mission.gd")
@@ -33,6 +34,8 @@ var environment: Environment
 var garage_camera: Camera3D
 var garage_active: bool = false
 var garage_display: Node3D
+var selected_free_roam: bool = false
+var free_roam_start_transform: Transform3D
 var selected_christmas: bool = false
 var christmas_environment: Node3D
 var selected_wash: bool = false
@@ -72,7 +75,7 @@ var story_new_rewards: Array[String] = []
 var christmas_badge_new: bool = false
 
 func _ready() -> void:
-	if selected_wash or selected_christmas:
+	if selected_wash or selected_christmas or selected_free_roam:
 		use_volpiano = true
 	save_store = SaveStore.session(get_tree())
 	Controls.setup()
@@ -85,6 +88,7 @@ func _ready() -> void:
 	if selected_wash:
 		world.wash_mode = true
 	if use_volpiano:
+		world.free_roam_mode = selected_free_roam
 		world.park_id = selected_park
 		world.story_id = selected_story
 		world.race_id = selected_race
@@ -96,13 +100,15 @@ func _ready() -> void:
 	if use_volpiano:
 		vehicle.position = world.spawn
 		vehicle.rotation.y = world.heading
-		vehicle.recovery_radius = 2000.0
+		vehicle.recovery_radius = 6000.0 if selected_free_roam else 2000.0
 		if selected_race != "":
 			# Partenza affiancata: Apollo a sinistra, Gino a destra, senza sovrapporsi.
 			var route: Array = world.race_data.route
 			var along := Vector3(float(route[1][0]) - float(route[0][0]), 0.0, float(route[1][1]) - float(route[0][1])).normalized()
 			vehicle.position -= along.cross(Vector3.UP) * 1.3
 	add_child(vehicle)
+	if selected_free_roam:
+		free_roam_start_transform = vehicle.spawn_transform
 	if selected_christmas:
 		vehicle.add_child(ChristmasVehicle.new())
 	if selected_wash:
@@ -120,6 +126,9 @@ func _ready() -> void:
 	mission.process_mode = Node.PROCESS_MODE_PAUSABLE
 	mission.name = "ProvaGuida"
 	mission.set_script(ParkMission if selected_park != "" else (RouteMission if use_volpiano else PracticeMission))
+	if selected_free_roam:
+		mission.set_script(FreeRoamMission)
+		mission.world = world
 	if selected_christmas:
 		mission.set_script(ChristmasMission)
 	if selected_wash:
@@ -194,6 +203,7 @@ func _ready() -> void:
 	dialogue.sequence_finished.connect(dialogue_finished)
 	hud.play_requested.connect(start)
 	hud.exploration_requested.connect(switch_environment)
+	hud.free_roam_requested.connect(visit_free_roam)
 	hud.park_requested.connect(visit_park)
 	hud.search_requested.connect(search_place)
 	hud.story_requested.connect(visit_story)
@@ -267,7 +277,7 @@ func _ready() -> void:
 		)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Scelta una storia o una gita dal menu: si parte subito, senza un secondo menu.
-	if "--smoke-test" in OS.get_cmdline_user_args() or selected_story != "" or selected_park != "" or selected_race != "" or selected_wash or selected_christmas:
+	if "--smoke-test" in OS.get_cmdline_user_args() or selected_story != "" or selected_park != "" or selected_race != "" or selected_wash or selected_christmas or selected_free_roam:
 		start()
 	else:
 		get_tree().paused = true
@@ -281,6 +291,9 @@ func _ready() -> void:
 
 func switch_environment() -> void:
 	change_environment(not use_volpiano)
+
+func visit_free_roam() -> void:
+	change_environment(true, "", "", "", false, false, true)
 
 func visit_park(id: String) -> void:
 	change_environment(true, id)
@@ -299,7 +312,7 @@ func visit_story(id: String) -> void:
 		return
 	change_environment(true, "", id)
 
-func change_environment(volpiano: bool, park: String = "", story: String = "", race: String = "", wash: bool = false, christmas: bool = false) -> void:
+func change_environment(volpiano: bool, park: String = "", story: String = "", race: String = "", wash: bool = false, christmas: bool = false, free_roam: bool = false) -> void:
 	if changing_environment:
 		return
 	changing_environment = true
@@ -317,6 +330,7 @@ func change_environment(volpiano: bool, park: String = "", story: String = "", r
 	next.selected_race = race
 	next.selected_wash = wash
 	next.selected_christmas = christmas
+	next.selected_free_roam = free_roam
 	get_tree().root.add_child(next)
 	loading.finish_when_drawn()
 	queue_free()
@@ -351,6 +365,8 @@ func start() -> void:
 	vehicle.enabled = true
 	if selected_wash:
 		vehicle.spawn_transform = wash_start_transform
+	if selected_free_roam:
+		vehicle.spawn_transform = free_roam_start_transform
 	if selected_race != "":
 		vehicle.spawn_transform = race_start_transform
 	vehicle.reset_vehicle()

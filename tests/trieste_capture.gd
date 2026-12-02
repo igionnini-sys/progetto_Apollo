@@ -28,6 +28,7 @@ func run() -> void:
 		["centro", Vector3(505, 2.4, 95), Vector3(540, 1.8, 20)],
 		["scuola", Vector3(585, 3.0, -70), Vector3(630, 1.5, -150)],
 		["parcheggio", Vector3(600, 9.0, -80), Vector3(640, 0.5, -120)],
+		["oltre-scuola", Vector3(637, 2.8, -181), Vector3(664, 1.8, -238)],
 		["alto", Vector3(560, 90, 40), Vector3(520, 0, 30)]]:
 		camera.position = shot[1]
 		camera.look_at(shot[2])

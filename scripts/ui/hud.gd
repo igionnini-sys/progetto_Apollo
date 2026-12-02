@@ -1,6 +1,7 @@
 extends CanvasLayer
 signal play_requested
 signal exploration_requested
+signal free_roam_requested
 signal park_requested(id: String)
 signal search_requested(index: int)
 signal story_requested(id: String)
@@ -365,8 +366,8 @@ func show_menu() -> void:
 	var main: Node = get_parent()
 	var resumable: bool = main.resume_ok
 	clear_card("APOLLO", "Un viaggio con nonno e nipotina e tre stelle da raccogliere.\nPronta per una nuova avventura?")
-	content.add_theme_constant_override("separation", 10)
-	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 56)
+	content.add_theme_constant_override("separation", 6)
+	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 52)
 	if resumable:
 		button("Riprendi", func(): resume_requested.emit())
 		button("Ricomincia", func(): restart_requested.emit())
@@ -379,6 +380,7 @@ func show_menu() -> void:
 	button("Missione 2 - Le consegne di Gino", func(): race_requested.emit("level2_race"))
 	button("Missione 3 - L'autolavaggio di Apollo", func(): wash_requested.emit())
 	button("Missione 4 - Speciale Natale", func(): christmas_requested.emit())
+	button("Guida libera - Esplora Volpiano", func(): free_roam_requested.emit())
 	var extras := HBoxContainer.new()
 	extras.add_theme_constant_override("separation", 16)
 	content.add_child(extras)
@@ -395,6 +397,11 @@ func show_menu() -> void:
 		label(content, "Adesivo sbloccato: Apollo Splendente", 20, Color("eccb82"))
 	var footer := "Tocca i pulsanti per guidare" if Controls.touch_mode else "Controller: RT o A accelera · LT o B retro · X frena · Y riposiziona · Start pausa"
 	label(content, "© OpenStreetMap contributors · ODbL 1.0" if mission.route_mode else footer, 20, Color("c1dcdb"))
+	# Keep the longer main/pause menu inside the screen, including save notices.
+	for child in content.get_children():
+		if child is Button:
+			child.custom_minimum_size.y = 58
+	album_button.custom_minimum_size.y = 58
 
 func show_wash_question(wrong: bool = false) -> void:
 	var entry: Dictionary = mission.current_question()
@@ -801,6 +808,9 @@ func _process(delta: float) -> void:
 		status_label.text = "BANCONOTE  ·  %d / %d" % [mission.collected_bills, mission.bills.size()]
 	elif mission.park_mode:
 		mission_label.text = "GITA  ·  " + str(mission.park_name)
+	elif "free_roam_mode" in mission:
+		mission_label.text = "GUIDA LIBERA  ·  VOLPIANO"
+		status_label.text = "ESPLORA CON CALMA"
 	else:
 		mission_label.text = "VOLPIANO  ·  %d / %d" % [mission.stage + 1, mission.points.size()] if mission.route_mode else "PROVA DI GUIDA  ·  %d / 4" % mini(mission.stage + 1, 4)
 	guidance_label.text = mission.instructions()

@@ -16,9 +16,9 @@ var footprints: Array[PackedVector2Array] = []
 var reserved_frontages: Array[PackedVector2Array] = []
 var parked_colliders: Array = []
 var entrances: Array[Transform3D] = []
-var stats: Dictionary = {"buildings": 0, "windows": 0, "trees": 0, "lamps": 0, "benches": 0, "crossings": 0, "signals": 0, "landmarks": 0, "cars": 0, "street_signs": 0, "shopfronts": 0, "portals": 0, "detailed_facades": 0, "paved_frontages": 0}
+var stats: Dictionary = {"buildings": 0, "windows": 0, "trees": 0, "lamps": 0, "benches": 0, "crossings": 0, "signals": 0, "landmarks": 0, "cars": 0, "street_signs": 0, "shopfronts": 0, "portals": 0, "detailed_facades": 0, "paved_frontages": 0, "basic_facades": 0}
 ## Toni meno saturi: intonaco crema, grigio, sabbia, ocra e mattone.
-var palette: Array[Color] = [Color("d2c9b8"), Color("c4beb0"), Color("ded5bd"), Color("c5ad8b"), Color("c5b4a4"), Color("d0bd95"), Color("b9aaa0")]
+var palette: Array[Color] = [Color("d2c9b8"), Color("c4beb0"), Color("ded5bd"), Color("c5ad8b"), Color("c5b4a4"), Color("d0bd95"), Color("b9aaa0"), Color("ddbea4"), Color("b9c0a9"), Color("d6c39b"), Color("c8afa8"), Color("ccc7b7")]
 var shutter_palette: Array[Color] = [Color("4d5c4e"), Color("655b4d"), Color("646c6b"), Color("62644f"), Color("46554e")]
 var car_palette: Array[Color] = [Color("8b3933"), Color("b6b5af"), Color("42566b"), Color("626b63"), Color("deddd6"), Color("4c4b4c"), Color("333b40"), Color("a2a4a4")]
 var leaf_palette: Array[Color] = [Color("7fb35a"), Color("6aa250"), Color("90c464"), Color("5f9a4f"), Color("9cc66a")]
@@ -54,7 +54,10 @@ func height(building: Dictionary) -> float:
 	if building.get("kind", "") in ["industrial", "warehouse"]:
 		return 5.5
 	var levels := str(building.get("levels", "")).to_int()
-	return clampf(float(levels) * 3.0, 3, 24) if levels > 0 else 6.2
+	if levels > 0:
+		return clampf(float(levels) * 3.0, 3, 24)
+	# Quote indicative differenziate quando OSM non specifica il numero di piani.
+	return [5.4, 6.2, 6.8, 8.4][posmod(int(building.id), 4)]
 
 func wall_color(building: Dictionary) -> Color:
 	if int(building.id) == 215468969:
@@ -225,6 +228,59 @@ func shopfront(pos: Vector3, tangent: Vector3, normal: Vector3, yaw: float, seed
 	box(pos + tangent * 0.65 + Vector3.UP * 1.15 + normal * 0.37, Vector3(0.06, 0.2, 0.06), Color("c5ba94"), yaw, "metal")
 	stats.shopfronts += 1
 
+## Aperture leggere anche lontano dalla missione, raggruppate negli stessi MultiMesh.
+## Sono dettagli illustrativi, non un rilievo delle facciate reali.
+func basic_facade(outline: PackedVector2Array, building: Dictionary, h: float, center: Vector2) -> void:
+	batch.spatial_detail_active = true
+	var id := int(building.id)
+	var kind := str(building.get("kind", ""))
+	var shed := kind in ["garage", "garages", "shed"]
+	var floors := clampi(floori(h / 3.0), 1, 6)
+	var frame: Color = [Color("e3dac9"), Color("c4b8a5"), Color("d4cbb9")][posmod(id, 3)]
+	var shutter: Color = shutter_palette[posmod(id * 3, shutter_palette.size())]
+	for i in outline.size():
+		var a := outline[i]
+		var b := outline[(i + 1) % outline.size()]
+		var length := a.distance_to(b)
+		if length < 2.4:
+			continue
+		var tangent := Vector3(b.x - a.x, 0, b.y - a.y).normalized()
+		var normal := Vector3(tangent.z, 0, -tangent.x)
+		var middle := Vector3((a.x + b.x) * 0.5, 0, (a.y + b.y) * 0.5)
+		if normal.dot(middle - Vector3(center.x, 0, center.y)) < 0:
+			normal = -normal
+		var yaw := atan2(-tangent.z, tangent.x)
+		var street_side := faces_street(middle, normal)
+		if shed:
+			if street_side and length > 3.2:
+				box(middle + Vector3.UP * 1.15 + normal * 0.08, Vector3(2.2, 2.1, 0.12), Color("99958a"), yaw, "roller")
+			continue
+		# Davanti e dietro hanno finestre; sui lati stretti una singola apertura.
+		var columns := clampi(floori(length / (3.0 + float(posmod(id, 3)) * 0.35)), 1, 10)
+		box(middle + Vector3.UP * 0.22 + normal * 0.05, Vector3(length, 0.44, 0.11), frame.darkened(0.18), yaw)
+		box(middle + Vector3.UP * (h - 0.13) + normal * 0.09, Vector3(length, 0.18, 0.19), frame, yaw)
+		for floor_index in floors:
+			for col in columns:
+				var pos := Vector3(a.x, 0, a.y) + tangent * (length * (col + 0.5) / columns) + Vector3.UP * (1.55 + floor_index * 2.8) + normal * 0.07
+				if floor_index == 0 and col == 0 and street_side:
+					box(pos - Vector3.UP * 0.35, Vector3(1.05, 2.2, 0.12), Color("735440"), yaw, "shutter")
+					continue
+				var window_width := 0.85 + float(posmod(id, 3)) * 0.1
+				box(pos, Vector3(window_width + 0.18, 1.45, 0.12), frame, yaw)
+				box(pos + normal * 0.07, Vector3(window_width, 1.22, 0.08), Color("608092"), yaw, "window")
+				if posmod(id + col, 3) != 0:
+					for side in [-1.0, 1.0]:
+						box(pos + tangent * side * (window_width * 0.5 + 0.18) + normal * 0.04, Vector3(0.3, 1.4, 0.09), shutter, yaw, "shutter")
+				if street_side and floor_index > 0 and col == columns / 2 and posmod(id, 4) == 0:
+					var balcony := pos - Vector3.UP * 0.82 + normal * 0.36
+					box(balcony, Vector3(1.6, 0.12, 0.76), frame, yaw)
+					box(balcony + Vector3.UP * 0.85 + normal * 0.32, Vector3(1.6, 0.06, 0.06), Color("505b55"), yaw, "metal")
+					for bar in 5:
+						box(balcony + tangent * (bar - 2) * 0.35 + Vector3.UP * 0.44 + normal * 0.32, Vector3(0.04, 0.8, 0.04), Color("505b55"), yaw, "metal")
+				stats.windows += 1
+	stats.basic_facades += 1
+	batch.spatial_detail_active = false
+
 func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void:
 	stats.buildings += 1
 	if square != null and square.facade(self, outline, building, h):
@@ -241,6 +297,7 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 	# di dettagli lontani allargando la mappa fino al fondo di Via Trento.
 	var detailed_area := near_route(Vector3(center.x, 0, center.y))
 	if not detailed_area and not landmark and not school and not church_neighbor:
+		basic_facade(outline, building, h, center)
 		return
 	if school:
 		school_model.facade(self, outline, h)
@@ -272,7 +329,7 @@ func facade(outline: PackedVector2Array, building: Dictionary, h: float) -> void
 		elif normal.dot(middle - Vector3(center.x, 0, center.y)) < 0:
 			normal = -normal
 		var yaw := atan2(-tangent.z, tangent.x)
-		var street_side := faces_street(middle, normal) if not shed else false
+		var street_side := faces_street(middle, normal)
 		var detailed := church_neighbor or (not landmark and not school and not shed and street_side and near_route(middle))
 		var shutters := church_neighbor or landmark or id % 3 != 1
 		if detailed:
