@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://biafhb4a8r1my"
+path="res://.godot/imported/FreeRoaming Theme.mp3-6d4af57bd1d3c69c89d2faaed31186c3.mp3str"
+
+[deps]
+
+source_file="res://assets/audio/songs/FreeRoaming Theme.mp3"
+dest_files=["res://.godot/imported/FreeRoaming Theme.mp3-6d4af57bd1d3c69c89d2faaed31186c3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

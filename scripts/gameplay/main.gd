@@ -186,6 +186,8 @@ func _ready() -> void:
 		audio.music_path = Audio.MISSION_TWO_MUSIC_PATH
 	elif selected_story != "":
 		audio.music_path = Audio.MISSION_ONE_MUSIC_PATH
+	elif selected_free_roam:
+		audio.music_path = Audio.FREE_ROAM_MUSIC_PATH
 	add_child(audio)
 	audio.vehicle = vehicle
 	apply_settings()

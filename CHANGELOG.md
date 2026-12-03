@@ -1,5 +1,19 @@
 # Registro modifiche
 
+## 3 dicembre 2026 — Guida libera: colonna sonora dedicata
+
+- La guida libera (**Esplora Volpiano**) usa `assets/audio/songs/FreeRoaming Theme.mp3` (2:57,92, stereo 48 kHz) come sottofondo, al posto del brano della Missione 1 che prima ereditava. Costante `Audio.FREE_ROAM_MUSIC_PATH`, scelta in `main.gd` come per le missioni. Ciclo continuo, dissolvenza e cursore **Impostazioni > Musica** invariati; menu e pausa restano sul tema di avvio, e la guida libera non ha epilogo.
+- `tests/music_test.gd` verifica il brano, il loop e la ripresa dopo la pausa anche per la guida libera; `tests/music_data_test.py` decodifica il nuovo MP3. Aggiornato `assets/audio/CREDITS.md`. Il file `.mp3.import` generato da Godot va versionato insieme all'MP3, come per gli altri brani.
+
+## 3 dicembre 2026 — Guida libera: strade libere dagli edifici
+
+Le impronte OSM e la carreggiata convenzionale (6–7 m) non coincidono: nella guida libera 574 edifici su 3252 coprivano l'asfalto disegnato (alcuni lo nascondevano del tutto, come lungo Via Carlo Alberto) e in 27 strade i muri lasciavano meno di 4 m fra loro, a volte poco più di uno, mentre Apollo è largo 2,05 m. Misure sul gioco reale con raggi perpendicolari dall'asse di 24.804 punti stradali: **1888 punti con il muro dentro l'asfalto e 357 passaggi sotto i 4,8 m** prima, **0 e 0** dopo.
+
+- Solo in guida libera, ogni carreggiata (non sentieri né tracce) ha un corridoio libero di mezza larghezza più 0,5 m, e comunque di almeno 2,5 m per lato (muro-muro almeno 5 m). Le impronte vengono ritagliate sul corridoio come già avveniva per Via Trieste: pareti, tetti, facciate, arredi e collisioni seguono la nuova sagoma; i dati OSM non cambiano. Frammenti sotto 1 m di spessore o 2 m² spariscono.
+- 677 edifici ritagliati, nessuno eliminato. Chiesa, municipio, scuola e gli edifici di Piazza Madonna conservano l'impronta originale perché i loro modelli sono costruiti su di essa; restano loro eventuali sporgenze minime sulla strada.
+- Costo di caricamento: circa 70 ms (`world.free_road_stats`). Missioni e percorsi guidati non cambiano; `wash_route_clearance_test` e `race_clearance_test` invariati.
+- Nuovi `tests/free_roam_clearance_test.gd` (campionamento con raggi sulla fisica reale) e `tests/free_roam_clearance_capture.gd` (viste prima/dopo in `build/verifica/guida-libera/`). Superati anche `free_roam_test`, `town_test`, `volpiano_test`, `smoke_test` e `tests/map_test.py`.
+
 ## 2 dicembre 2026 — Fiorino di Gino: grafica al livello di Apollo
 
 Confronto fra le catture di studio e in gioco (`tests/gino_capture.gd`, `build/verifica/consegne-*.png`): rispetto ad Apollo mancavano materiali evoluti, ruote credibili e vetri che lasciassero vedere l'interno.

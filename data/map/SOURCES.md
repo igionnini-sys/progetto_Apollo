@@ -18,7 +18,7 @@ Gli edifici lontani dalla missione ricevono facciate procedurali leggere con fin
 
 ## Guida libera
 
-La modalità carica il rettangolo dell'estratto OSM, da 45.185 a 45.211 N e da 7.758 a 7.788 E, circa 2,35 × 2,89 km. Le strade e gli edifici provengono dallo stesso estratto offline; le geometrie che attraversano il confine e la copertura OSM incompleta limitano la ricostruzione. L'area è delimitata: non include l'intero territorio comunale. Il percorso guidato, le frecce e il traguardo non sono richiesti in questa modalità.
+La modalità carica il rettangolo dell'estratto OSM, da 45.185 a 45.211 N e da 7.758 a 7.788 E, circa 2,35 × 2,89 km. Le strade e gli edifici provengono dallo stesso estratto offline; le geometrie che attraversano il confine e la copertura OSM incompleta limitano la ricostruzione. L'area è delimitata: non include l'intero territorio comunale. Il percorso guidato, le frecce e il traguardo non sono richiesti in questa modalità. Poiché le carreggiate sono larghe 6–7 m per convenzione e non rilevate, le impronte degli edifici che le invadono o le stringono sotto i 5 m fra muro e muro vengono ritagliate nel gioco (stesso criterio di Via Trieste); il dato cartografico non viene modificato e chiesa, municipio, scuola e Piazza Madonna restano con l'impronta originale.
 
 ## Conversione e percorso
 

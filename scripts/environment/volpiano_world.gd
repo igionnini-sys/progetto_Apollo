@@ -53,6 +53,17 @@ var data: Dictionary
 var map_bounds: AABB
 var rendered_segments: Dictionary = {}
 var urban_ground: Array[PackedVector2Array] = []
+## Guida libera: ogni carreggiata resta libera dai muri per metà larghezza più un margine,
+## e comunque per almeno FREE_ROAD_MIN_HALF per lato (Apollo è largo 2,05 m).
+const FREE_ROAD_MARGIN := 0.5
+const FREE_ROAD_MIN_HALF := 2.5
+const FREE_ROAD_MIN_THICKNESS := 1.0
+const FREE_ROAD_CELL := 32.0
+## Edifici con modelli dedicati, posizionati sull'impronta OSM originale: non si ritagliano.
+const FREE_ROAD_KEEP_IDS := [417795500, 897476177, 897476179, 215468999, 215468969, 215469008, 215469040]
+var free_road_corridors: Array = []   # [Rect2, PackedVector2Array]
+var free_road_index: Dictionary = {}
+var free_road_stats := {"clipped": 0, "removed": 0, "pieces": 0, "msec": 0}
 
 func point(value: Array, height: float = 0.0) -> Vector3:
 	return Vector3(float(value[0]), height, float(value[1]))
@@ -125,6 +136,8 @@ func _ready() -> void:
 	madonna.prepare(data, town)
 	if race_id != "" or wash_mode or christmas_mode:
 		prepare_race_clearance()
+	if free_roam_mode:
+		prepare_free_roam_clearance()
 	var route: Array = data.route
 	for id in route:
 		checkpoints.append(point(data.nodes[id]))
@@ -638,6 +651,81 @@ func clear_trieste_outline(outline: PackedVector2Array) -> Array[PackedVector2Ar
 				return pieces
 	return pieces
 
+## Guida libera: un corridoio a stadio attorno a ogni segmento di carreggiata, indicizzato per cella.
+## Si usano segmenti singoli (senza buchi) e le stesse calotte tonde dei dischi d'incrocio.
+func prepare_free_roam_clearance() -> void:
+	var started := Time.get_ticks_msec()
+	free_road_corridors.clear()
+	free_road_index.clear()
+	for road: Dictionary in data.roads:
+		if not road.get("carriageway", road.drivable):
+			continue
+		var clearance := maxf(float(road.width) * 0.5 + FREE_ROAD_MARGIN, FREE_ROAD_MIN_HALF)
+		for i in range(road.points.size() - 1):
+			var a := Vector2(float(road.points[i][0]), float(road.points[i][1]))
+			var b := Vector2(float(road.points[i + 1][0]), float(road.points[i + 1][1]))
+			if a.distance_to(b) < 0.01:
+				continue
+			for corridor: PackedVector2Array in Geometry2D.offset_polyline(PackedVector2Array([a, b]), clearance, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND):
+				var box := outline_bounds(corridor)
+				var index := free_road_corridors.size()
+				free_road_corridors.append([box, corridor])
+				for x in range(floori(box.position.x / FREE_ROAD_CELL), floori(box.end.x / FREE_ROAD_CELL) + 1):
+					for y in range(floori(box.position.y / FREE_ROAD_CELL), floori(box.end.y / FREE_ROAD_CELL) + 1):
+						var key := Vector2i(x, y)
+						if not free_road_index.has(key):
+							free_road_index[key] = []
+						free_road_index[key].append(index)
+	free_road_stats.msec += Time.get_ticks_msec() - started
+
+## Toglie dall'impronta la parte che cade nei corridoi stradali. Frammenti piccoli o sottili
+## (meno di 1 m di spessore) spariscono: sarebbero muretti inutili sul bordo della strada.
+func clear_free_roam_outline(outline: PackedVector2Array, building: Dictionary) -> Array[PackedVector2Array]:
+	if not free_roam_mode or int(building.id) in FREE_ROAD_KEEP_IDS or free_road_corridors.is_empty():
+		return [outline]
+	var started := Time.get_ticks_msec()
+	var box := outline_bounds(outline)
+	var candidates: Dictionary = {}
+	for x in range(floori(box.position.x / FREE_ROAD_CELL), floori(box.end.x / FREE_ROAD_CELL) + 1):
+		for y in range(floori(box.position.y / FREE_ROAD_CELL), floori(box.end.y / FREE_ROAD_CELL) + 1):
+			for index: int in free_road_index.get(Vector2i(x, y), []):
+				candidates[index] = true
+	var pieces: Array[PackedVector2Array] = [outline]
+	var changed := false
+	for index: int in candidates:
+		var entry: Array = free_road_corridors[index]
+		var corridor: PackedVector2Array = entry[1]
+		if not box.intersects(entry[0], true):
+			continue
+		var remaining: Array[PackedVector2Array] = []
+		for piece: PackedVector2Array in pieces:
+			if not outline_bounds(piece).intersects(entry[0], true) or Geometry2D.intersect_polygons(piece, corridor).is_empty():
+				remaining.append(piece)
+				continue
+			var clipped_pieces := Geometry2D.clip_polygons(piece, corridor)
+			var has_hole := false
+			for clipped: PackedVector2Array in clipped_pieces:
+				# Clipper restituisce i contorni esterni antiorari e i buchi orari, qualunque sia l'input.
+				has_hole = has_hole or Geometry2D.is_polygon_clockwise(clipped)
+			if has_hole:
+				# Un corridoio interamente dentro l'impronta lascerebbe un buco: meglio non toccarla.
+				remaining.append(piece)
+				continue
+			changed = true
+			for clipped: PackedVector2Array in clipped_pieces:
+				if clipped.size() >= 3 and absf(signed_area(clipped)) > 2.0 and not Geometry2D.offset_polygon(clipped, -FREE_ROAD_MIN_THICKNESS * 0.5).is_empty():
+					remaining.append(clipped)
+		pieces = remaining
+		if pieces.is_empty():
+			break
+	free_road_stats.msec += Time.get_ticks_msec() - started
+	if changed:
+		free_road_stats.clipped += 1
+		free_road_stats.pieces += pieces.size()
+		if pieces.is_empty():
+			free_road_stats.removed += 1
+	return pieces
+
 func build_buildings(bounds: AABB) -> Dictionary:
 	var walls := SurfaceTool.new()
 	walls.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -662,7 +750,8 @@ func build_buildings(bounds: AABB) -> Dictionary:
 		if Geometry2D.triangulate_polygon(outline).is_empty():
 			continue
 		for clipped: PackedVector2Array in clear_trieste_outline(outline):
-			building_entries.append([building, clipped])
+			for piece: PackedVector2Array in clear_free_roam_outline(clipped, building):
+				building_entries.append([building, piece])
 	if wash_mode:
 		for i in building_entries.size():
 			var outline: PackedVector2Array = building_entries[i][1]

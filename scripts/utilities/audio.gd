@@ -8,6 +8,7 @@ const MISSION_TWO_MUSIC_PATH := "res://assets/audio/songs/2a_missione.mp3"
 const MISSION_THREE_MUSIC_PATH := "res://assets/audio/songs/3a_missione.mp3"
 const MISSION_FOUR_MUSIC_PATH := "res://assets/audio/songs/Mission4.mp3"
 const MISSION_FOUR_ENDING_MUSIC_PATH := "res://assets/audio/songs/Mission4_end.mp3"
+const FREE_ROAM_MUSIC_PATH := "res://assets/audio/songs/FreeRoaming Theme.mp3"
 const ENDING_MUSIC_PATH := "res://assets/audio/songs/Level end music.mp3"
 const MENU_MUSIC_PATH := "res://assets/audio/songs/Avvio_Gioco_Menu_Principale.mp3"
 const MUSIC_FADE_SECONDS := 0.45

@@ -13,6 +13,7 @@ SONGS = (
     '3a_missione.mp3',
     'Mission4.mp3',
     'Mission4_end.mp3',
+    'FreeRoaming Theme.mp3',
     'Level end music.mp3',
 )
 

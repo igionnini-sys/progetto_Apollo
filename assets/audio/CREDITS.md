@@ -12,6 +12,7 @@ Brani generati e forniti dall'utente in `assets/audio/songs/`. Il gioco usa dire
 | `3a_missione.mp3` | Missione 3, incluso l'inizio | 2:54,29 |
 | `Mission4.mp3` | Missione 4, inclusa l'introduzione | 2:56,00 |
 | `Mission4_end.mp3` | Epilogo della missione 4 | 2:25,37 |
+| `FreeRoaming Theme.mp3` | Guida libera - Esplora Volpiano | 2:57,92 |
 | `Level end music.mp3` | Epiloghi delle missioni 1–3 | 3:01,27 |
 
 I file sono stereo a 44.100 o 48.000 Hz. Riproduzione a ciclo continuo, dissolvenza di 0,45 secondi fra menu, guida ed epilogo anche in pausa, volume e mute condivisi in **Impostazioni > Musica**. Il brano finale ricomincia a ogni epilogo. Motore, effetti e ambiente conservano il controllo separato. Il raccordo del ciclo usa la fine e l'inizio dei file forniti.

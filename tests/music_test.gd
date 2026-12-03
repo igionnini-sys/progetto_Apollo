@@ -69,6 +69,7 @@ func run() -> void:
 		{"park": "madonna", "song": "1a_missione.mp3"},
 		{"wash": true, "song": "3a_missione.mp3"},
 		{"christmas": true, "song": "Mission4.mp3", "ending": "Mission4_end.mp3"},
+		{"free_roam": true, "song": "FreeRoaming Theme.mp3"},
 	]:
 		main = load("res://scenes/main/main.tscn").instantiate()
 		main.use_volpiano = true
@@ -77,6 +78,7 @@ func run() -> void:
 		main.selected_park = selection.get("park", "")
 		main.selected_wash = selection.get("wash", false)
 		main.selected_christmas = selection.get("christmas", false)
+		main.selected_free_roam = selection.get("free_roam", false)
 		root.add_child(main)
 		var expected: String = "res://assets/audio/songs/" + selection.song
 		check(main.audio.music_context == "drive" and main.audio.music.stream.resource_path == expected and main.audio.music.stream.loop, "Brano corretto anche nell'introduzione: " + selection.song)
