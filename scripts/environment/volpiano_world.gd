@@ -6,6 +6,7 @@ const Materials = preload("res://scripts/utilities/materials.gd")
 const DestinationBeacon = preload("res://scripts/gameplay/destination_beacon.gd")
 const Meshes = preload("res://scripts/utilities/meshes.gd")
 const TownStyle = preload("res://scripts/environment/town_style.gd")
+const Batch = preload("res://scripts/environment/town_batch.gd")
 const Playground = preload("res://scripts/environment/playground.gd")
 const TrentoReference = preload("res://scripts/environment/trento_reference.gd")
 const NovaraUnderpass = preload("res://scripts/environment/novara_underpass.gd")
@@ -22,6 +23,7 @@ const WEAR_Y = -0.0655
 const DENSE_GREENERY_PER_METER := 12.0
 const DENSE_GREENERY_LIMIT := 26000
 var free_roam_mode: bool = false
+var kerb_cells: Dictionary = {}
 var christmas_mode: bool = false
 var christmas_route_data: Dictionary = {}
 var christmas_outbound_count: int = 0
@@ -59,6 +61,7 @@ const FREE_ROAD_MARGIN := 0.5
 const FREE_ROAD_MIN_HALF := 2.5
 const FREE_ROAD_MIN_THICKNESS := 1.0
 const FREE_ROAD_CELL := 32.0
+const KERB_CELL := 240.0
 ## Edifici con modelli dedicati, posizionati sull'impronta OSM originale: non si ritagliano.
 const FREE_ROAD_KEEP_IDS := [417795500, 897476177, 897476179, 215468999, 215468969, 215469008, 215469040]
 var free_road_corridors: Array = []   # [Rect2, PackedVector2Array]
@@ -216,7 +219,11 @@ func _ready() -> void:
 	town.add_collisions(self)
 	town_stats = town.stats
 	town_stats["instances"] = town.batch.instance_count
-	town_stats["batches"] = decorations.get_child_count()
+	var batch_names := {}
+	for child in decorations.get_children():
+		batch_names[Batch.group_name(child.name)] = true
+	town_stats["batches"] = batch_names.size()
+	town_stats["batch_nodes"] = decorations.get_child_count()
 	town_stats["trento_reference"] = trento.stats
 	town_stats["madonna_reference"] = madonna.stats
 	if not free_roam_mode:
@@ -322,9 +329,8 @@ func build_roads(bounds: AABB) -> Array:
 	var wash_paving := SurfaceTool.new()
 	var wash_red_walk := SurfaceTool.new()
 	var paint := SurfaceTool.new()
-	var kerbs := SurfaceTool.new()
 	var road_wear_builder := SurfaceTool.new()
-	for builder in [asphalt, walk, trento_walk, trento_asphalt, footpath, wash_paving, wash_red_walk, paint, kerbs, road_wear_builder]:
+	for builder in [asphalt, walk, trento_walk, trento_asphalt, footpath, wash_paving, wash_red_walk, paint, road_wear_builder]:
 		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var signs: Array = []
 	for road: Dictionary in data.roads:
@@ -370,7 +376,7 @@ func build_roads(bounds: AABB) -> Array:
 				road_wear(road_wear_builder, a, b, width, junction_a, junction_b, int(road.id) * 131 + i, int(road.get("oneway", 0)) != 0)
 			var kerb_clear_a: float = width / 2.0 + 2.0 if junction_a else 0.0
 			var kerb_clear_b: float = width / 2.0 + 2.0 if junction_b else 0.0
-			kerb_edges(kerbs, a, b, width / 2.0, kerb_clear_a, kerb_clear_b, road.get("sidewalk", "both"))
+			kerb_edges(a, b, width / 2.0, kerb_clear_a, kerb_clear_b, road.get("sidewalk", "both"))
 			if int(road.get("oneway", 0)) == 0 and road.get("highway", "tertiary") in ["primary", "secondary", "tertiary"]:
 				var clear_a: float = width / 2.0 + 3.0 if junction_a else 0.0
 				var clear_b: float = width / 2.0 + 3.0 if junction_b else 0.0
@@ -400,7 +406,9 @@ func build_roads(bounds: AABB) -> Array:
 	surface_node(trento_asphalt, "AsfaltoViaTrento", Materials.shader("asphalt.gdshader", {"base_color": Color("5f6569"), "wear": 0.85}))
 	surface_node(road_wear_builder, "UsuraStrada", Materials.shader("road_wear.gdshader"))
 	surface_node(paint, "Segnaletica", Materials.road_paint(Color("f4efe0")))
-	surface_node(kerbs, "BordurePietra", Materials.instanced("plain"), true)
+	for cell: Vector2i in kerb_cells:
+		surface_node(kerb_cells[cell], "BordurePietra_%d_%d" % [cell.x, cell.y], Materials.instanced("plain"), true)
+	kerb_cells.clear()
 	return signs
 
 ## Quad di usura per lo shader road_wear: tipo 0 tracce, 1 rappezzo, 2 tombino, 3 caditoia.
@@ -461,7 +469,16 @@ func road_wear(builder: SurfaceTool, a: Vector3, b: Vector3, width: float, junct
 		wear_quad(builder, start + direction * random.randf_range(2.0, run - 2.0) + side * edge, direction, side, 0.2, 0.3, 3, tag)
 
 ## Cordoli in pietra di Luserna con smusso e cunetta di scolo a filo asfalto; incroci aperti.
-func kerb_edges(builder: SurfaceTool, a: Vector3, b: Vector3, half_width: float, clear_a: float, clear_b: float, profile: String = "both") -> void:
+## Cordoli in blocchi spaziali: una sola mesh per tutta la città verrebbe elaborata per intero a ogni frame.
+func kerb_builder(pos: Vector3) -> SurfaceTool:
+	var cell := Vector2i(floori(pos.x / KERB_CELL), floori(pos.z / KERB_CELL))
+	if not kerb_cells.has(cell):
+		var builder := SurfaceTool.new()
+		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+		kerb_cells[cell] = builder
+	return kerb_cells[cell]
+
+func kerb_edges(a: Vector3, b: Vector3, half_width: float, clear_a: float, clear_b: float, profile: String = "both") -> void:
 	var length := a.distance_to(b)
 	if length < clear_a + clear_b + 0.4:
 		return
@@ -475,9 +492,10 @@ func kerb_edges(builder: SurfaceTool, a: Vector3, b: Vector3, half_width: float,
 		var g0 := a + direction * clear_a + offset * (half_width - 0.12)
 		var g1 := a + direction * (length - clear_b) + offset * (half_width - 0.12)
 		var gy := ROAD_Y + 0.003
-		builder.set_color(Color("505352"))
-		Meshes.triangle(builder, Vector3(g0.x, gy, g0.z), Vector3(g1.x, gy, g1.z), Vector3(g1.x, gy, g1.z) + offset * 0.15, Vector3.UP)
-		Meshes.triangle(builder, Vector3(g0.x, gy, g0.z), Vector3(g1.x, gy, g1.z) + offset * 0.15, Vector3(g0.x, gy, g0.z) + offset * 0.15, Vector3.UP)
+		var groove := kerb_builder((g0 + g1) * 0.5)
+		groove.set_color(Color("505352"))
+		Meshes.triangle(groove, Vector3(g0.x, gy, g0.z), Vector3(g1.x, gy, g1.z), Vector3(g1.x, gy, g1.z) + offset * 0.15, Vector3.UP)
+		Meshes.triangle(groove, Vector3(g0.x, gy, g0.z), Vector3(g1.x, gy, g1.z) + offset * 0.15, Vector3(g0.x, gy, g0.z) + offset * 0.15, Vector3.UP)
 		var t := clear_a
 		while t < length - clear_b - 0.02:
 			var stop := minf(t + 1.06, length - clear_b)
@@ -488,6 +506,7 @@ func kerb_edges(builder: SurfaceTool, a: Vector3, b: Vector3, half_width: float,
 			var r := q + offset * 0.20
 			var s := p + offset * 0.20
 			var stone_tone := Color("ccc9bc").darkened(float(posmod(int(t * 10.0), 5)) * 0.022)
+			var builder := kerb_builder(start)
 			builder.set_color(stone_tone)
 			Meshes.triangle(builder, p, q, r, Vector3.UP)
 			Meshes.triangle(builder, p, r, s, Vector3.UP)

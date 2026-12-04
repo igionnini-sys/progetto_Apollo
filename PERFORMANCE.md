@@ -1,5 +1,34 @@
 # Verifica grafica
 
+## Profilo Android del 4 dicembre 2026
+
+Su un telefono di fascia media (segnalato: Redmi Note 15 Pro 5G) il gioco girava con pochi FPS. **Nessuna misura è stata fatta sul dispositivo**: i dati sotto vengono da un PC (RTX 4080) che emula il renderer di Android (`--rendering-method gl_compatibility`) e contano il lavoro che la GPU del telefono dovrebbe fare (chiamate di disegno, triangoli), non i millisecondi. Su una RTX 4080 i tempi GPU restano identici con e senza gli shader alleggeriti (il costo dei pixel è sotto la soglia di misura), quindi per gli shader si riportano solo i conteggi statici.
+
+**Cause individuate** (Android usa OpenGL/Compatibility, che non raggruppa i disegni né ritaglia per istanza):
+- gli arredi della città erano pochi `MultiMeshInstance3D` enormi: Godot ritaglia per nodo, quindi tutta la città veniva disegnata sempre (circa 4,3 milioni di triangoli di arredi);
+- 4 cascate d'ombra (ogni cascata ridisegna la scena), glow a schermo intero, ombre morbide;
+- Apollo e Gino erano centinaia di `MeshInstance3D` ciascuno (469 e 441), ognuno una chiamata di disegno;
+- rendering 3D alla risoluzione nativa e nessun limite ai fotogrammi;
+- shader procedurali con molte valutazioni di rumore per pixel (cielo ridisegnato a ogni frame a schermo intero).
+
+**Cosa è cambiato**
+- `scripts/utilities/quality.gd`: profilo mobile (`OS.has_feature("mobile")`, oppure `-- --mobile-profile` sul PC). Rendering 3D con lato corto di 900 px (interfaccia e testi restano nitidi), filtro bilineare, massimo 60 FPS. Interruttore «Grafica avanzata» nascosto: sui dispositivi mobili esiste un solo livello.
+- `scripts/environment/atmosphere.gd`: una sola cascata d'ombra entro 60 m, niente glow né ombre morbide; mappa ombre 2048 e filtro più semplice nelle impostazioni del progetto.
+- `town_batch.gd` e `volpiano_world.gd`: arredi e cordoli divisi in blocchi spaziali da 240 m (solo i gruppi da almeno 300 istanze), così il ritaglio funziona. I nomi dei nodi dei gruppi piccoli non cambiano.
+- `scripts/utilities/mesh_merge.gd`: sul profilo mobile le parti fisse di Apollo e Gino sono fuse in una mesh per materiale (ruote, sterzo, passeggeri, conducente e carico restano separati perché si muovono; vetri e parti specchiate restano separati). Apollo 469 → 97 parti, Gino 441 → 104, senza perdere triangoli. Costo al caricamento sul PC: circa 320 ms per Apollo e 120 ms per Gino (più sul telefono; l'anteprima in garage lo ripete).
+- Shader (solo con Compatibility, tramite `APOLLO_LIGHT` in `noise.gdshaderinc`; Forward+ non cambia): rumore a 2 ottave invece di 4, cielo senza creste di montagna sopra 0,24 di quota, intonaco senza grana fine né rilievo, prato senza micro-rilievo e con uscite anticipate esatte fuori dal raggio di dettaglio, asfalto senza rilievo e sigillature solo entro 40 m, pavimentazione con muschio solo nelle fughe vicine. Valutazioni di rumore per pixel (conteggio statico): cielo alto 36 → 6, cielo vicino all'orizzonte 36 → 20, intonaco 19–24 → 10–13, prato vicino 31 → circa 15 e lontano 31 → 6, asfalto circa 23 → 10, pavimentazione 13 → 4–7. Il confronto delle catture prima/dopo in Compatibility mostra differenze medie di 1–2 livelli su 255 (le nuvole cambiano forma, il resto è equivalente).
+
+**Misure sul PC** (Compatibility, profilo mobile, ombre attive, per fotogramma):
+
+| Scena | Chiamate di disegno | Primitive |
+| --- | ---: | ---: |
+| Storia, prima → dopo | 2042 → 626 | 23,2 M → 2,9 M |
+| Guida libera, prima → dopo | 2516 → circa 1160–1421 | 24,9 M → circa 4 M |
+
+**Come provare**: sul PC `Godot --rendering-method gl_compatibility -- --mobile-profile`; test automatico `tests/mobile_profile_test.gd` (richiede il renderer reale, non `--headless`; con `--rendering-method gl_compatibility` e senza). Sul telefono: ricostruire l'APK; in `adb logcat` si leggono righe come «Apollo: N parti fuse in X ms», utili per il costo di fusione sul dispositivo. Per i millisecondi reali usare un profiler GPU del telefono (per esempio Perfetto o lo strumento del produttore del chip).
+
+**Non fatto, ma possibile**: cielo pre-calcolato in una texture (il costo per pixel diventerebbe una lettura), `visibility_range` sui blocchi lontani, riduzione dei circa 300.000 triangoli di Apollo (le portiere da sole ne hanno 91.000), tempo di generazione della città (circa 8 s sul PC).
+
 ## Revisione del realismo del 2 dicembre 2026
 
 Confronto A/B sullo stesso PC (Godot 4.7.2, Forward+/Vulkan, RTX 4080, 1920 × 1080, metodo di `tests/performance_capture.gd`): la copia «prima» usa gli shader e gli script originali (backup in `build/backup/realismo-20261202/`), la copia «dopo» quelli nuovi; due serie alternate, nessun altro carico grafico.

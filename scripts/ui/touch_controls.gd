@@ -20,16 +20,17 @@ func _ready() -> void:
 func layout_buttons() -> void:
 	var w := size.x
 	var h := size.y
+	# Comandi principali più grandi e comodi per i pollici; tasti secondari ai lati, lasciando libero Apollo al centro.
 	regions = {
-		"left": Rect2(35, h - 230, 190, 190),
-		"right": Rect2(240, h - 230, 190, 190),
-		"reverse": Rect2(w - 635, h - 230, 190, 190),
-		"brake": Rect2(w - 430, h - 230, 190, 190),
-		"accelerate": Rect2(w - 225, h - 230, 190, 190),
-		"reset": Rect2(w * 0.5 - 400, h - 365, 190, 110),
-		"camera": Rect2(w * 0.5 - 200, h - 365, 190, 110),
-		"lights": Rect2(w * 0.5, h - 365, 190, 110),
-		"horn": Rect2(w * 0.5 + 200, h - 365, 190, 110),
+		"left": Rect2(32, h - 252, 214, 214),
+		"right": Rect2(266, h - 252, 214, 214),
+		"reverse": Rect2(w - 654, h - 222, 166, 166),
+		"brake": Rect2(w - 468, h - 244, 198, 198),
+		"accelerate": Rect2(w - 246, h - 256, 218, 218),
+		"reset": Rect2(36, h - 404, 126, 126),
+		"camera": Rect2(180, h - 404, 126, 126),
+		"lights": Rect2(w - 306, h - 404, 126, 126),
+		"horn": Rect2(w - 162, h - 404, 126, 126),
 	}
 	queue_redraw()
 
@@ -97,21 +98,56 @@ func refresh_actions() -> void:
 		Controls.set_touch_action(action, action in fingers.values())
 	queue_redraw()
 
+func button_tint(action: String) -> Color:
+	match action:
+		"accelerate": return Color("1e7a5a")
+		"brake": return Color("a13636")
+		"reverse": return Color("9d6b2b")
+		"left", "right": return Color("143944")
+		_: return Color("102c36")
+
+func button_ring(action: String) -> Color:
+	match action:
+		"accelerate": return Color("7cf2bd")
+		"brake": return Color("ff9e9e")
+		"reverse": return Color("ffd27a")
+		"left", "right": return Color("d8f3f0")
+		_: return Color("ebd49b")
+
+func shortcut_label(action: String) -> String:
+	match action:
+		"reset": return "Reset"
+		"camera": return "Vista"
+		"lights": return "Fari"
+		"horn": return "Clacson"
+		_: return ""
+
 func _draw() -> void:
+	var font := ThemeDB.fallback_font
 	for action: String in regions:
 		var rect: Rect2 = regions[action]
 		var held := action in HELD_ACTIONS
 		var down := action in fingers.values()
 		var center := rect.get_center()
-		var radius := minf(rect.size.x, rect.size.y) * (0.47 if held else 0.43)
-		# Una zona tattile generosa rimane attiva anche oltre il cerchio visibile.
-		draw_circle(center, radius, Color(0.05, 0.10, 0.12, 0.30 if down else 0.19))
-		draw_circle(center, radius * 0.82, Color(1, 1, 1, 0.16 if down else 0.05))
-		draw_arc(center, radius, 0.0, TAU, 64, Color(1, 1, 1, 0.70 if down else 0.36), 3.0, true)
-		draw_arc(center, radius * 0.80, 0.0, TAU, 64, Color(1, 1, 1, 0.16), 2.0, true)
-		draw_set_transform(center, 0.0, Vector2.ONE * radius / 50.0)
-		draw_symbol(action, Color(1, 1, 1, 0.95 if down else 0.76))
+		var radius := minf(rect.size.x, rect.size.y) * (0.47 if held else 0.46)
+		var base_col := button_tint(action)
+		var ring_col := button_ring(action)
+		# Ombra morbida sotto il pulsante per staccarlo dall'asfalto chiaro e dal furgone.
+		draw_circle(center + Vector2(0, 5), radius + 2.0, Color(0.0, 0.04, 0.07, 0.34))
+		draw_circle(center, radius, Color(base_col.r, base_col.g, base_col.b, 0.86 if down else 0.62))
+		draw_circle(center, radius * 0.84, Color(1, 1, 1, 0.20 if down else 0.08))
+		draw_arc(center, radius, 0.0, TAU, 64, Color(ring_col.r, ring_col.g, ring_col.b, 0.96 if down else 0.72), 4.0 if held else 3.0, true)
+		draw_arc(center, radius * 0.84, 0.0, TAU, 64, Color(1, 1, 1, 0.24 if down else 0.14), 2.0, true)
+		var icon_center := center if held else center + Vector2(0, -10.0)
+		var icon_scale := (radius / 50.0) if held else (radius / 64.0)
+		draw_set_transform(icon_center, 0.0, Vector2.ONE * icon_scale)
+		draw_symbol(action, Color("fffaf0") if down else Color(1, 1, 1, 0.94))
 		draw_set_transform(Vector2.ZERO)
+		if not held:
+			var caption := shortcut_label(action)
+			var fsize := 18
+			var tw := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+			draw_string(font, Vector2(center.x - tw * 0.5, center.y + radius * 0.62), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color("fff5df"))
 
 ## Simboli vettoriali originali, leggibili anche senza testo sullo schermo.
 func draw_symbol(action: String, color: Color) -> void:

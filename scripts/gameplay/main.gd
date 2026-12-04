@@ -23,6 +23,7 @@ const CutscenePlayer = preload("res://scripts/gameplay/cutscene_player.gd")
 const IntroPlayer = preload("res://scripts/ui/intro_player.gd")
 const SaveStore = preload("res://scripts/utilities/save_store.gd")
 const Atmosphere = preload("res://scripts/environment/atmosphere.gd")
+const Quality = preload("res://scripts/utilities/quality.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
 const LoadingScreen = preload("res://scripts/ui/loading_screen.gd")
 ## Telecamera del lavaggio, nel riferimento di Apollo: a destra e dietro, verso il lato con le macchie.
@@ -79,6 +80,7 @@ func _ready() -> void:
 		use_volpiano = true
 	save_store = SaveStore.session(get_tree())
 	Controls.setup()
+	Quality.apply(get_viewport())
 	lighting()
 	world = Node3D.new()
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -577,6 +579,7 @@ func dialogue_finished() -> void:
 func resume_game() -> void:
 	if not resume_ok:
 		return
+	close_garage()
 	audio.set_music_context("drive")
 	in_menu = false
 	if selected_story != "" or selected_wash or selected_race != "" or selected_christmas:
@@ -595,9 +598,11 @@ func resume_game() -> void:
 	get_tree().paused = false
 	hud.overlay.hide()
 
-## Esc: apre il menu durante la guida, oppure riprende se il menu è già aperto.
+## Esc: chiude eventuale sottomenu, apre la pausa durante la guida o riprende se il menu è già aperto.
 func toggle_pause() -> void:
 	if in_menu:
+		if is_instance_valid(hud) and hud.close_submenu():
+			return
 		if resume_ok:
 			resume_game()
 		return
@@ -869,6 +874,12 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(intro) and intro.active:
 		return
 	Controls.note_event(event)
+	if in_menu and is_instance_valid(hud) and hud.submenu != "" and not event.is_echo():
+		var pad_back: bool = event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B and event.pressed
+		if event.is_action_pressed("ui_cancel") or pad_back:
+			if hud.close_submenu():
+				get_viewport().set_input_as_handled()
+				return
 	if event.is_action_pressed("pause") and not event.is_echo():
 		toggle_pause()
 	if event.is_action_pressed("horn") and not event.is_echo() and not get_tree().paused:
@@ -914,13 +925,14 @@ func show_garage(view_index: int = 0) -> void:
 		garage_camera = Camera3D.new()
 		add_child(garage_camera)
 		preload("res://scripts/vehicles/vehicle_studio.gd").setup(garage_display, garage_camera, sun)
+	var clamped_view := clampi(view_index, 0, 2)
 	var positions := [Vector3(6.5, 3.3, -7.2), Vector3(10.5, 2.5, 0), Vector3(-6.3, 3.2, 7.4)]
-	garage_camera.position = garage_display.to_global(positions[clampi(view_index, 0, 2)])
+	garage_camera.position = garage_display.to_global(positions[clamped_view])
 	garage_camera.look_at(garage_display.to_global(Vector3(0, 1.1, 0)))
 	garage_camera.h_offset = 2.0
 	garage_camera.fov = 43
 	garage_camera.current = true
-	hud.show_garage()
+	hud.show_garage(clamped_view)
 
 func close_garage() -> void:
 	if not garage_active:
@@ -933,7 +945,7 @@ func close_garage() -> void:
 		garage_display.queue_free()
 	garage_display = null
 	apply_settings()
-	hud.set_gameplay_visible(true)
+	hud.set_gameplay_visible(not hud.overlay.visible)
 	if is_instance_valid(park_camera):
 		park_camera.current = true
 	elif is_instance_valid(camera_rig):

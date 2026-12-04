@@ -5,7 +5,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 200
 	var background := ColorRect.new()
-	background.color = Color("173c43")
+	background.color = Color("0e262e")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(background)
@@ -14,37 +14,62 @@ func _ready() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background.add_child(center)
+	var frame := PanelContainer.new()
+	var frame_style := StyleBoxFlat.new()
+	frame_style.bg_color = Color(0.10, 0.23, 0.28, 0.96)
+	frame_style.border_color = Color(1.0, 0.83, 0.49, 0.62)
+	frame_style.set_border_width_all(3)
+	frame_style.set_corner_radius_all(32)
+	frame_style.shadow_color = Color(0.0, 0.04, 0.07, 0.45)
+	frame_style.shadow_size = 32
+	frame_style.shadow_offset = Vector2(0, 10)
+	frame_style.content_margin_left = 64
+	frame_style.content_margin_right = 64
+	frame_style.content_margin_top = 44
+	frame_style.content_margin_bottom = 44
+	frame.add_theme_stylebox_override("panel", frame_style)
+	center.add_child(frame)
 	var content := VBoxContainer.new()
 	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 20)
-	center.add_child(content)
+	content.add_theme_constant_override("separation", 14)
+	frame.add_child(content)
 
 	var icon_center := CenterContainer.new()
 	content.add_child(icon_center)
 	var icon := TextureRect.new()
 	icon.texture = preload("res://assets/apollo_icon.svg")
-	icon.custom_minimum_size = Vector2(220, 220)
+	icon.custom_minimum_size = Vector2(190, 190)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon_center.add_child(icon)
 
+	var bold := FontVariation.new()
+	bold.base_font = ThemeDB.fallback_font
+	bold.variation_embolden = 0.7
+	var eyebrow := Label.new()
+	eyebrow.text = "UN PICCOLO VIAGGIO, UNA GRANDE AVVENTURA"
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	eyebrow.add_theme_font_size_override("font_size", 18)
+	eyebrow.add_theme_color_override("font_color", Color("eccb82"))
+	content.add_child(eyebrow)
 	var title := Label.new()
 	title.text = "APOLLO"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", bold)
 	title.add_theme_font_size_override("font_size", 54)
-	title.add_theme_color_override("font_color", Color("ffd27a"))
+	title.add_theme_color_override("font_color", Color("fffaf0"))
 	content.add_child(title)
 	var message := Label.new()
-	message.text = "Prepariamo il viaggio..."
+	message.text = "Prepariamo il viaggio…"
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message.add_theme_font_size_override("font_size", 30)
-	message.add_theme_color_override("font_color", Color("e4efea"))
+	message.add_theme_font_size_override("font_size", 28)
+	message.add_theme_color_override("font_color", Color("ffd27a"))
 	content.add_child(message)
 	var hint := Label.new()
-	hint.text = "Apollo sta scaldando il motore"
+	hint.text = "Apollo sta scaldando il motore per partire"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 22)
-	hint.add_theme_color_override("font_color", Color("a9ceca"))
+	hint.add_theme_font_size_override("font_size", 21)
+	hint.add_theme_color_override("font_color", Color("b8d8d6"))
 	content.add_child(hint)
 
 func finish_when_drawn() -> void:

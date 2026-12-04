@@ -42,7 +42,10 @@ var wash_targets: Control
 var wash_finger := -1
 var wash_mouse_down := false
 var wash_gesture_step := -1
+var submenu: String = ""
+var default_focus: Control = null
 const Controls = preload("res://scripts/utilities/controls.gd")
+const Quality = preload("res://scripts/utilities/quality.gd")
 const GOLD = Color("ffd27a")
 const KEYBOARD_DRIVE := "WASD / Frecce  guida    SPAZIO  frena    R  riposiziona    ESC  pausa"
 const KEYBOARD_EXTRA := "L  fari     H  clacson     C  visuale     Pag↑ / Pag↓  distanza telecamera"
@@ -105,27 +108,29 @@ func _ready() -> void:
 		for top_line: Label in [title, mission_label, guidance_label]:
 			top_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			top_line.custom_minimum_size.x = 584
-		# Le istruzioni da tastiera lasciano spazio ai comandi e al dialogo.
-		bottom.get_parent().position = Vector2(435, 850)
-		dialogue_label.custom_minimum_size.x = 790
+		# Le istruzioni da tastiera lasciano spazio ai comandi e al dialogo senza sovrapporsi ai pedali.
+		bottom.get_parent().position = Vector2(496, 892)
+		dialogue_label.custom_minimum_size.x = 694
 		hint_drive.hide()
 		hint_extra.hide()
-		bottom.get_parent().size = Vector2(850, 100)
-		bottom.get_parent().add_theme_stylebox_override("panel", style(Color(0.04, 0.12, 0.15, 0.48)))
+		bottom.get_parent().size = Vector2(750, 114)
+		bottom.get_parent().add_theme_stylebox_override("panel", style(Color(0.06, 0.16, 0.21, 0.74)))
 		pause.text = "Ⅱ"
 		pause.tooltip_text = "Pausa"
-		pause.position = Vector2(1770, 220)
-		pause.size = Vector2(82, 82)
-		pause.add_theme_font_size_override("font_size", 32)
+		pause.position = Vector2(1764, 212)
+		pause.size = Vector2(96, 96)
+		pause.add_theme_font_size_override("font_size", 36)
 		var pause_style := StyleBoxFlat.new()
-		pause_style.bg_color = Color(0.05, 0.10, 0.12, 0.20)
-		pause_style.border_color = Color(1, 1, 1, 0.38)
-		pause_style.set_border_width_all(2)
-		pause_style.set_corner_radius_all(41)
+		pause_style.bg_color = Color(0.06, 0.16, 0.21, 0.72)
+		pause_style.border_color = Color(1.0, 0.86, 0.56, 0.76)
+		pause_style.set_border_width_all(3)
+		pause_style.set_corner_radius_all(48)
+		pause_style.shadow_color = Color(0.0, 0.04, 0.07, 0.35)
+		pause_style.shadow_size = 8
 		pause.add_theme_stylebox_override("normal", pause_style)
 		pause.add_theme_stylebox_override("hover", pause_style)
 		var pause_pressed: StyleBoxFlat = pause_style.duplicate()
-		pause_pressed.bg_color = Color(1, 1, 1, 0.24)
+		pause_pressed.bg_color = Color(0.14, 0.32, 0.38, 0.88)
 		pause.add_theme_stylebox_override("pressed", pause_pressed)
 		pause.add_theme_stylebox_override("hover_pressed", pause_pressed)
 		touch_controls = Control.new()
@@ -152,17 +157,27 @@ func _ready() -> void:
 	overlay.material = backdrop
 	menu_backdrop = backdrop
 	base.add_child(overlay)
+	overlay.visibility_changed.connect(func():
+		if not overlay.visible and is_instance_valid(get_parent()) and not get_parent().garage_active:
+			set_gameplay_visible(true)
+	)
 	card = PanelContainer.new()
 	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	card.offset_left = -450
-	card.offset_right = 450
+	card.offset_left = -490
+	card.offset_right = 490
 	card.offset_top = -350
 	card.offset_bottom = 350
-	var card_style := style(Color(0.11, 0.24, 0.29, 0.95))
-	card_style.border_color = Color(1.0, 0.82, 0.48, 0.55)
+	var card_style := style(Color(0.085, 0.205, 0.255, 0.96))
+	card_style.border_color = Color(1.0, 0.84, 0.50, 0.65)
 	card_style.set_border_width_all(3)
 	card_style.set_corner_radius_all(30)
-	card_style.shadow_size = 28
+	card_style.shadow_color = Color(0.0, 0.04, 0.07, 0.46)
+	card_style.shadow_size = 34
+	card_style.shadow_offset = Vector2(0, 10)
+	card_style.content_margin_left = 34
+	card_style.content_margin_right = 34
+	card_style.content_margin_top = 26
+	card_style.content_margin_bottom = 26
 	card.add_theme_stylebox_override("panel", card_style)
 	overlay.add_child(card)
 	content = VBoxContainer.new()
@@ -221,6 +236,23 @@ func paint_button(target: Button, color: Color) -> void:
 	target.add_theme_stylebox_override("pressed", button_box(color.darkened(0.08), 2))
 	target.add_theme_stylebox_override("hover_pressed", button_box(color.darkened(0.08), 2))
 
+func make_disc_icon(diameter: int, fill: Color, ring: Color) -> ImageTexture:
+	var img := Image.create(diameter, diameter, false, Image.FORMAT_RGBA8)
+	var center := Vector2(diameter - 1, diameter - 1) * 0.5
+	var outer := diameter * 0.5 - 1.0
+	var inner := outer - 3.0
+	for y in diameter:
+		for x in diameter:
+			var d := Vector2(x, y).distance_to(center)
+			var alpha := clampf(outer + 0.6 - d, 0.0, 1.0)
+			if alpha <= 0.0:
+				continue
+			var mix_t := clampf(inner + 0.5 - d, 0.0, 1.0)
+			var col := ring.lerp(fill, mix_t)
+			col.a *= alpha
+			img.set_pixel(x, y, col)
+	return ImageTexture.create_from_image(img)
+
 func build_theme() -> Theme:
 	var theme := Theme.new()
 	theme.default_font_size = 25
@@ -230,9 +262,11 @@ func build_theme() -> Theme:
 	var focus := StyleBoxFlat.new()
 	focus.draw_center = false
 	focus.set_corner_radius_all(20)
-	focus.border_color = GOLD
+	focus.border_color = Color("fff6d6")
 	focus.set_border_width_all(4)
-	focus.set_expand_margin_all(4)
+	focus.set_expand_margin_all(5)
+	focus.shadow_color = Color(1.0, 0.84, 0.42, 0.55)
+	focus.shadow_size = 8
 	focus.anti_aliasing = true
 	var teal := Color("2f8c8f")
 	theme.set_stylebox("normal", "Button", button_box(teal))
@@ -242,7 +276,7 @@ func build_theme() -> Theme:
 	theme.set_stylebox("disabled", "Button", button_box(Color("5d6f73")))
 	theme.set_stylebox("focus", "Button", focus)
 	theme.set_font("font", "Button", bold)
-	theme.set_font_size("font_size", "Button", 26)
+	theme.set_font_size("font_size", "Button", 25)
 	for key in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 		theme.set_color(key, "Button", Color("fffaf0"))
 	theme.set_color("font_pressed_color", "Button", Color("ffe7b0"))
@@ -252,37 +286,63 @@ func build_theme() -> Theme:
 	theme.set_constant("shadow_offset_x", "Label", 0)
 	theme.set_constant("shadow_offset_y", "Label", 2)
 	var track := StyleBoxFlat.new()
-	track.bg_color = Color(1, 1, 1, 0.16)
-	track.set_corner_radius_all(8)
-	track.content_margin_top = 6
-	track.content_margin_bottom = 6
-	var filled := track.duplicate() as StyleBoxFlat
+	track.bg_color = Color(0.04, 0.11, 0.14, 0.65)
+	track.border_color = Color(1, 1, 1, 0.18)
+	track.set_border_width_all(1)
+	track.set_corner_radius_all(9)
+	track.content_margin_top = 7
+	track.content_margin_bottom = 7
+	var filled := StyleBoxFlat.new()
 	filled.bg_color = Color("f2a64a")
+	filled.set_corner_radius_all(9)
+	filled.content_margin_top = 7
+	filled.content_margin_bottom = 7
+	var filled_hi := filled.duplicate() as StyleBoxFlat
+	filled_hi.bg_color = Color("ffbe6b")
 	theme.set_stylebox("slider", "HSlider", track)
 	theme.set_stylebox("grabber_area", "HSlider", filled)
-	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
+	theme.set_stylebox("grabber_area_highlight", "HSlider", filled_hi)
 	theme.set_stylebox("focus", "HSlider", focus)
+	theme.set_icon("grabber", "HSlider", make_disc_icon(26, Color("fff8e7"), Color("d9872e")))
+	theme.set_icon("grabber_highlight", "HSlider", make_disc_icon(28, Color("ffffff"), GOLD))
+	var bar_bg := StyleBoxFlat.new()
+	bar_bg.bg_color = Color(0.04, 0.11, 0.14, 0.72)
+	bar_bg.border_color = Color(1, 1, 1, 0.20)
+	bar_bg.set_border_width_all(1)
+	bar_bg.set_corner_radius_all(9)
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = Color("f2a64a")
+	bar_fill.set_corner_radius_all(9)
+	theme.set_stylebox("background", "ProgressBar", bar_bg)
+	theme.set_stylebox("fill", "ProgressBar", bar_fill)
 	theme.set_stylebox("focus", "CheckButton", focus)
-	var toggle := StyleBoxFlat.new()
-	toggle.bg_color = Color(1, 1, 1, 0.07)
-	toggle.set_corner_radius_all(14)
-	toggle.content_margin_left = 16
-	toggle.content_margin_right = 16
-	toggle.content_margin_top = 6
-	toggle.content_margin_bottom = 6
-	var toggle_hover := toggle.duplicate() as StyleBoxFlat
-	toggle_hover.bg_color = Color(1, 1, 1, 0.14)
-	for state in ["normal", "pressed"]:
-		theme.set_stylebox(state, "CheckButton", toggle)
-	for state in ["hover", "hover_pressed"]:
-		theme.set_stylebox(state, "CheckButton", toggle_hover)
+	var toggle_off := StyleBoxFlat.new()
+	toggle_off.bg_color = Color(1, 1, 1, 0.06)
+	toggle_off.border_color = Color(1, 1, 1, 0.14)
+	toggle_off.set_border_width_all(1)
+	toggle_off.set_corner_radius_all(14)
+	toggle_off.content_margin_left = 18
+	toggle_off.content_margin_right = 18
+	toggle_off.content_margin_top = 8
+	toggle_off.content_margin_bottom = 8
+	var toggle_off_hover := toggle_off.duplicate() as StyleBoxFlat
+	toggle_off_hover.bg_color = Color(1, 1, 1, 0.12)
+	var toggle_on := toggle_off.duplicate() as StyleBoxFlat
+	toggle_on.bg_color = Color(0.18, 0.45, 0.46, 0.58)
+	toggle_on.border_color = Color(1.0, 0.84, 0.50, 0.48)
+	var toggle_on_hover := toggle_on.duplicate() as StyleBoxFlat
+	toggle_on_hover.bg_color = Color(0.22, 0.52, 0.53, 0.68)
+	theme.set_stylebox("normal", "CheckButton", toggle_off)
+	theme.set_stylebox("hover", "CheckButton", toggle_off_hover)
+	theme.set_stylebox("pressed", "CheckButton", toggle_on)
+	theme.set_stylebox("hover_pressed", "CheckButton", toggle_on_hover)
 	theme.set_font("font", "CheckButton", ThemeDB.fallback_font)
-	theme.set_font_size("font_size", "CheckButton", 24)
+	theme.set_font_size("font_size", "CheckButton", 23)
 	theme.set_constant("outline_size", "CheckButton", 0)
-	theme.set_color("font_color", "CheckButton", Color("fff5df"))
+	theme.set_color("font_color", "CheckButton", Color("e6ecea"))
 	theme.set_color("font_hover_color", "CheckButton", Color("ffffff"))
 	theme.set_color("font_focus_color", "CheckButton", Color("ffffff"))
-	theme.set_color("font_pressed_color", "CheckButton", Color("fff5df"))
+	theme.set_color("font_pressed_color", "CheckButton", Color("fff8e6"))
 	theme.set_color("font_hover_pressed_color", "CheckButton", Color("ffffff"))
 	return theme
 
@@ -320,13 +380,95 @@ func button(text: String, callback: Callable, target: Node = null) -> Button:
 	if content.get_child_count() == 4:
 		result.grab_focus()
 	var lower := text.to_lower()
-	if lower.begins_with("menu principale") or lower == "indietro" or lower == "esci":
-		paint_button(result, Color("4f6670"))
-	elif (target == null and content.get_child_count() == 4) or text in ["Si parte!", "Continua", "Avanti"]:
+	if lower.begins_with("menu principale") or lower.begins_with("torna al menu") or lower == "indietro" or lower == "esci":
+		paint_button(result, Color("4b616b"))
+	elif (target == null and content.get_child_count() == 4) or text in ["Si parte!", "Continua", "Avanti", "Salva e torna"]:
 		paint_button(result, Color("ee8a3c"))
 	return result
 
-func clear_card(title: String, subtitle: String) -> void:
+func paint_christmas_button(target: Button) -> void:
+	var base_red := Color("b42c33")
+	for pair in [["normal", base_red, 6], ["hover", base_red.lightened(0.12), 6], ["pressed", base_red.darkened(0.10), 2], ["hover_pressed", base_red.darkened(0.10), 2]]:
+		var box := button_box(pair[1], pair[2])
+		box.border_color = Color("ffd27a")
+		box.border_width_left = 2
+		box.border_width_right = 2
+		box.border_width_top = 2
+		box.border_width_bottom = pair[2]
+		target.add_theme_stylebox_override(pair[0], box)
+	var deco := Control.new()
+	deco.name = "DecoroNatale"
+	deco.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deco.draw.connect(func():
+		var w := deco.size.x
+		var h := deco.size.y
+		var snow := Color(1.0, 0.98, 0.94, 0.82)
+		var gold := Color(1.0, 0.86, 0.46, 0.92)
+		# Fiocchi di neve leggeri a sinistra e a destra del testo.
+		for flake in [[Vector2(24.0, h * 0.46), 7.5], [Vector2(42.0, h * 0.28), 4.0], [Vector2(w - 26.0, h * 0.50), 7.5], [Vector2(w - 44.0, h * 0.70), 4.0]]:
+			var c: Vector2 = flake[0]
+			var r: float = flake[1]
+			for k in 3:
+				var a := float(k) * PI / 3.0
+				var v := Vector2(cos(a), sin(a)) * r
+				deco.draw_line(c - v, c + v, snow, 1.5, true)
+		# Rametto di agrifoglio (due foglioline verdi + bacche rosse/oro) in basso a sinistra.
+		var leaf_l := PackedVector2Array([Vector2(18, h - 12), Vector2(28, h - 18), Vector2(36, h - 10), Vector2(26, h - 7)])
+		var leaf_r := PackedVector2Array([Vector2(36, h - 10), Vector2(46, h - 17), Vector2(54, h - 9), Vector2(44, h - 7)])
+		deco.draw_colored_polygon(leaf_l, Color("2f8a4e"))
+		deco.draw_colored_polygon(leaf_r, Color("3aa05b"))
+		deco.draw_circle(Vector2(36, h - 11), 2.8, Color("ff5252"))
+		deco.draw_circle(Vector2(32, h - 8), 2.3, Color("ffd27a"))
+		# Stelline dorate a destra.
+		for s_pos in [Vector2(w - 18.0, 14.0), Vector2(w - 36.0, 18.0)]:
+			deco.draw_line(s_pos + Vector2(-4, 0), s_pos + Vector2(4, 0), gold, 1.6, true)
+			deco.draw_line(s_pos + Vector2(0, -4), s_pos + Vector2(0, 4), gold, 1.6, true)
+	)
+	target.add_child(deco)
+
+## Collega esplicitamente i vicini di focus per righe da 1 o 2 controlli (D-pad e stick del controller).
+func wire_focus_grid(rows: Array) -> void:
+	var valid_rows: Array = []
+	for row in rows:
+		var clean: Array[Control] = []
+		for item in row:
+			if item is Control and is_instance_valid(item) and item.focus_mode != Control.FOCUS_NONE:
+				clean.append(item)
+		if not clean.is_empty():
+			valid_rows.append(clean)
+	if valid_rows.is_empty():
+		return
+	var flat: Array[Control] = []
+	for r in valid_rows.size():
+		var row: Array[Control] = valid_rows[r]
+		var prev_row: Array[Control] = valid_rows[(r - 1 + valid_rows.size()) % valid_rows.size()]
+		var next_row: Array[Control] = valid_rows[(r + 1) % valid_rows.size()]
+		for c in row.size():
+			var ctrl: Control = row[c]
+			flat.append(ctrl)
+			var up_target: Control = prev_row[mini(c, prev_row.size() - 1)]
+			var down_target: Control = next_row[mini(c, next_row.size() - 1)]
+			ctrl.focus_neighbor_top = ctrl.get_path_to(up_target)
+			ctrl.focus_neighbor_bottom = ctrl.get_path_to(down_target)
+			if not ctrl is HSlider:
+				if row.size() > 1:
+					var left_target: Control = row[(c - 1 + row.size()) % row.size()]
+					var right_target: Control = row[(c + 1) % row.size()]
+					ctrl.focus_neighbor_left = ctrl.get_path_to(left_target)
+					ctrl.focus_neighbor_right = ctrl.get_path_to(right_target)
+				else:
+					ctrl.focus_neighbor_left = ctrl.get_path_to(ctrl)
+					ctrl.focus_neighbor_right = ctrl.get_path_to(ctrl)
+	for i in flat.size():
+		flat[i].focus_previous = flat[i].get_path_to(flat[(i - 1 + flat.size()) % flat.size()])
+		flat[i].focus_next = flat[i].get_path_to(flat[(i + 1) % flat.size()])
+	default_focus = flat[0]
+	flat[0].grab_focus()
+
+func clear_card(title: String, subtitle: String, eyebrow: String = "UN PICCOLO VIAGGIO, UNA GRANDE AVVENTURA") -> void:
+	submenu = ""
+	default_focus = null
 	if is_instance_valid(wash_targets):
 		wash_targets.get_parent().remove_child(wash_targets)
 		wash_targets.queue_free()
@@ -335,14 +477,15 @@ func clear_card(title: String, subtitle: String) -> void:
 		dialogue_view_toggle.hide()
 	card.show()
 	overlay.material = menu_backdrop
-	set_gameplay_visible(true)
-	content.add_theme_constant_override("separation", 20)
+	# Nasconde i pannelli di guida sotto la sfocatura del menu; tornano quando `overlay` si chiude.
+	set_gameplay_visible(false)
+	content.add_theme_constant_override("separation", 16)
 	# Altezza adattata al contenuto, sempre centrata sullo schermo.
 	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	card.grow_vertical = Control.GROW_DIRECTION_BOTH
 	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	card.offset_left = -450
-	card.offset_right = 450
+	card.offset_left = -490
+	card.offset_right = 490
 	card.offset_top = 0
 	card.offset_bottom = 0
 	card_centered = true
@@ -353,55 +496,137 @@ func clear_card(title: String, subtitle: String) -> void:
 		content.remove_child(child)
 		child.queue_free()
 	overlay.show()
-	label(content, "UN PICCOLO VIAGGIO, UNA GRANDE AVVENTURA", 20, Color("ffd27a"))
-	var heading := label(content, title, 52, Color("fffaf0"))
+	label(content, eyebrow, 19, Color("ffd27a"))
+	var heading := label(content, title, 50, Color("fffaf0"))
 	heading.add_theme_font_override("font", bold)
 	heading.add_theme_constant_override("outline_size", 10)
 	heading.add_theme_color_override("font_outline_color", Color(0.04, 0.12, 0.16, 0.8))
-	var description := label(content, subtitle, 26)
+	var description := label(content, subtitle, 24, Color("e6f2f0"))
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.custom_minimum_size.x = 790
+	description.custom_minimum_size.x = 860
+	var divider := StyleBoxFlat.new()
+	divider.draw_center = false
+	divider.border_color = Color(1.0, 0.84, 0.50, 0.22)
+	divider.border_width_bottom = 2
+	divider.content_margin_bottom = 10
+	description.add_theme_stylebox_override("normal", divider)
+
+func close_submenu() -> bool:
+	if submenu == "":
+		return false
+	if submenu == "settings":
+		if not get_parent().persist():
+			(content.get_child(2) as Label).text = get_parent().save_store.last_error
+			return true
+	elif submenu == "garage":
+		get_parent().close_garage()
+	show_menu()
+	return true
+
+func current_activity_name() -> String:
+	var main: Node = get_parent()
+	if main.selected_christmas:
+		return "Missione 4 · Speciale Natale"
+	if main.selected_wash:
+		return "Missione 3 · L'autolavaggio di Apollo"
+	if main.selected_race != "":
+		return "Missione 2 · Le consegne di Gino"
+	if main.selected_story != "":
+		return "Missione 1 · Missione Scuola"
+	if "free_roam_mode" in mission:
+		return "Guida libera · Esplora Volpiano"
+	if main.selected_park != "":
+		return "Gita · " + str(mission.park_name)
+	return "Circuito di prova"
 
 func show_menu() -> void:
 	var main: Node = get_parent()
 	var resumable: bool = main.resume_ok
-	clear_card("APOLLO", "Un viaggio con nonno e nipotina e tre stelle da raccogliere.\nPronta per una nuova avventura?")
-	content.add_theme_constant_override("separation", 6)
-	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 52)
+	var store: RefCounted = main.save_store
 	if resumable:
-		button("Riprendi", func(): resume_requested.emit())
-		button("Ricomincia", func(): restart_requested.emit())
-	button("Missione 1 - Missione Scuola", func():
+		clear_card("APOLLO  ·  PAUSA", "In corso: %s.\nRiprendi il viaggio quando vuoi o scegli un'altra destinazione." % current_activity_name(), "PAUSA DI GIOCO")
+	else:
+		clear_card("APOLLO", "Scegli un'avventura o esplora liberamente Volpiano insieme al nonno e alla nipotina.")
+	content.add_theme_constant_override("separation", 12)
+	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 52)
+	var focus_rows: Array = []
+	if resumable:
+		var resume_btn := button("Riprendi", func(): resume_requested.emit())
+		paint_button(resume_btn, Color("ee8a3c"))
+		var restart_btn := button("Ricomincia", func(): restart_requested.emit())
+		paint_button(restart_btn, Color("2f8c8f"))
+		focus_rows.append([resume_btn])
+		focus_rows.append([restart_btn])
+	var row_12 := HBoxContainer.new()
+	row_12.add_theme_constant_override("separation", 14)
+	content.add_child(row_12)
+	var m1 := button("Missione 1 - Missione Scuola", func():
 		if main.selected_story == "school":
 			play_requested.emit()
 		else:
 			story_requested.emit("school")
-	)
-	button("Missione 2 - Le consegne di Gino", func(): race_requested.emit("level2_race"))
-	button("Missione 3 - L'autolavaggio di Apollo", func(): wash_requested.emit())
-	button("Missione 4 - Speciale Natale", func(): christmas_requested.emit())
-	button("Guida libera - Esplora Volpiano", func(): free_roam_requested.emit())
+	, row_12)
+	var m2 := button("Missione 2 - Le consegne di Gino", func(): race_requested.emit("level2_race"), row_12)
+	var row_34 := HBoxContainer.new()
+	row_34.add_theme_constant_override("separation", 14)
+	content.add_child(row_34)
+	var m3 := button("Missione 3 - L'autolavaggio di Apollo", func(): wash_requested.emit(), row_34)
+	var m4 := button("Missione 4 - Speciale Natale", func(): christmas_requested.emit(), row_34)
+	for m_btn: Button in [m1, m2, m3, m4]:
+		m_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		m_btn.custom_minimum_size = Vector2(440, 62)
+		m_btn.add_theme_font_size_override("font_size", 23)
+	# Colori coerenti per tutte le missioni ordinarie; tocco festivo per lo Speciale Natale.
+	paint_button(m1, Color("2f8c8f"))
+	paint_button(m2, Color("2f8c8f"))
+	paint_button(m3, Color("2f8c8f"))
+	paint_christmas_button(m4)
+	focus_rows.append([m1, m2])
+	focus_rows.append([m3, m4])
+	if store != null:
+		m1.tooltip_text = "Stelle raccolte: %d / 3" % store.journey_stars.school
+		m2.tooltip_text = "Miglior risultato: %d / 3 stelle" % int(store.gino_results.get("best_stars", 0))
+		m3.tooltip_text = "Completata ★" if "apollo_splendente" in store.achievements else "Raccogli l'occorrente e lava Apollo"
+		m4.tooltip_text = "Completata ★" if "natale" in store.achievements else "Aiuta Babbo Natale a ritrovare i regali"
+	var free_btn := button("Guida libera - Esplora Volpiano", func(): free_roam_requested.emit())
+	free_btn.custom_minimum_size.y = 60
+	paint_button(free_btn, Color("2a6f8f"))
+	focus_rows.append([free_btn])
 	var extras := HBoxContainer.new()
-	extras.add_theme_constant_override("separation", 16)
+	extras.add_theme_constant_override("separation", 14)
 	content.add_child(extras)
 	var album_button := button("Il nostro album", show_collection, extras)
-	album_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button("Impostazioni", func(): show_settings(false))
-	button("Esci", func(): quit_requested.emit())
-	if resumable:
-		(content.get_child(3) as Button).grab_focus()
-	var store: RefCounted = main.save_store
+	var garage_button := button("Apollo da vicino", func(): main.show_garage(0), extras)
+	for extra_btn: Button in [album_button, garage_button]:
+		extra_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		extra_btn.custom_minimum_size = Vector2(440, 58)
+		paint_button(extra_btn, Color("3b6472"))
+	focus_rows.append([album_button, garage_button])
+	var system_row := HBoxContainer.new()
+	system_row.add_theme_constant_override("separation", 14)
+	content.add_child(system_row)
+	var settings_button := button("Impostazioni", func(): show_settings(resumable), system_row)
+	var quit_button := button("Esci", func(): quit_requested.emit(), system_row)
+	for sys_btn: Button in [settings_button, quit_button]:
+		sys_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sys_btn.custom_minimum_size = Vector2(440, 56)
+	paint_button(settings_button, Color("4a5f69"))
+	paint_button(quit_button, Color("4a5f69"))
+	focus_rows.append([settings_button, quit_button])
+	wire_focus_grid(focus_rows)
+	var notices: PackedStringArray = PackedStringArray()
 	if store != null and (store.recovered or not store.last_error.is_empty()):
-		label(content, "Recuperata la copia di sicurezza." if store.last_error.is_empty() else store.last_error, 20, Color("eccb82"))
-	if "apollo_splendente" in store.achievements:
-		label(content, "Adesivo sbloccato: Apollo Splendente", 20, Color("eccb82"))
-	var footer := "Tocca i pulsanti per guidare" if Controls.touch_mode else "Controller: RT o A accelera · LT o B retro · X frena · Y riposiziona · Start pausa"
-	label(content, "© OpenStreetMap contributors · ODbL 1.0" if mission.route_mode else footer, 20, Color("c1dcdb"))
-	# Keep the longer main/pause menu inside the screen, including save notices.
-	for child in content.get_children():
-		if child is Button:
-			child.custom_minimum_size.y = 58
-	album_button.custom_minimum_size.y = 58
+		notices.append("Recuperata la copia di sicurezza." if store.last_error.is_empty() else store.last_error)
+	if store != null and "apollo_splendente" in store.achievements:
+		notices.append("★ Adesivo sbloccato: Apollo Splendente")
+	if not notices.is_empty():
+		var notice_lbl := label(content, "   ·   ".join(notices), 19, Color("eccb82"))
+		notice_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var input_hint := "Tocca i pulsanti per guidare" if Controls.touch_mode else ("Controller: RT/A accelera · LT/B retro · X frena · Y riposiziona · Start pausa" if Controls.gamepad else "Tastiera: WASD/Frecce guida · Spazio frena · R riposiziona · L fari · H clacson · Esc pausa")
+	if mission.route_mode:
+		input_hint += "  ·  © OpenStreetMap contributors (ODbL 1.0)"
+	var footer_lbl := label(content, input_hint, 18, Color("b8d8d6"))
+	footer_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func show_wash_question(wrong: bool = false) -> void:
 	var entry: Dictionary = mission.current_question()
@@ -409,7 +634,7 @@ func show_wash_question(wrong: bool = false) -> void:
 	if wrong:
 		prompt += "\nNon importa, rileggi con calma e riprova!"
 	var children := ["Calimero", "Svelto", "Lindo", "Marsiglia"]
-	clear_card("Indovinello di " + children[mission.stage], "Per ottenere: %s\n%s" % [entry.item, prompt])
+	clear_card("Indovinello di " + children[mission.stage], "Per ottenere: %s\n%s" % [entry.item, prompt], "INDOVINELLO  ·  TAPPA %d DI 4" % (mission.stage + 1))
 	for i in entry.choices.size():
 		var choice: int = i
 		var answer_button := button(str(entry.choices[i]), func(): get_parent().answer_wash(choice))
@@ -485,6 +710,11 @@ func show_wash_targets() -> void:
 		wash_targets.add_child(target)
 
 func _input(event: InputEvent) -> void:
+	if overlay.visible and is_instance_valid(default_focus) and default_focus.is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null:
+		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+			default_focus.grab_focus()
+			get_viewport().set_input_as_handled()
+			return
 	if not is_instance_valid(wash_targets) or not overlay.visible:
 		wash_finger = -1
 		wash_mouse_down = false
@@ -545,26 +775,85 @@ func show_wash_completed() -> void:
 	park_layout()
 	set_gameplay_visible(false)
 
+func album_box(unlocked: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.18, 0.36, 0.39, 0.65) if unlocked else Color(1.0, 1.0, 1.0, 0.05)
+	box.border_color = Color(1.0, 0.84, 0.50, 0.52) if unlocked else Color(1.0, 1.0, 1.0, 0.12)
+	box.set_border_width_all(2 if unlocked else 1)
+	box.set_corner_radius_all(16)
+	box.content_margin_left = 18
+	box.content_margin_right = 18
+	box.content_margin_top = 12
+	box.content_margin_bottom = 12
+	return box
+
 func show_collection() -> void:
 	var store: RefCounted = get_parent().save_store
 	var rewards: Array = get_tree().get_meta("apollo_story_rewards", [])
-	clear_card("Il nostro album", "Le stelle e le medaglie restano con Apollo anche dopo la chiusura.")
-	label(content, "STELLE DEI VIAGGI", 24, Color("eccb82"))
-	label(content, "Scuola: %d / 3" % store.journey_stars.school, 28)
-	var medals := "MEDAGLIE · " + str(1 if "school" in rewards else 0) + " / 1"
-	label(content, medals, 24, Color("eccb82"))
-	label(content, ("★ " if "school" in rewards else "☆ ") + "Compagni di viaggio", 23)
+	var school_stars: int = int(store.journey_stars.school)
+	var gino_stars: int = int(store.gino_results.get("best_stars", 0))
+	var gino_best: float = float(store.gino_results.get("best_time", 0.0))
 	var gained: Array = store.achievements
-	label(content, "TRAGUARDI · %d / %d" % [gained.size(), store.ACHIEVEMENTS.size()], 24, Color("eccb82"))
-	label(content, ("★ " if "wallet" in gained else "☆ ") + "Portafoglio salvato    " + ("★ " if "all_money" in gained else "☆ ") + "Nemmeno un centesimo perso", 23)
-	label(content, ("★ " if "gino_helper" in gained else "☆ ") + "Aiutante di Gino    " + ("★ " if "gino_express" in gained else "☆ ") + "Consegna lampo", 23)
-	label(content, ("\u2605 " if "apollo_splendente" in gained else "\u2606 ") + "Apollo Splendente", 23)
-	label(content, ("\u2605 " if "natale" in gained else "\u2606 ") + "Aiutante di Babbo Natale", 23)
-	button("Menu principale", show_menu)
+	clear_card("Il nostro album", "Stelle, record e traguardi restano con Apollo anche dopo la chiusura.", "COLLEZIONE E RICORDI")
+	submenu = "album"
+	content.add_theme_constant_override("separation", 14)
+	var summary_row := HBoxContainer.new()
+	summary_row.add_theme_constant_override("separation", 14)
+	content.add_child(summary_row)
+	var school_card := PanelContainer.new()
+	school_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	school_card.add_theme_stylebox_override("panel", album_box("school" in rewards or school_stars > 0))
+	summary_row.add_child(school_card)
+	var school_col := VBoxContainer.new()
+	school_col.add_theme_constant_override("separation", 4)
+	school_card.add_child(school_col)
+	label(school_col, "MISSIONE 1 · SCUOLA", 18, Color("eccb82"))
+	label(school_col, "★".repeat(school_stars) + "☆".repeat(3 - school_stars) + "   %d / 3 stelle" % school_stars, 24, GOLD if school_stars > 0 else Color("c1dcdb"))
+	label(school_col, ("★ Medaglia: Compagni di viaggio" if "school" in rewards else "☆ Medaglia: Compagni di viaggio"), 20, Color("fff5df") if "school" in rewards else Color("9ab5b8"))
+	var gino_card := PanelContainer.new()
+	gino_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gino_card.add_theme_stylebox_override("panel", album_box(gino_stars > 0))
+	summary_row.add_child(gino_card)
+	var gino_col := VBoxContainer.new()
+	gino_col.add_theme_constant_override("separation", 4)
+	gino_card.add_child(gino_col)
+	label(gino_col, "MISSIONE 2 · CONSEGNE DI GINO", 18, Color("eccb82"))
+	label(gino_col, "★".repeat(gino_stars) + "☆".repeat(3 - gino_stars) + "   %d / 3 stelle" % gino_stars, 24, GOLD if gino_stars > 0 else Color("c1dcdb"))
+	label(gino_col, ("Miglior tempo: %s s" % decimal(gino_best)) if gino_best > 0.0 else "Completa tutte le consegne per il record", 20, Color("fff5df") if gino_best > 0.0 else Color("9ab5b8"))
+	label(content, "TRAGUARDI SBLOCCATI  ·  %d / %d" % [gained.size(), store.ACHIEVEMENTS.size()], 21, Color("eccb82"))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 10)
+	content.add_child(grid)
+	var items := [
+		["wallet", "Portafoglio salvato", "Missione 1 · almeno 60%"],
+		["all_money", "Nemmeno un centesimo perso", "Missione 1 · tutto il denaro"],
+		["gino_helper", "Aiutante di Gino", "Missione 2 · 5 consegne su 5"],
+		["gino_express", "Consegna lampo", "Missione 2 · 3 stelle nel tempo"],
+		["apollo_splendente", "Adesivo Apollo Splendente", "Missione 3 · furgone pulito"],
+		["natale", "Aiutante di Babbo Natale", "Missione 4 · regali ritrovati"],
+	]
+	for entry in items:
+		var unlocked: bool = entry[0] in gained
+		var tile := PanelContainer.new()
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.add_theme_stylebox_override("panel", album_box(unlocked))
+		grid.add_child(tile)
+		var box_col := VBoxContainer.new()
+		box_col.add_theme_constant_override("separation", 2)
+		tile.add_child(box_col)
+		label(box_col, ("★  " if unlocked else "☆  ") + str(entry[1]), 22, GOLD if unlocked else Color("b4c9cb"))
+		label(box_col, str(entry[2]), 17, Color("d8ecea") if unlocked else Color("88a3a7"))
+	var back_btn := button("Torna al menu", show_menu)
+	default_focus = back_btn
+	back_btn.grab_focus()
 
 func show_story_dialogue() -> void:
 	var storyteller: Node = get_parent().dialogue
 	clear_card("Speciale Natale" if get_parent().selected_christmas else ("L'autolavaggio di Apollo" if get_parent().selected_wash else ("Le consegne di Gino" if get_parent().selected_race != "" else "Missione Scuola")), storyteller.current_text)
+	# Nelle cutscene la battuta non ha il filetto divisorio dei menu.
+	(content.get_child(2) as Label).remove_theme_stylebox_override("normal")
 	# Una riga di comandi evita che i pulsanti occupino metà dell'illustrazione.
 	(content.get_child(1) as Label).hide()
 	var actions := HBoxContainer.new()
@@ -635,7 +924,7 @@ func show_story_completed() -> void:
 	var main: Node = get_parent()
 	var new_rewards: Array = main.story_new_rewards
 	var best_stars: int = main.save_store.journey_stars.school
-	clear_card("MISSIONE COMPIUTA!", "Grazie Apollo! Anche oggi siamo arrivati a scuola!")
+	clear_card("MISSIONE COMPIUTA!", "Grazie Apollo! Anche oggi siamo arrivati a scuola!", "MISSIONE 1 COMPLETATA")
 	label(content, "Stelle del viaggio: %d / 3  ·  Record: %d / 3" % [mission.collected_stars, best_stars], 28, Color("eccb82"))
 	label(content, "Soldi ritrovati: € %s su %s" % [mission.euro(mission.money_cents), mission.euro(mission.money_total_cents)], 26, Color("ffd27a"))
 	label(content, "Casse sfondate: %d / %d" % [mission.smashed_crates, mission.crates.size()], 22, Color("c1dcdb"))
@@ -654,7 +943,8 @@ func show_pause() -> void:
 func show_parks() -> void:
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map/parks.json"))
 	var count: int = get_parent().park_rewards().size()
-	clear_card("Le gite di Apollo", "Scegli una gita con viaggio rapido.\nParcheggia e cerca la stella fra i giochi!\nStelle trovate: %d / %d · raccolta salvata" % [count, catalog.parks.size()])
+	clear_card("Le gite di Apollo", "Scegli una gita con viaggio rapido.\nParcheggia e cerca la stella fra i giochi!\nStelle trovate: %d / %d · raccolta salvata" % [count, catalog.parks.size()], "ESPLORAZIONE DEI PARCHI")
+	submenu = "parks"
 	for park: Dictionary in catalog.parks:
 		var id: String = park.id
 		var found: bool = id in get_parent().park_rewards()
@@ -738,7 +1028,7 @@ func park_layout() -> void:
 func show_delivery_result(stars: int, delivered: int, total: int, seconds: float = 0.0, par: float = 0.0, gained: Array = [], record: float = -1.0) -> void:
 	var talk: String = get_parent().dialogue.current_text
 	var heading := "TUTTO CONSEGNATO!" if delivered >= total else "CONSEGNE FATTE: %d SU %d" % [delivered, total]
-	clear_card(heading, talk if talk != "" else "Grazie dell'aiuto! Gino è contentissimo.")
+	clear_card(heading, talk if talk != "" else "Grazie dell'aiuto! Gino è contentissimo.", "MISSIONE 2 COMPLETATA")
 	label(content, "★".repeat(stars) + "☆".repeat(3 - stars), 54, GOLD)
 	var results: Dictionary = get_parent().save_store.gino_results
 	var best: float = float(results.best_time) if record < 0.0 else record
@@ -761,7 +1051,7 @@ static func decimal(value: float) -> String:
 func show_christmas_completed() -> void:
 	var main: Node = get_parent()
 	var badge := "Hai ottenuto il traguardo: Aiutante di Babbo Natale!" if main.christmas_badge_new else "Il traguardo Aiutante di Babbo Natale è già nel vostro album."
-	clear_card("BUON NATALE, APOLLO!", "Avete ritrovato i regali e la polvere di stelle: Babbo Natale può ripartire per le sue consegne!\nE per Apollo ci sono quattro gomme nuove con il fiocco.\n" + badge)
+	clear_card("BUON NATALE, APOLLO!", "Avete ritrovato i regali e la polvere di stelle: Babbo Natale può ripartire per le sue consegne!\nE per Apollo ci sono quattro gomme nuove con il fiocco.\n" + badge, "MISSIONE 4 COMPLETATA")
 	button("Un altro giro di Natale!", func(): restart_requested.emit())
 	button("Menu principale", func(): menu_requested.emit())
 	show_save_warning()
@@ -771,7 +1061,7 @@ func show_christmas_completed() -> void:
 		set_gameplay_visible(false)
 
 func show_completed() -> void:
-	clear_card("ESPLORAZIONE COMPLETATA!" if mission.route_mode else "GIRO COMPLETATO!", "Bravo pilota! Apollo è pronto per la prossima avventura.\nHai superato tutte le tappe e parcheggiato con cura.")
+	clear_card("ESPLORAZIONE COMPLETATA!" if mission.route_mode else "GIRO COMPLETATO!", "Bravo pilota! Apollo è pronto per la prossima avventura.\nHai superato tutte le tappe e parcheggiato con cura.", "TRAGUARDO RAGGIUNTO")
 	button("Un altro giro!", func(): restart_requested.emit())
 	button("Menu principale", func(): menu_requested.emit())
 
@@ -861,17 +1151,23 @@ func _toggle_dialogue_view() -> void:
 		dialogue_view_toggle.grab_focus()
 
 func show_settings(from_pause: bool = false) -> void:
-	clear_card("Viaggiamo a modo tuo", "Regola audio e guida. I cambiamenti si applicano subito.")
+	clear_card("Viaggiamo a modo tuo", "Regola audio, visuale e stile di guida. I cambiamenti si applicano subito.", "IMPOSTAZIONI DI GIOCO")
+	submenu = "settings"
+	content.add_theme_constant_override("separation", 12)
 	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 42)
 	var settings: Dictionary = get_parent().save_store.settings
 	setting_slider("Musica", "music", 0, 1, 0.05)
 	setting_slider("Effetti e motore", "effects", 0, 1, 0.05)
 	setting_slider("Reattività camera", "camera", 1, 6, 0.5)
-	for pair in [["gentle", "Guida tranquilla · massimo 36 km/h"], ["reduced_motion", "Movimenti ridotti · camera e giochi"], ["shadows", "Ombre del sole"], ["hq_graphics", "Grafica avanzata · luci morbide e riflessi"]]:
+	var toggles := [["gentle", "Guida tranquilla · massimo 36 km/h"], ["reduced_motion", "Movimenti ridotti · camera e giochi"], ["shadows", "Ombre del sole"]]
+	# Sui dispositivi mobili il profilo grafico è unico e leggero: l'interruttore non avrebbe effetto.
+	if not Quality.mobile():
+		toggles.append(["hq_graphics", "Grafica avanzata · luci morbide e riflessi"])
+	for pair in toggles:
 		var key: String = pair[0]
 		var toggle := CheckButton.new()
 		toggle.text = pair[1]
-		toggle.custom_minimum_size.y = 44
+		toggle.custom_minimum_size.y = 46
 		toggle.button_pressed = settings[key]
 		content.add_child(toggle)
 		toggle.toggled.connect(func(value: bool):
@@ -879,18 +1175,21 @@ func show_settings(from_pause: bool = false) -> void:
 			get_parent().apply_settings()
 		)
 	var assist_button := Button.new()
-	assist_button.custom_minimum_size.y = 48
+	assist_button.custom_minimum_size.y = 52
+	paint_button(assist_button, Color("355c6c"))
 	var assist_names := ["Più aiuto", "Normale", "Sfida"]
 	var refresh_assist := func():
-		assist_button.text = "Aiuto con Gino: " + assist_names[roundi(float(settings.race_assist) * 2.0)] + "  (clicca per cambiare)"
+		assist_button.text = "‹   Aiuto con Gino: " + assist_names[roundi(float(settings.race_assist) * 2.0)] + "   ›"
 	refresh_assist.call()
 	assist_button.pressed.connect(func():
+		if is_instance_valid(get_parent().audio):
+			get_parent().audio.click()
 		settings.race_assist = float((roundi(float(settings.race_assist) * 2.0) + 1) % 3) / 2.0
 		refresh_assist.call()
 		get_parent().apply_settings()
 	)
 	content.add_child(assist_button)
-	button("Salva e torna", func():
+	var save_btn := button("Salva e torna", func():
 		if get_parent().persist():
 			if from_pause:
 				show_pause()
@@ -899,25 +1198,34 @@ func show_settings(from_pause: bool = false) -> void:
 		else:
 			(content.get_child(2) as Label).text = get_parent().save_store.last_error
 	)
-	(content.get_child(3).get_child(1) as HSlider).grab_focus()
+	var settings_rows: Array = []
+	for i in range(3, 6):
+		settings_rows.append([content.get_child(i).get_child(1)])
+	for i in range(6, 10):
+		settings_rows.append([content.get_child(i)])
+	settings_rows.append([assist_button])
+	settings_rows.append([save_btn])
+	wire_focus_grid(settings_rows)
 
 func setting_slider(title: String, key: String, minimum: float, maximum: float, increment: float) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	content.add_child(row)
-	var caption := label(row, title, 24)
-	caption.custom_minimum_size.x = 260
+	var caption := label(row, title, 23)
+	caption.custom_minimum_size.x = 250
 	var slider := HSlider.new()
 	slider.min_value = minimum
 	slider.max_value = maximum
 	slider.step = increment
 	slider.value = get_parent().save_store.settings[key]
-	slider.custom_minimum_size = Vector2(320, 44)
+	slider.custom_minimum_size = Vector2(340, 42)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.tooltip_text = title + " · usa anche le frecce o il controller"
 	row.add_child(slider)
-	var readout := label(row, "", 24, Color("eccb82"))
-	readout.custom_minimum_size.x = 80
+	var readout := label(row, "", 23, GOLD)
+	readout.custom_minimum_size.x = 84
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var display := func(value: float): readout.text = str(snappedf(value, 0.1)) if key == "camera" else "%d%%" % roundi(value * 100)
 	display.call(slider.value)
 	slider.value_changed.connect(func(value: float):
@@ -926,16 +1234,37 @@ func setting_slider(title: String, key: String, minimum: float, maximum: float, 
 		display.call(value)
 	)
 
-func show_garage() -> void:
-	clear_card("Il nostro Apollo", "FIAT Ducato · 2010 · X250\n2.2 MultiJet · 100 PS / 74 kW\nMotore 4HV · Euro 4\n\nPasso medio · tetto alto · L2H2\nLunghezza 5,41 m · passo 3,45 m")
-	button("Vista anteriore", func(): get_parent().show_garage(0))
-	button("Fianco e porta scorrevole", func(): get_parent().show_garage(1))
-	button("Vista posteriore", func(): get_parent().show_garage(2))
-	button("Menu principale", func(): menu_requested.emit())
+func show_garage(view_index: int = 0) -> void:
+	clear_card("Il nostro Apollo", "FIAT Ducato · 2010 · X250 L2H2\n2.2 MultiJet · 100 PS / 74 kW · 4HV Euro 4\nLunghezza 5,41 m · Passo 3,45 m · H 2,52 m", "LA VETRINA DI APOLLO")
+	submenu = "garage"
+	content.add_theme_constant_override("separation", 12)
+	var views := ["Vista anteriore", "Fianco e porta scorrevole", "Vista posteriore"]
+	var garage_rows: Array = []
+	var active_btn: Button = null
+	for i in views.size():
+		var idx := i
+		var view_btn := button(views[i], func(): get_parent().show_garage(idx))
+		paint_button(view_btn, Color("ee8a3c") if i == view_index else Color("2f8c8f"))
+		garage_rows.append([view_btn])
+		if i == view_index:
+			active_btn = view_btn
+	label(content, "Modello 3D con materiali realistici", 19, Color("eccb82"))
+	label(content, "Base: 2014 Fiat Ducato / razor24 (CC BY 4.0) · Adattamento APOLLO: X250 L2H2", 16, Color("b8ccd0"))
+	var license_btn := button("Autore e licenza del modello", func(): OS.shell_open("https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01"))
+	license_btn.custom_minimum_size.y = 50
+	license_btn.add_theme_font_size_override("font_size", 21)
+	paint_button(license_btn, Color("385965"))
+	garage_rows.append([license_btn])
+	var back_btn := button("Torna al menu", func():
+		get_parent().close_garage()
+		show_menu()
+	)
+	garage_rows.append([back_btn])
+	wire_focus_grid(garage_rows)
+	if active_btn != null:
+		default_focus = active_btn
+		active_btn.grab_focus()
 	park_layout()
-	label(content, "Modello 3D con materiali realistici", 20, Color("eccb82"))
-	label(content, "Base: 2014 Fiat Ducato / razor24 / CC BY 4.0\nAdattamento APOLLO: X250 L2H2", 15, Color("c0c8d0"))
-	button("Autore e licenza del modello", func(): OS.shell_open("https://sketchfab.com/3d-models/8a651ad182414bb0a8b6c6d8d5bd7c01"))
 	set_gameplay_visible(false)
 
 func set_gameplay_visible(value: bool) -> void:

@@ -41,8 +41,13 @@ void fragment() {
 	// Grana dell'intonaco a frattazzo.
 	float plaster = apollo_fbm(wall_uv * 1.15);
 	float trowel = apollo_noise(wall_uv * vec2(3.4, 2.7) + 21.0);
+#ifdef APOLLO_LIGHT
+	// Versione leggera (OpenGL mobile): senza grana fine né rilievo, invisibili a risoluzione ridotta.
+	c *= 0.93 + plaster * 0.10 + (trowel - 0.5) * 0.09 * fade;
+#else
 	float stucco = apollo_noise(wall_uv * 14.0);
 	c *= 0.93 + plaster * 0.10 + (trowel - 0.5) * 0.09 * fade + (stucco - 0.5) * 0.07 * close_fade;
+#endif
 
 	float cell_hash = apollo_hash(cell);
 	c *= 1.0 + (cell_hash - 0.5) * 0.14 * masonry * fade;
@@ -81,6 +86,11 @@ void fragment() {
 		c = mix(c, brick_col, chip);
 	}
 
+#ifdef APOLLO_LIGHT
+	// Solo l'effetto dei corsi di mattoni e delle lacune sul rilievo.
+	float gy = (smoothstep(0.0, 0.06, f.y) - smoothstep(0.94, 1.0, f.y)) * 0.18 * masonry * fade - chip * 0.25;
+	vec3 bumped = normalize(world_nrm + vec3(0.0, gy, 0.0));
+#else
 	float gx = (apollo_noise(wall_uv * 14.0 + vec2(0.05, 0.0)) - apollo_noise(wall_uv * 14.0 - vec2(0.05, 0.0))) * 0.12 * close_fade;
 	float gy = (apollo_noise(wall_uv * 14.0 + vec2(0.0, 0.05)) - apollo_noise(wall_uv * 14.0 - vec2(0.0, 0.05))) * 0.12 * close_fade;
 	// Rilievo del frattazzo, più ampio del grano fine.
@@ -89,6 +99,7 @@ void fragment() {
 	gy -= chip * 0.25;
 	vec3 tangent_h = normalize(vec3(-world_nrm.z, 0.0, world_nrm.x));
 	vec3 bumped = normalize(world_nrm + tangent_h * gx + vec3(0.0, gy, 0.0));
+#endif
 	NORMAL = normalize((VIEW_MATRIX * vec4(bumped, 0.0)).xyz);
 
 	ALBEDO = c * 0.97;

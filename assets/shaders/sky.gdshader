@@ -29,11 +29,22 @@ void sky() {
 	col = mix(col, ground_color, smoothstep(0.0, -0.12, y));
 	// Nord = -Z nella proiezione locale; ovest = -X.
 	float azimuth = atan(dir.x, -dir.z);
-	float alps_mask = smoothstep(-2.3, -1.6, azimuth) * (1.0 - smoothstep(0.35, 0.9, azimuth));
-	float alps = (0.02 + pow(ridge_profile(azimuth, 4.0, 3.0), 1.8) * 0.21) * alps_mask * mountain_scale;
-	float hills_mask = smoothstep(1.3, 2.0, abs(azimuth));
-	float hills = (0.006 + ridge_profile(azimuth, 2.0, 11.0) * 0.03) * hills_mask;
-	float far_ridge = 0.004 + ridge_profile(azimuth, 6.0, 23.0) * 0.012;
+	// Le creste (profili solo dell'azimut) restano sotto 0,24 sopra l'orizzonte: più in alto non servono.
+#ifdef APOLLO_LIGHT
+	bool low = y < 0.24;
+#else
+	bool low = true;
+#endif
+	float alps = 0.0;
+	float hills = 0.0;
+	float far_ridge = 0.0;
+	if (low) {
+		float alps_mask = smoothstep(-2.3, -1.6, azimuth) * (1.0 - smoothstep(0.35, 0.9, azimuth));
+		alps = (0.02 + pow(ridge_profile(azimuth, 4.0, 3.0), 1.8) * 0.21) * alps_mask * mountain_scale;
+		float hills_mask = smoothstep(1.3, 2.0, abs(azimuth));
+		hills = (0.006 + ridge_profile(azimuth, 2.0, 11.0) * 0.03) * hills_mask;
+		far_ridge = 0.004 + ridge_profile(azimuth, 6.0, 23.0) * 0.012;
+	}
 	if (y > -0.02) {
 		float clouds_mask = smoothstep(0.02, 0.12, y);
 		vec2 plane = dir.xz / (y + 0.18);
@@ -55,25 +66,28 @@ void sky() {
 		float cirrus = smoothstep(0.55, 0.9, apollo_fbm(cirrus_plane * 0.9 + vec2(31.0, 5.0))) * smoothstep(0.08, 0.35, y) * 0.28;
 		col = mix(col, vec3(1.0), cirrus);
 		col = mix(col, cloud_col, cloud * 0.95);
-		if (y < far_ridge) {
-			col = mix(col, mix(mountain_color, horizon_color, 0.55), 0.8);
-		}
-		// Quota neve fissa, appena ondulata: imbiancate solo le cime più alte.
-		float snowline = (0.07 + (apollo_fbm(vec2(azimuth * 9.0, 1.0)) - 0.5) * 0.014) * mountain_scale;
-		if (y < alps) {
-			float snow = smoothstep(snowline, snowline + 0.003, y);
-			vec3 rock = mix(mountain_color, horizon_color, 0.5 - 0.25 * smoothstep(0.0, alps, y));
-			col = mix(rock, mix(snow_color, horizon_color, 0.18), snow);
-		}
-		// Seconda catena più vicina e più scura, per dare profondità.
-		float near_range = (0.008 + pow(ridge_profile(azimuth, 2.6, 9.0), 2.3) * 0.11) * alps_mask * mountain_scale;
-		if (y < near_range) {
-			float snow = smoothstep(snowline + 0.004, snowline + 0.007, y);
-			vec3 rock = mix(mountain_color * 0.82, horizon_color, 0.32 - 0.2 * smoothstep(0.0, near_range, y));
-			col = mix(rock, mix(snow_color, horizon_color, 0.08), snow);
-		}
-		if (y < hills) {
-			col = mix(hill_color, horizon_color, 0.35);
+		if (low) {
+			if (y < far_ridge) {
+				col = mix(col, mix(mountain_color, horizon_color, 0.55), 0.8);
+			}
+			// Quota neve fissa, appena ondulata: imbiancate solo le cime più alte.
+			float snowline = (0.07 + (apollo_fbm(vec2(azimuth * 9.0, 1.0)) - 0.5) * 0.014) * mountain_scale;
+			if (y < alps) {
+				float snow = smoothstep(snowline, snowline + 0.003, y);
+				vec3 rock = mix(mountain_color, horizon_color, 0.5 - 0.25 * smoothstep(0.0, alps, y));
+				col = mix(rock, mix(snow_color, horizon_color, 0.18), snow);
+			}
+			// Seconda catena più vicina e più scura, per dare profondità.
+			float alps_mask = smoothstep(-2.3, -1.6, azimuth) * (1.0 - smoothstep(0.35, 0.9, azimuth));
+			float near_range = (0.008 + pow(ridge_profile(azimuth, 2.6, 9.0), 2.3) * 0.11) * alps_mask * mountain_scale;
+			if (y < near_range) {
+				float snow = smoothstep(snowline + 0.004, snowline + 0.007, y);
+				vec3 rock = mix(mountain_color * 0.82, horizon_color, 0.32 - 0.2 * smoothstep(0.0, near_range, y));
+				col = mix(rock, mix(snow_color, horizon_color, 0.08), snow);
+			}
+			if (y < hills) {
+				col = mix(hill_color, horizon_color, 0.35);
+			}
 		}
 	}
 	if (LIGHT0_ENABLED) {

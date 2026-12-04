@@ -98,12 +98,14 @@ func run() -> void:
 	camera.look_at(lawn + Vector3(0, 0.1, 0))
 	await shot("erba-" + suffix)
 	# Chioma ampia vicina ad Apollo, vista dal lato della strada.
-	var crowns := main.world.get_node("ArrediCittadini/Town_blob_foliage") as MultiMeshInstance3D
 	var big_crowns: Array[Vector3] = []
-	for i in crowns.multimesh.instance_count:
-		var t: Transform3D = crowns.multimesh.get_instance_transform(i)
-		if t.basis.get_scale().x >= 3.0 and t.origin.distance_to(main.vehicle.position) > 12.0:
-			big_crowns.append(t.origin)
+	for crowns in main.world.get_node("ArrediCittadini").get_children():
+		if not (crowns is MultiMeshInstance3D and crowns.name.begins_with("Town_blob_foliage")):
+			continue
+		for i in crowns.multimesh.instance_count:
+			var t: Transform3D = crowns.multimesh.get_instance_transform(i)
+			if t.basis.get_scale().x >= 3.0 and t.origin.distance_to(main.vehicle.position) > 12.0:
+				big_crowns.append(t.origin)
 	big_crowns.sort_custom(func(x: Vector3, y: Vector3) -> bool: return x.distance_squared_to(main.vehicle.position) < y.distance_squared_to(main.vehicle.position))
 	var tree_pos: Vector3 = big_crowns[mini(2, big_crowns.size() - 1)]
 	var away: Vector3 = main.vehicle.position - tree_pos

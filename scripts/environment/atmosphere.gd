@@ -1,6 +1,9 @@
 extends RefCounted
 ## Luce del mattino condivisa: cielo procedurale con Alpi, sole morbido da est e post-processing.
 ## SSAO, SSIL e ombre morbide richiedono Forward+; con il ripiego OpenGL vengono ignorati.
+const Quality = preload("res://scripts/utilities/quality.gd")
+const SHADOW_DISTANCE := 150.0
+const MOBILE_SHADOW_DISTANCE := 60.0
 
 static func create(parent: Node, realistic: bool = false) -> Dictionary:
 	var world_environment := WorldEnvironment.new()
@@ -84,17 +87,28 @@ static func create(parent: Node, realistic: bool = false) -> Dictionary:
 	sun.shadow_normal_bias = 0.65
 	sun.shadow_blur = 1.2
 	sun.directional_shadow_blend_splits = true
-	sun.directional_shadow_max_distance = 150.0
+	sun.directional_shadow_max_distance = SHADOW_DISTANCE
 	parent.add_child(sun)
 	return {"environment": env, "sun": sun}
 
+## Sui dispositivi mobili esiste un solo profilo leggero, indipendente da `high`: un'unica cascata d'ombra
+## vicina alla camera e niente glow. Ogni cascata in più ridisegna la scena una volta, e il glow obbliga
+## a un buffer HDR a schermo intero con più passaggi di sfocatura.
 static func apply_quality(env: Environment, sun: DirectionalLight3D, high: bool, shadows: bool) -> void:
 	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	var mobile := Quality.mobile()
 	if env != null:
 		env.ssao_enabled = high and forward_plus
 		env.ssil_enabled = high and forward_plus
-		env.glow_enabled = true
+		env.glow_enabled = not mobile
 	if sun != null:
 		sun.shadow_enabled = shadows
-		sun.light_angular_distance = 1.1 if high else 0.0
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if high else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.light_angular_distance = 1.1 if high and not mobile else 0.0
+		if mobile:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			sun.directional_shadow_max_distance = MOBILE_SHADOW_DISTANCE
+			sun.directional_shadow_blend_splits = false
+		else:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if high else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			sun.directional_shadow_max_distance = SHADOW_DISTANCE
+			sun.directional_shadow_blend_splits = true

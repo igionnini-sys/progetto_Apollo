@@ -7,6 +7,8 @@ const Materials = preload("res://scripts/utilities/materials.gd")
 const Realistic = preload("res://scripts/vehicles/realistic_ducato.gd")
 const X250Front = preload("res://scripts/vehicles/ducato_x250_front.gd")
 const X250Rear = preload("res://scripts/vehicles/ducato_x250_rear.gd")
+const Quality = preload("res://scripts/utilities/quality.gd")
+const MeshMerge = preload("res://scripts/utilities/mesh_merge.gd")
 var headlight_material := StandardMaterial3D.new()
 var reflector_material := StandardMaterial3D.new()
 var exhaust: CPUParticles3D
@@ -51,6 +53,25 @@ func _ready() -> void:
 	interior()
 	finish_materials()
 	exhaust_puffs()
+	if Quality.mobile():
+		merge_for_mobile()
+
+## Circa 470 parti: sul mobile ognuna è una chiamata di disegno, anche nel passaggio d'ombra. Le parti fisse si
+## fondono per materiale; ruote, volante e occupanti si muovono come blocchi unici e si fondono al loro interno.
+func merge_for_mobile() -> void:
+	var started := Time.get_ticks_msec()
+	var moving: Array = [steering_wheel]
+	moving.append_array(wheels)
+	moving.append_array(front_pivots)
+	moving.append_array(passengers)
+	var fused := MeshMerge.merge_static(self, moving)
+	var blocks: Array = [steering_wheel]
+	blocks.append_array(wheels)
+	blocks.append_array(passengers)
+	var removed := 0
+	for block: Node3D in blocks:
+		removed += MeshMerge.merge_static(block)
+	print("Apollo: %d parti fuse in %d ms" % [removed + fused, Time.get_ticks_msec() - started])
 
 func front() -> void:
 	X250Front.build(self)

@@ -33,10 +33,17 @@ void fragment() {
 	c *= 1.0 + (aggregate - 0.5) * 0.18 * grain_fade + pebble * 0.07 * close_detail;
 
 	// Polvere e sabbia chiara accumulate a chiazze; olio dei motori più scuro e lucido.
-	float dust = smoothstep(0.6, 0.85, apollo_fbm(p * 0.35 + vec2(2.0, 8.0)));
-	c = mix(c, c * vec3(1.12, 1.10, 1.05) + 0.015, dust * 0.28 * mid_detail);
-	float oil = smoothstep(0.74, 0.86, apollo_fbm(p * 0.8 + vec2(40.0, 3.0))) * smoothstep(0.45, 0.7, apollo_noise(p * 0.11));
-	c = mix(c, c * vec3(0.56, 0.54, 0.52), oil * 0.65 * mid_detail);
+	// Uscite anticipate esatte: dove la maschera è nulla il risultato non cambia.
+	if (mid_detail > 0.0) {
+		float dust = smoothstep(0.6, 0.85, apollo_fbm(p * 0.35 + vec2(2.0, 8.0)));
+		c = mix(c, c * vec3(1.12, 1.10, 1.05) + 0.015, dust * 0.28 * mid_detail);
+	}
+	float oil = 0.0;
+	float oil_zone = smoothstep(0.45, 0.7, apollo_noise(p * 0.11));
+	if (oil_zone > 0.0) {
+		oil = smoothstep(0.74, 0.86, apollo_fbm(p * 0.8 + vec2(40.0, 3.0))) * oil_zone;
+		c = mix(c, c * vec3(0.56, 0.54, 0.52), oil * 0.65 * mid_detail);
+	}
 
 	float crazing = 0.0;
 	float sealed = 0.0;
@@ -50,7 +57,12 @@ void fragment() {
 		}
 		// Sigillatura a bitume: nastro scuro largo ~1,5 cm. Il campo di rumore viene diviso per il suo gradiente
 		// misurato nel mondo, così lo spessore resta costante e non diventa una chiazza dove il campo è piatto.
+#ifdef APOLLO_LIGHT
+		// Versione leggera: il nastro (1,5 cm) si distingue solo da vicino.
+		if (mid_detail > 0.01 && dist < 40.0) {
+#else
 		if (mid_detail > 0.01) {
+#endif
 			vec2 q = p * 0.55 + 8.0;
 			float run = apollo_fbm(q);
 			float e = 0.02;
@@ -65,9 +77,15 @@ void fragment() {
 	c = mix(c, c * 0.30, crazing * 0.85);
 	c = mix(c, c * vec3(0.40, 0.40, 0.41), sealed * 0.8);
 
-	float gx = apollo_noise(p * 14.0 + vec2(0.06, 0.0)) - apollo_noise(p * 14.0 - vec2(0.06, 0.0));
-	float gz = apollo_noise(p * 14.0 + vec2(0.0, 0.06)) - apollo_noise(p * 14.0 - vec2(0.0, 0.06));
-	vec3 world_n = normalize(vec3(gx * 0.18 * close_detail, 1.0, gz * 0.18 * close_detail));
+	// Il rilievo fine (nella versione leggera si salta) perturba la normale; senza, resta verso l'alto come sempre.
+	vec3 world_n = vec3(0.0, 1.0, 0.0);
+#ifndef APOLLO_LIGHT
+	if (close_detail > 0.0) {
+		float gx = apollo_noise(p * 14.0 + vec2(0.06, 0.0)) - apollo_noise(p * 14.0 - vec2(0.06, 0.0));
+		float gz = apollo_noise(p * 14.0 + vec2(0.0, 0.06)) - apollo_noise(p * 14.0 - vec2(0.0, 0.06));
+		world_n = normalize(vec3(gx * 0.18 * close_detail, 1.0, gz * 0.18 * close_detail));
+	}
+#endif
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
 
 	ALBEDO = c;

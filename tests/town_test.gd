@@ -110,7 +110,7 @@ func run() -> void:
 			frontage = candidate
 	var tuft_nodes: Array[MultiMeshInstance3D] = []
 	for child in world.get_node("ArrediCittadini").get_children():
-		if child is MultiMeshInstance3D and (child.name.begins_with("Town_tuft_") or child.name == "Town_cone_foliage"):
+		if child is MultiMeshInstance3D and (child.name.begins_with("Town_tuft_") or child.name.begins_with("Town_cone_foliage")):
 			tuft_nodes.append(child)
 	check(not tuft_nodes.is_empty(), "Ciuffi d'erba presenti in blocchi spaziali")
 	for tufts_node in tuft_nodes:

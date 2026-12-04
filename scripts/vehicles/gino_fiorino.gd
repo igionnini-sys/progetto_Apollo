@@ -6,6 +6,8 @@ extends Node3D
 const G = preload("res://scripts/utilities/geometry.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
 const VehicleMesh = preload("res://scripts/vehicles/vehicle_mesh.gd")
+const Quality = preload("res://scripts/utilities/quality.gd")
+const MeshMerge = preload("res://scripts/utilities/mesh_merge.gd")
 const WHEEL_RADIUS := 0.31
 const AXLES := [-1.17, 1.13]
 const BODY_HALF := 0.76
@@ -53,6 +55,28 @@ func _ready() -> void:
 			wheel_arch(side, axle)
 			wheel(Vector3(side * WHEEL_X, WHEEL_RADIUS, axle), side)
 	fruit_crates()
+	if Quality.mobile():
+		merge_for_mobile()
+
+## Circa 440 parti: sul mobile ognuna è una chiamata di disegno. Le parti fisse si fondono per materiale;
+## ruote e cassette ruotano, saltano o si nascondono come blocchi unici e si fondono al loro interno.
+## L'autista gira solo la testa, che resta un blocco a parte.
+func merge_for_mobile() -> void:
+	var started := Time.get_ticks_msec()
+	var moving: Array = [driver]
+	moving.append_array(wheels)
+	moving.append_array(roof_crates)
+	var removed := MeshMerge.merge_static(self, moving)
+	var blocks: Array = []
+	blocks.append_array(wheels)
+	blocks.append_array(roof_crates)
+	for block: Node3D in blocks:
+		removed += MeshMerge.merge_static(block)
+	var head: Node3D = driver.get("head_pivot")
+	removed += MeshMerge.merge_static(driver, [head] if head != null else [])
+	if head != null:
+		removed += MeshMerge.merge_static(head)
+	print("Gino: %d parti fuse in %d ms" % [removed, Time.get_ticks_msec() - started])
 
 func make_materials() -> void:
 	# Stessa famiglia di materiali di Apollo: vernice con strato trasparente, plastiche granulose, gomma con battistrada.

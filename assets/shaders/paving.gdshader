@@ -30,7 +30,11 @@ void fragment() {
 	float mid_fade = 1.0 - smoothstep(30.0, 110.0, dist);
 	float h1 = apollo_hash(cell);
 	float h2 = apollo_hash(cell + vec2(19.3, 7.1));
-	float grain = (apollo_noise(world_pos.xz * 18.0) - 0.5) * 0.09 * fade;
+	// Uscite anticipate esatte: grana e muschio contano solo entro il raggio di dettaglio e, per il muschio, nelle fughe.
+	float grain = 0.0;
+	if (fade > 0.0) {
+		grain = (apollo_noise(world_pos.xz * 18.0) - 0.5) * 0.09 * fade;
+	}
 
 	// Ogni lastra ha il proprio tono e un po' di usura ai bordi.
 	vec3 stone_tint = base_color * (0.86 + h1 * 0.20);
@@ -47,8 +51,10 @@ void fragment() {
 
 	vec3 mortar_color = base_color * 0.50;
 	// Erbe e muschio nelle fughe, a zone; tracce di gomma masticata e macchie sulle lastre.
-	float moss = smoothstep(0.62, 0.84, apollo_fbm(world_pos.xz * 0.9 + 21.0));
-	mortar_color = mix(mortar_color, vec3(0.16, 0.22, 0.09), moss * 0.7);
+	if (joint > 0.0 && fade > 0.0) {
+		float moss = smoothstep(0.62, 0.84, apollo_fbm(world_pos.xz * 0.9 + 21.0));
+		mortar_color = mix(mortar_color, vec3(0.16, 0.22, 0.09), moss * 0.7);
+	}
 	float gum = step(0.992, apollo_hash(floor(world_pos.xz * 5.0) + 7.7)) * (1.0 - smoothstep(0.2, 0.35, length(fract(world_pos.xz * 5.0) - 0.5)));
 	vec3 c = mix(stone_tint * (1.0 + grain), mortar_color, joint * 0.74 * fade);
 	c = mix(c, c * 0.32, gum * fade * 0.8);

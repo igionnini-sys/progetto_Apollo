@@ -3,6 +3,7 @@ extends SceneTree
 ## shader caricabili, usura stradale sopra l'asfalto e senza collisioni, segnaletica consumata,
 ## ciuffi d'erba in blocchi con distanza di visibilità, tronchi con corteccia e antenne sui tetti.
 ## L'aspetto si controlla con `tests/realism_capture.gd`, che richiede il renderer reale.
+const Batch = preload("res://scripts/environment/town_batch.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -87,14 +88,28 @@ func run() -> void:
 	for node in tuft_nodes:
 		all_limited = all_limited and node.visibility_range_end > 50.0 and node.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	check(all_limited, "Ogni blocco di ciuffi ha distanza di visibilità e nessuna ombra")
-	check(world.get_node("ArrediCittadini").get_child_count() - tuft_nodes.size() < 80, "Forme raggruppate ancora contenute (%d, esclusi i blocchi di ciuffi)" % (world.get_node("ArrediCittadini").get_child_count() - tuft_nodes.size()))
+	# Le forme grandi sono divise in blocchi spaziali (`_c<x>_<z>`): si contano le forme, non i blocchi.
+	var shapes := {}
+	for child in world.get_node("ArrediCittadini").get_children():
+		if not child.name.begins_with("Town_tuft_foliage"):
+			shapes[Batch.group_name(child.name)] = true
+	check(shapes.size() < 80, "Forme raggruppate ancora contenute (%d, esclusi i blocchi di ciuffi)" % shapes.size())
+	var chunked := 0
+	for child in world.get_node("ArrediCittadini").get_children():
+		if child.name.begins_with("Town_blob_foliage") or child.name.begins_with("Town_box_plain"):
+			chunked += 1
+	check(chunked >= 2, "Le forme più numerose sono divise in blocchi spaziali (%d blocchi di chiome e pareti)" % chunked)
 
 	# Alberi e tetti.
 	var trunks := world.get_node("ArrediCittadini/Town_trunk_bark") as MultiMeshInstance3D
 	var bark := trunks.material_override as ShaderMaterial
 	check(bark != null and bark.shader.resource_path.ends_with("bark.gdshader"), "Tronchi con corteccia")
 	check(int(world.town.stats.get("antennas", 0)) > 0, "Antenne e parabole sui tetti vicino al percorso (%d)" % int(world.town.stats.get("antennas", 0)))
-	var foliage := (world.get_node("ArrediCittadini/Town_blob_foliage") as MultiMeshInstance3D).material_override as ShaderMaterial
+	var crown_node: MultiMeshInstance3D
+	for child in world.get_node("ArrediCittadini").get_children():
+		if child is MultiMeshInstance3D and child.name.begins_with("Town_blob_foliage"):
+			crown_node = child
+	var foliage := crown_node.material_override as ShaderMaterial
 	check(foliage != null and foliage.shader.resource_path.ends_with("foliage.gdshader"), "Chiome con ammassi di foglie")
 
 	main.queue_free()

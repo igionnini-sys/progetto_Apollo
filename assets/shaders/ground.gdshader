@@ -51,24 +51,37 @@ void fragment() {
 	float mid = apollo_fbm(p * 0.31 + 5.3);
 	c *= 0.84 + mid * 0.32;
 	c = mix(c, grass_dry, smoothstep(0.6, 0.8, apollo_fbm(p * 0.02 + 17.0)) * 0.45);
-	// Ciuffi più chiari e rade zolle gialle seccate dal sole.
-	float sun_burn = smoothstep(0.66, 0.84, apollo_fbm(p * 0.7 + 23.0));
-	c = mix(c, grass_dry * 0.92, sun_burn * 0.5 * detail);
+	// Ciuffi più chiari e rade zolle gialle seccate dal sole. Oltre il raggio di dettaglio il risultato non cambia,
+	// quindi i calcoli si saltano (uscite anticipate esatte).
+	if (detail > 0.0) {
+		float sun_burn = smoothstep(0.66, 0.84, apollo_fbm(p * 0.7 + 23.0));
+		c = mix(c, grass_dry * 0.92, sun_burn * 0.5 * detail);
+	}
 
-	// Terra battuta: macchie rade dove si cammina.
-	float soil = smoothstep(0.70, 0.82, apollo_fbm(p * 0.85 + 31.0)) * smoothstep(0.42, 0.66, apollo_noise(p * 0.07 + 3.0));
-	vec3 soil_color = apollo_to_linear(vec3(0.43, 0.35, 0.26));
-	c = mix(c, soil_color * (0.85 + apollo_noise(p * 9.0) * 0.3), soil * 0.7 * detail);
+	// Terra battuta: macchie rade dove si cammina (conta anche per la ruvidità, a qualsiasi distanza).
+	float soil = 0.0;
+	float soil_zone = smoothstep(0.42, 0.66, apollo_noise(p * 0.07 + 3.0));
+	if (soil_zone > 0.0) {
+		soil = smoothstep(0.70, 0.82, apollo_fbm(p * 0.85 + 31.0)) * soil_zone;
+		if (detail > 0.0) {
+			vec3 soil_color = apollo_to_linear(vec3(0.43, 0.35, 0.26));
+			c = mix(c, soil_color * (0.85 + apollo_noise(p * 9.0) * 0.3), soil * 0.7 * detail);
+		}
+	}
 
 	// Fili d'erba: due serie di striature incrociate e una grana più fitta.
-	float blade_a = apollo_noise(vec2(p.x * 38.0 + p.y * 9.0, p.y * 5.5));
-	float blade_b = apollo_noise(vec2(p.y * 33.0 - p.x * 7.0, p.x * 4.8) + 9.0);
-	float tips = apollo_noise(p * 82.0);
-	float blades = blade_a * 0.5 + blade_b * 0.5;
-	c *= mix(1.0, 0.82 + blades * 0.34 + (tips - 0.5) * 0.16, detail);
+	if (detail > 0.0) {
+		float blade_a = apollo_noise(vec2(p.x * 38.0 + p.y * 9.0, p.y * 5.5));
+		float blade_b = apollo_noise(vec2(p.y * 33.0 - p.x * 7.0, p.x * 4.8) + 9.0);
+		float tips = apollo_noise(p * 82.0);
+		float blades = blade_a * 0.5 + blade_b * 0.5;
+		c *= mix(1.0, 0.82 + blades * 0.34 + (tips - 0.5) * 0.16, detail);
+	}
 	// Trifoglio e fogliame minuto più chiaro, a macchie.
-	float clover = smoothstep(0.62, 0.8, apollo_noise(p * 5.0 + 3.0)) * smoothstep(0.45, 0.7, apollo_noise(p * 0.5));
-	c = mix(c, c * vec3(1.06, 1.14, 0.88), clover * 0.5 * fine_fade);
+	if (fine_fade > 0.0) {
+		float clover = smoothstep(0.62, 0.8, apollo_noise(p * 5.0 + 3.0)) * smoothstep(0.45, 0.7, apollo_noise(p * 0.5));
+		c = mix(c, c * vec3(1.06, 1.14, 0.88), clover * 0.5 * fine_fade);
+	}
 
 	if (fields) {
 		c = mix(c, field_color(p), smoothstep(150.0, 260.0, length(p - CAMERA_POSITION_WORLD.xz)));
@@ -84,12 +97,17 @@ void fragment() {
 	vec3 petal = h > 0.99 ? vec3(0.95, 0.55, 0.65) : (h > 0.98 ? vec3(1.0, 0.85, 0.30) : vec3(0.98, 0.97, 0.92));
 	c = mix(c, petal, flower);
 
-	// Micro-rilievo: il suolo non è un piano liscio.
-	float e = 0.07;
-	float gx = apollo_noise(p * 11.0 + vec2(e, 0.0)) - apollo_noise(p * 11.0 - vec2(e, 0.0));
-	float gz = apollo_noise(p * 11.0 + vec2(0.0, e)) - apollo_noise(p * 11.0 - vec2(0.0, e));
-	vec3 world_n = normalize(normalize(world_nrm) + vec3(gx, 0.0, gz) * 0.22 * fine_fade);
+#ifndef APOLLO_LIGHT
+	// Micro-rilievo: il suolo non è un piano liscio (nella versione leggera si salta: a risoluzione ridotta non si legge).
+	vec3 world_n = normalize(world_nrm);
+	if (fine_fade > 0.0) {
+		float e = 0.07;
+		float gx = apollo_noise(p * 11.0 + vec2(e, 0.0)) - apollo_noise(p * 11.0 - vec2(e, 0.0));
+		float gz = apollo_noise(p * 11.0 + vec2(0.0, e)) - apollo_noise(p * 11.0 - vec2(0.0, e));
+		world_n = normalize(world_n + vec3(gx, 0.0, gz) * 0.22 * fine_fade);
+	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
+#endif
 
 	ALBEDO = c;
 	ROUGHNESS = 0.93 - soil * 0.08;

@@ -1,5 +1,13 @@
 # Registro modifiche
 
+## 4 dicembre 2026 — Revisione e restyling dei menu
+
+- **Sfondo e scheda dei menu**: nascosti automaticamente i pannelli HUD di guida (`0 km/h`, tappe, dialoghi, `Pausa`) dietro i menu sfocati e ripristinati alla chiusura dell'overlay; affinati velatura calda dello shader `menu_backdrop.gdshader`, ombreggiatura, margini e filetto divisorio dorato sotto le intestazioni.
+- **Menu principale e Pausa**: missioni organizzate in griglia 2×2 allineata al pixel, `Guida libera` in evidenza, righe dedicate per `Il nostro album` / `Apollo da vicino` (vetrina 3D del Ducato nuovamente raggiungibile) e `Impostazioni` / `Esci`. Stato di **Pausa** distinto con titolo e attività in corso; suggerimenti comandi dinamici (tastiera, controller o touch).
+- **Navigazione nei sottomenu**: `Esc` (`pause`) e `B` del controller (`ui_cancel`) chiudono `Album`, `Impostazioni` (salvando) e `Apollo da vicino` tornando al menu senza perdere la partita in pausa (`resume_ok`). `resume_game()` chiude sempre eventuale vetrina aperta.
+- **Il nostro album**: riepilogo in schede affiancate per *Missione 1* (stelle e medaglia) e *Missione 2* (stelle e miglior tempo con Gino) più griglia a 2 colonne per i 6 traguardi.
+- **Impostazioni, Vetrina, Intro e Caricamento**: manopole circolari dorate sugli slider e valori allineati a destra; interruttori `CheckButton` illuminati quando attivi; selettore `‹ Aiuto con Gino ›` distinto da `Salva e torna` in arancio primario; vista attiva evidenziata in `Apollo da vicino`; restyling coordinato per `LoadingScreen` e per il pulsante `Salta intro ›`.
+
 ## 3 dicembre 2026 — Guida libera: colonna sonora dedicata
 
 - La guida libera (**Esplora Volpiano**) usa `assets/audio/songs/FreeRoaming Theme.mp3` (2:57,92, stereo 48 kHz) come sottofondo, al posto del brano della Missione 1 che prima ereditava. Costante `Audio.FREE_ROAM_MUSIC_PATH`, scelta in `main.gd` come per le missioni. Ciclo continuo, dissolvenza e cursore **Impostazioni > Musica** invariati; menu e pausa restano sul tema di avvio, e la guida libera non ha epilogo.
