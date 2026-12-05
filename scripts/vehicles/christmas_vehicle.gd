@@ -2,6 +2,7 @@ extends Node3D
 ## Ghirlanda posteriore di Apollo durante lo speciale di Natale.
 const G = preload("res://scripts/utilities/geometry.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
+const Batch = preload("res://scripts/environment/christmas_batch.gd")
 
 const GREEN := Color("244c3c")
 const RED := Color("a82432")
@@ -27,38 +28,31 @@ func _rear_wreath() -> void:
 	base.material_override = G.material(GREEN)
 	base.rotation.x = PI / 2.0
 	wreath.add_child(base)
-	var sprig := SphereMesh.new()
-	sprig.radius = 0.055
-	sprig.height = 0.11
-	sprig.radial_segments = 8
-	sprig.rings = 4
+	var batch := Batch.new()
 	var foliage := MultiMesh.new()
 	foliage.transform_format = MultiMesh.TRANSFORM_3D
 	foliage.use_colors = true
-	foliage.mesh = sprig
-	foliage.instance_count = 64
-	for i in 64:
-		var angle := TAU * float(i) / 32.0
-		var row := i / 32
-		var radius := 0.235 + (0.025 if row == 0 else -0.025)
-		var p := Vector3(sin(angle) * radius, cos(angle) * radius, 0.025 + 0.008 * (i % 3))
-		var basis := Basis(Vector3.FORWARD, -angle + (0.38 if row == 0 else -0.38)).scaled(Vector3(0.55, 1.55, 0.65))
+	foliage.mesh = batch.shape("spruce")
+	foliage.instance_count = 54
+	for i in foliage.instance_count:
+		var angle := TAU * float(i) / 27.0
+		var radius := 0.237 if i < 27 else 0.259
+		var radial := Vector3(sin(angle), cos(angle), 0.0)
+		var p := radial * radius + Vector3.BACK * (0.044 + 0.009 * (i % 3))
+		var tangent := radial.cross(Vector3.BACK) + radial * (0.11 if i < 27 else -0.25)
+		var basis := Basis.looking_at(-tangent, Vector3.BACK).scaled_local(Vector3(0.12, 0.17, 0.14))
 		foliage.set_instance_transform(i, Transform3D(basis, p))
-		foliage.set_instance_color(i, [Color("315e43"), Color("3e7050"), Color("284f3b")][i % 3])
+		foliage.set_instance_color(i, [Color("396a4b"), Color("53805a"), Color("315740")][i % 3])
 	var branches := MultiMeshInstance3D.new()
 	branches.multimesh = foliage
-	branches.material_override = Materials.instanced("foliage_simple")
+	branches.material_override = Materials.instanced("wreath")
 	wreath.add_child(branches)
 	# Bacche e piccoli punti dorati, distribuiti sul verde.
 	for i in 10:
 		var angle := TAU * (float(i) + 0.3) / 10.0
 		var berry := G.sphere(wreath, Vector3(sin(angle) * 0.242, cos(angle) * 0.242, 0.068), 0.026, RED if i % 2 == 0 else GOLD)
 		berry.material_override = Materials.paint(RED if i % 2 == 0 else GOLD, 0.27)
-	# Fiocco di stoffa sul bordo inferiore, con due code.
-	for side in [-1.0, 1.0]:
-		var tail := G.box(wreath, Vector3(side * 0.055, -0.300, 0.075), Vector3(0.065, 0.16, 0.018), RED)
-		tail.rotation.z = side * 0.23
-		var loop := G.sphere(wreath, Vector3(side * 0.075, -0.225, 0.09), 0.085, RED)
-		loop.scale = Vector3(1.0, 0.55, 0.32)
-		loop.rotation.z = side * 0.30
-	G.sphere(wreath, Vector3(0, -0.225, 0.115), 0.038, Color("c63d42"))
+	var knot := Vector3(0, -0.207, 0.088)
+	batch.add("bow", knot, Vector3.ONE * 0.39, RED, 0.0, "satin")
+	batch.add("sphere", knot, Vector3(0.063, 0.065, 0.072), RED, 0.0, "satin")
+	batch.flush(wreath)

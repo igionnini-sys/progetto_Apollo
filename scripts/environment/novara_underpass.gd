@@ -282,6 +282,7 @@ func add(world: Node3D, bounds: AABB) -> void:
 	var walls := SurfaceTool.new()
 	for builder in [road, paint, walls]:
 		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	road.set_uv2(Vector2(50, 50))
 	paint.set_color(Color.WHITE)
 	var floor_faces := PackedVector3Array()
 	var wall_faces := PackedVector3Array()
@@ -302,7 +303,8 @@ func add(world: Node3D, bounds: AABB) -> void:
 			continue
 		var ya: float = ROAD_Y - a.depth
 		var yb: float = ROAD_Y - b.depth
-		quad(road, edge(a, -half, ya), edge(b, -half, yb), edge(b, half, yb), edge(a, half, ya), Vector3.UP)
+		quad(road, edge(a, -half, ya), edge(b, -half, yb), edge(b, half, yb), edge(a, half, ya), Vector3.UP,
+			[Vector2(a.s, -1), Vector2(b.s, -1), Vector2(b.s, 1), Vector2(a.s, 1)])
 		# Mezzeria continua e linee di bordo, come nelle foto.
 		for lateral in [0.0, -2.95, 2.95]:
 			quad(paint, edge(a, lateral - 0.06, ya + PAINT_LIFT), edge(b, lateral - 0.06, yb + PAINT_LIFT),
@@ -361,6 +363,9 @@ func add(world: Node3D, bounds: AABB) -> void:
 					var n3 := Vector3(a.normal.x, 0, a.normal.y)
 					town.cylinder(pos + n3 * 0.5 + Vector3.UP * (top + 3.0), 0.12, 6.0, Color("8c918c"), "metal")
 					town.box(pos + Vector3.UP * (top + 6.0), Vector3(0.06, 0.06, 1.0), Color("8c918c"), yaw, "metal")
+					var head := pos - n3 * 0.41 + Vector3.UP * (top + 5.98)
+					town.sphere(head, Vector3(0.29, 0.12, 0.32), Color("6b716b"), "metal")
+					town.lamp_lens(head - Vector3.UP * 0.05, Vector3(0.22, 0.055, 0.24))
 			else:
 				# Lato opposto: scarpata secca sul prato e steccato della ferrovia sul coronamento.
 				var n3 := Vector3(a.normal.x, 0, a.normal.y)
@@ -389,8 +394,8 @@ func add(world: Node3D, bounds: AABB) -> void:
 				var v := center + Vector3(cos(TAU * (k + 1) / 12.0), 0, sin(TAU * (k + 1) / 12.0)) * half
 				Meshes.triangle(road, center, u, v, Vector3.UP)
 	cross_markings(paint)
-	mesh_node(world, road, "AsfaltoSottopasso", Materials.shader("asphalt.gdshader", {"base_color": Color("5f6569"), "wear": 0.85}), false)
-	mesh_node(world, paint, "SegnaleticaSottopasso", Materials.road_paint(Color("f1eee2")), false)
+	mesh_node(world, road, "AsfaltoSottopasso", Materials.snow_cover(Materials.SNOW_ROAD) if world.christmas_mode else Materials.shader("asphalt.gdshader", {"base_color": Color("5f6569"), "wear": 0.85}), false)
+	mesh_node(world, paint, "SegnaleticaSottopasso", Materials.road_paint(Color("f1eee2"), world.christmas_mode), false)
 	mesh_node(world, walls, "MuriSottopassoMesh", Materials.shader("building.gdshader", {"height_from_uv": true, "brick_chips": 0.0}), true)
 	if not floor_faces.is_empty():
 		collision_body(world, "FondoSottopasso", floor_faces, 1)

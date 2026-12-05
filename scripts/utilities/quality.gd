@@ -3,6 +3,10 @@ extends RefCounted
 ## Sul desktop il profilo mobile si prova con `--rendering-method gl_compatibility -- --mobile-profile`.
 const TARGET_SHORT_SIDE := 900.0
 const MAX_FPS := 60
+## Antialiasing del profilo mobile. Sulle GPU a tile (Mali, Adreno) i campioni MSAA restano nella memoria del chip
+## e si risolvono una volta sola: costa poco e a 900p toglie la scalettatura dei bordi. Anche in `project.godot`
+## (`msaa_3d.mobile`), così vale dal primo fotogramma.
+const MOBILE_MSAA := Viewport.MSAA_2X
 ## Valori dell'impostazione salvata `resolution` (lato corto del 3D in pixel): 0 = automatica (sul desktop piena
 ## risoluzione, sui dispositivi mobili 900 px), NATIVE = sempre piena risoluzione, altro = quel numero di pixel.
 const AUTO := 0
@@ -101,3 +105,5 @@ static func apply(viewport: Viewport, settings: Dictionary = {}) -> void:
 	if mobile():
 		# Con schermi a 120 Hz un limite a 60 dà tempi di frame più regolari e meno calore.
 		Engine.max_fps = MAX_FPS
+		if viewport.msaa_3d != MOBILE_MSAA:
+			viewport.msaa_3d = MOBILE_MSAA

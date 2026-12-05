@@ -29,11 +29,18 @@ func run() -> void:
 	for outline: PackedVector2Array in world.town.footprints:
 		if world.race_blocks(outline):
 			road_issues.append(["impronta sulla carreggiata", outline])
-	# Ogni edificio valido resta presente; su Via Trieste si ritaglia prima la carreggiata.
-	var building_index := 0
+	# Gli edifici spostati per le prove conservano forma e ingombro. Gli altri
+	# possono essere ritagliati ai bordi delle strade, come nelle altre modalit?.
+	var first_building := 0 if world.home == null else 2
+	var built: Array = world.town.footprints.slice(first_building, first_building + int(world.town_stats.buildings))
+	for actual: PackedVector2Array in built:
+		if world.road_obstructed(actual):
+			road_issues.append(["impronta sulla rete carrabile", actual[0]])
 	var moved_count := 0
 	var max_move := 0.0
 	for building: Dictionary in world.data.buildings:
+		if int(building.id) in world.FIXED_LANDMARK_IDS:
+			continue
 		var original := PackedVector2Array()
 		var inside := true
 		for xy: Array in building.outline:
@@ -44,27 +51,31 @@ func run() -> void:
 		original.remove_at(original.size() - 1)
 		if Geometry2D.triangulate_polygon(original).is_empty():
 			continue
-		# Via Trieste may clip an overlapping corner before wash relocation.
 		for expected: PackedVector2Array in world.clear_trieste_outline(original):
-			if building_index >= world.town.footprints.size():
-				road_issues.append(["edificio mancante", building.id])
+			if not world.race_blocks(expected):
 				continue
-			var actual: PackedVector2Array = world.town.footprints[building_index]
-			building_index += 1
-			if actual.size() != expected.size():
-				road_issues.append(["impronta modificata", building.id])
-				continue
-			var offset: Vector2 = actual[0] - expected[0]
-			if offset.length() > 0.01:
-				moved_count += 1
-				max_move = maxf(max_move, offset.length())
-			for i in expected.size():
-				if (actual[i] - expected[i]).distance_to(offset) > 0.001:
-					road_issues.append(["impronta deformata", building.id])
+			var moved := false
+			for actual: PackedVector2Array in built:
+				if actual.size() != expected.size():
+					continue
+				var offset: Vector2 = actual[0] - expected[0]
+				if offset.length() <= 0.01 or offset.length() > 40.01:
+					continue
+				var matches := true
+				for i in expected.size():
+					if (actual[i] - expected[i]).distance_to(offset) > 0.001:
+						matches = false
+						break
+				if matches:
+					moved = true
+					moved_count += 1
+					max_move = maxf(max_move, offset.length())
 					break
+			if not moved:
+				road_issues.append(["edificio del percorso non ricollocato", building.id])
 	if moved_count == 0:
 		road_issues.append(["nessun edificio riposizionato"])
-	print("BUILDINGS ", building_index, " MOVED ", moved_count, " MAX MOVE ", max_move)
+	print("BUILDINGS ", built.size(), " MOVED ", moved_count, " MAX MOVE ", max_move)
 	print("ROAD CLEARANCE ISSUES ", road_issues.size())
 	for issue in road_issues.slice(0, 10): print("ROAD BLOCK ", issue)
 	var track: RefCounted = main.mission.track

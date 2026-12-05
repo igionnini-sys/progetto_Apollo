@@ -9,6 +9,114 @@
   "note": "Edited with the built-in image_gen tool from the user's supplied family photographs and the existing cutscene illustrations. Native generated PNGs; no upscaling. Family/home are stylized likenesses; local profiles do not automatically change these images. Source photographs are not bundled.",
   "images": [
     {
+      "file": "level2-03-carico-elettricista.png",
+      "date": "2026-12-05",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: precise-object-edit. Image 1 is the target game cutscene. Image 2 is the reference for Apollo the electrician's white work van interior. Modify ONLY the cargo interior visible through the white van's open sliding side door in image 1. Replace the stacked produce boxes and fruit at the BACK of the white van with an organized electrician's workshop: a realistically proportioned folded aluminium ladder, neatly coiled electrical cables on reels and shelves, a toolbox and visible electrician's scissors and hand tools, as in reference image 2. Crucially, KEEP the single wooden crate of green apples that the grandfather is actively holding and loading at the threshold; his hands, the crate and its apples remain clearly visible in exactly the same position. Preserve both van exteriors and their correct doors, grandfather, granddaughter, Gino carrying his apple crate, the red Fiorino and the fruit crates inside it, all identities, poses, proportions, lighting, composition and background. Keep the warm cinematic 3D animated family film style. Landscape 16:9, no added text, UI, borders, inset or watermark.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "assets/cutscenes/level2-03-carico-famiglia.png (edit target)",
+        "assets/cutscenes/level2-03-attrezzi.png (electrician van interior reference)"
+      ],
+      "edit_note": "Apollo contains electrician equipment while the grandfather loads a crate of green apples."
+    },
+    {
+      "file": "level2-01-saluto-famiglia.png",
+      "date": "2026-12-05",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: illustration-story / composition edit. Image 1 is the opening cutscene target, image 2 is a continuity reference for both vehicles and the three characters, image 3 is a close identity reference for the grandfather and his granddaughter. Recompose image 1 to INCLUDE Apollo, grandfather and granddaughter as well as Gino, his red Fiorino, and many crates of fruit. A warm greeting on a sunny Italian street. Show Gino (dark wavy hair, red shirt, beige apron) standing beside the many wooden fruit crates and his small red Fiat Fiorino, smiling and waving at the grandfather and granddaughter. The grandfather (bald, short grey moustache and goatee, dark olive shirt) and the school-age granddaughter (light chestnut bob, grey cardigan, school shirt and tie, light blue shorts, purple backpack) are standing on the ground together beside their parked white high-roof Fiat Ducato X250 Apollo, smiling and greeting Gino. Both vans clearly visible and separate, Apollo larger than Fiorino. All three people full body and appropriately scaled to one another and to vehicles; the girl is child height, all feet are on street, no one is floating, no giant people or people intersecting vehicles. Give the vehicles coherent automotive anatomy: intact bodies, doors properly attached and closed, headlights on the front corners, four wheels correctly aligned and on ground, solid red side cargo panel, rear cargo access only at the rear. No open doors, no side cargo opening on Fiorino, no distorted grilles. A single seamless wide landscape 16:9 composition; arrange subjects in middle and upper image, keep lower portion quieter for a dialogue overlay. Preserve the same warm cinematic 3D animated family film look and sunlit Italian town setting. No additional people, no text, captions, UI, borders, inset or watermark.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "assets/cutscenes/level2-01-gino-cassette.png (edit target)",
+        "assets/cutscenes/level2-03-carico-famiglia.png (continuity reference)",
+        "assets/cutscenes/level2-03-attrezzi.png (family identity reference)"
+      ],
+      "edit_note": "Gino greets the grandfather and granddaughter beside both parked vans and fruit crates."
+    },
+    {
+      "file": "level2-03-carico-famiglia.png",
+      "date": "2026-12-05",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Image 1 is the target cutscene, image 2 is the identity and clothing reference for Ludovica, the grandfather's school-age granddaughter. Add the SAME granddaughter to image 1, standing on the ground next to her grandfather at Apollo's open side cargo door, smiling and watching him load a crate of green apples. She has the same light chestnut jaw-length bob, light grey cardigan over a white school shirt, navy tie, light blue shorts and purple backpack as image 2. She must be child-sized and naturally proportioned to her grandfather and the large van, clearly distinct, on her own two feet; keep both her face and the grandfather's apple-loading action visible. Preserve the rest of image 1 as closely as possible: grandpa's identity, Gino carrying the other crate towards the open REAR of the red Fiorino, both vehicles' geometry and relative positions, Apollo's open SLIDING SIDE cargo door behind its closed front passenger door, headlights on the front body, Fiorino's solid closed side and its doors hinged at the rear, fruit crates, pavement, setting, composition, warm sunny lighting and 3D animated family film look. No extra characters, no changed vehicle anatomy, no text, captions, UI or watermark. One 16:9 image.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "assets/cutscenes/level2-03-carico-insieme.png (edit target)",
+        "assets/cutscenes/level2-03-attrezzi.png (granddaughter reference)"
+      ],
+      "edit_note": "Added the granddaughter beside the grandfather while retaining both vans and loading actions."
+    },
+    {
+      "file": "level2-03-carico-insieme.png",
+      "date": "2026-12-05",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: illustration-story / composition replacement. Create one new full-screen landscape APOLLO game cutscene in the same warm cinematic 3D family animation style as the reference images. Image 1 is the current scene and identity reference for Gino and red Fiorino; image 2 is the identity reference for the white Apollo Fiat Ducato and the grandfather; image 3 is a vehicle-design reference. Show BOTH parked vans and BOTH men simultaneously, spatially separate on a sunny Italian town street, believable scale. LEFT: Apollo, a large white Fiat Ducato X250 high-roof panel van, viewed from the passenger side, with its SIDE CARGO SLIDING DOOR open behind the CLOSED front passenger door. The side sliding panel is attached to rails and slid back along the outside of the cargo body; the cargo opening is BEHIND the passenger seat, clearly distinguishable from the front passenger door. The front headlight and front wheel arch are on the FRONT body, well ahead of the front passenger door, not on any door. In front of that opening the grandfather, bald with short grey moustache and goatee, dark olive shirt, naturally standing on the street, uses both hands to place a wooden crate of green apples into Apollo's cargo floor. RIGHT: Gino in red shirt and beige apron walks on the ground towards the open REAR of his smaller parked red Fiorino, carrying another wooden crate of green apples in both hands; open rear doors hinged at the BACK of the van, solid closed side panel with no opening. Vans must be separate, no overlaps of people and vehicle parts, no detached or floating doors, all wheels attached and grounded, correct uninterrupted chassis, accurate headlights and rear lights. Each person has two normal arms and legs, anatomically plausible hands. Both actions, doors and fruit crates clearly visible with adequate separation. Realistic coherent perspective and proportions, one shared consistent sunlight. Avoid extra people, lettering, UI, watermarks or collage. Compose at 16:9 with quiet lower portion for dialogue.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "assets/cutscenes/level2-03-carico-gino.png (previous scene)",
+        "assets/cutscenes/level2-02-sfida.png (Apollo and grandfather reference)",
+        "assets/cutscenes/level2-01-gino-cassette.png (Fiorino reference)"
+      ],
+      "edit_note": "Both parked vans: grandfather loads apples through Apollo sliding cargo door and Gino carries apples towards the Fiorino rear."
+    },
+    {
+      "file": "level2-03-carico-gino.png",
+      "date": "2026-12-05",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: illustration-story / composition replacement. Create a replacement for image 1, an APOLLO game cutscene. Images 2 and 3 are visual references for Gino, his red Fiat Fiorino and the game's sunny animated film style. Completely recompose the scene as requested: show Gino walking on the street towards the REAR of his parked red Fiorino, carrying ONE wooden crate of GREEN APPLES with both hands, ready to load it. Show his full body outside the van with feet clearly on the ground, separated from the vehicle, a short step away, not intersecting any doors. The Fiorino is seen from BEHIND in a clear rear three-quarter view: the cargo opening is on the rear face, at the end of the vehicle between its rear lamps, and the rear door or doors are realistically hinged to that rear frame and open for loading; the side cargo panel is solid closed red metal, with no side opening. Show realistic small van proportions and four wheels in plausible positions. Gino retains his friendly face, dark wavy hair, red shirt and beige apron from image 3. Warm sunny small-town Italian street with buildings and trees in the same polished cinematic 3D family animation style. Focus the composition on Gino and Fiorino; omit Apollo, the grandfather and the granddaughter entirely so no malformed white vehicle distracts. Leave the lower area calm for a dialogue overlay, keep the crate and loading action visible above it. Landscape 16:9, one single seamless image. No text, captions, UI, borders, inset or watermark.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "build/verifica/level2-03-mele-verdi-prova.png (intermediate edit)",
+        "assets/cutscenes/level2-02-sfida.png (Fiorino reference)",
+        "assets/cutscenes/level2-01-gino-cassette.png (Gino reference)"
+      ],
+      "edit_note": "Recomposed the scene with Gino carrying green apples towards the open rear of his parked Fiorino."
+    },
+    {
+      "file": "level2-05-mela-fiorino.png",
+      "date": "2026-12-05",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: precise-object-edit. Image 1 is the target illustration for an existing game cutscene, image 2 is a vehicle-design reference only. Edit ONLY the small red Fiorino van in the background on the right of image 1. Preserve the exact same camera, position, size, lighting and partial occlusion by Gino. Replace its erroneous open side cargo opening and fruit crates with a solid, continuous, closed red cargo side panel as in image 2. All doors are closed. There must be no opening or crates visible on the vehicle side. Fix the front: the visible front corner adjacent to the amber indicator must contain a proper rectangular clear glass headlamp, not a FIAT wordmark; place any badge only on the central grille if visible, otherwise omit it. Maintain physically plausible vehicle anatomy, wheel placement and perspective. Preserve everything else in image 1 exactly: the grandfather, Ludovica, Gino, their faces, expressions, hands, apple slices, clothing and poses, the white Apollo van, fruit crates on the left, the buildings, composition, colors, lighting, and the unobstructed lower area for dialogue. One seamless finished landscape 16:9 image, no extra text, captions, UI, borders, inset or watermark.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "assets/cutscenes/level2-05-mela.png (edit target)",
+        "assets/cutscenes/level2-01-gino-cassette.png (Fiorino reference)"
+      ],
+      "edit_note": "Closed Fiorino cargo side and restored visible front headlamp."
+    },
+    {
+      "file": "level2-01-gino-cassette.png",
+      "date": "2026-12-05",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: illustration-story / precise-object-edit. Create a replacement for image 1, the opening full-screen cutscene of the APOLLO family game. Image 1 is the edit target and visual identity/style reference; image 2 is a continuity reference for Gino and his red Fiorino. Transform the composition: Gino stands on the street beside MANY wooden crates filled with colorful fruit, with his small red Fiat Fiorino parked next to him. Gino is the only person visible, with the same friendly face, dark wavy hair, red shirt and beige apron as image 1; he smiles and waves toward Apollo and his friends OFF SCREEN. No Ludovica, no grandfather, no Apollo in this image. Show the complete Fiorino clearly in a coherent three-quarter view, correct natural real-world size relative to Gino and crates, wheels on the ground, body continuous. All vehicle doors are closed and attached, no open panels, no side cargo opening; rear cargo doors, if visible, are located on the rear face. Keep the warm sunny Italian town street and rich cinematic 3D animated family film look of the reference. Frame Gino, fruit and the vehicle clearly in the central area above the bottom dialogue overlay, with quieter paving near bottom. One seamless landscape 16:9 image, no text, captions, logos, watermark, collage or UI.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "assets/cutscenes/level2-01-gino.png (edit target and style reference)",
+        "assets/cutscenes/level2-02-sfida.png (Gino and Fiorino continuity reference)"
+      ],
+      "edit_note": "Gino salutes off screen beside fruit crates and the parked Fiorino; the family is not visible."
+    },
+    {
       "file": "level2-05-mela.png",
       "date": "2026-11-27",
       "tool": "Built-in image_gen",

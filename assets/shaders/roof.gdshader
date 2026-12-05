@@ -4,6 +4,9 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx;
 // patina e licheni a chiazze, colature scure verso la gronda e qualche tegola sbeccata.
 #include "res://assets/shaders/noise.gdshaderinc"
 #include "res://assets/shaders/photo.gdshaderinc"
+#include "res://assets/shaders/winter_snow.gdshaderinc"
+
+uniform bool winter = false;
 
 varying vec3 world_pos;
 
@@ -77,4 +80,14 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = clamp(0.78 + photo.roughness - ridge * 0.08 * fade + patina * 0.10 + lichen * 0.08, 0.64, 0.94);
 	SPECULAR = 0.32;
+	if (winter) {
+		float drift = apollo_noise(world_pos.xz * 1.3);
+		float eave = mix(1.0, smoothstep(0.0, 0.45, UV.y + (drift - 0.52) * 0.5), tile_Mask);
+		float snow = smoothstep(0.30, 0.67, roof_normal.y) * mix(0.73, 1.0, eave);
+		vec3 powder = apollo_snow_color(world_pos.xz, OUTPUT_IS_SRGB);
+		ALBEDO = mix(ALBEDO, powder, snow);
+		EMISSION = apollo_snow_ambient(powder, OUTPUT_IS_SRGB) * snow;
+		ROUGHNESS = mix(ROUGHNESS, 0.91, snow);
+		NORMAL = normalize(mix(NORMAL, view_normal, snow));
+	}
 }

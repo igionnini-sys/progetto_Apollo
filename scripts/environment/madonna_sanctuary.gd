@@ -155,7 +155,7 @@ func roofs(outline: PackedVector2Array) -> void:
 	var d := p(6.05, 4.4, -3.0)
 	Meshes.triangle(builder, a, b, c, Vector3.UP, [Vector2.ZERO, Vector2(14, 0), Vector2(14, 2.3)])
 	Meshes.triangle(builder, a, c, d, Vector3.UP, [Vector2.ZERO, Vector2(14, 2.3), Vector2(0, 2.3)])
-	mesh_node("CoppiSantuario", builder, Materials.roofs())
+	mesh_node("CoppiSantuario", builder, Materials.roofs(town.batch.winter))
 	var gables := SurfaceTool.new()
 	gables.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for out in [0.05, -16.3]:
@@ -214,7 +214,7 @@ func bell_tower() -> void:
 			var outward := Vector3(cos(a), 0.5, sin(a))
 			Meshes.triangle(builder, v0, v1, v2, outward)
 			Meshes.triangle(builder, v0, v2, v3, outward)
-	mesh_node("CupolaRame", builder, Materials.metal(COPPER, 0.55))
+	mesh_node("CupolaRame", builder, Materials.snow_cover(Materials.SNOW_METAL_ROOF) if town.batch.winter else Materials.metal(COPPER, 0.55))
 	for x in [-1.52, 1.52]:
 		urn(center + tangent * x + Vector3.UP * 22.1, 0.65)
 	town.sphere(center + Vector3.UP * 24.85, Vector3.ONE * 0.35, Color("a69f72"), "metal")

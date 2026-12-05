@@ -26,14 +26,6 @@ func run() -> void:
 	var world: Node3D = main.world
 	print("Caricamento guida libera: %d ms" % (Time.get_ticks_msec() - started))
 	var bounds: AABB = world.map_bounds
-	# Zone dei modelli dedicati: non sono ritagliate di proposito.
-	var kept: Array[PackedVector2Array] = []
-	for building: Dictionary in world.data.buildings:
-		if int(building.id) in world.FREE_ROAD_KEEP_IDS:
-			var outline := PackedVector2Array()
-			for xy: Array in building.outline:
-				outline.append(Vector2(xy[0], xy[1]))
-			kept.append(outline)
 	var space: PhysicsDirectSpaceState3D = main.vehicle.get_world_3d().direct_space_state
 	var samples := 0
 	var overlaps: Array = []
@@ -55,19 +47,6 @@ func run() -> void:
 				var p := a + tangent * s
 				s += STEP
 				if not bounds.grow(-6.0).has_point(Vector3(p.x, 0, p.y)):
-					continue
-				var near_kept := false
-				for outline: PackedVector2Array in kept:
-					if Geometry2D.is_point_in_polygon(p, outline):
-						near_kept = true
-						break
-					for k in outline.size():
-						if Geometry2D.get_closest_point_to_segment(p, outline[k], outline[(k + 1) % outline.size()]).distance_to(p) < 9.0:
-							near_kept = true
-							break
-					if near_kept:
-						break
-				if near_kept:
 					continue
 				samples += 1
 				var origin := Vector3(p.x, 1.0, p.y)

@@ -5,11 +5,11 @@
     "dialogue": "delivery_intro",
     "lines": 7,
     "shots": [
-      {"id": "gino_saluta", "image": "res://assets/cutscenes/level2-01-gino.png", "from_line": 0, "anchor": "gino", "fov": 48, "duration": 8,
+      {"id": "gino_saluta", "image": "res://assets/cutscenes/level2-01-saluto-famiglia.png", "from_line": 0, "anchor": "gino", "fov": 48, "duration": 8,
        "from": [3.5, 1.0, -6.5], "to": [2.4, 1.2, -4.8], "look": [0, 1.0, -1.5]},
       {"id": "gino_cassette", "image": "res://assets/cutscenes/level2-02-sfida.png", "from_line": 2, "anchor": "gino", "fov": 50, "duration": 9,
        "from": [4.8, 1.2, 2.5], "to": [4.4, 1.3, -3.0], "look": [0, 1.1, -0.5]},
-      {"id": "apollo_tetto", "image": "res://assets/cutscenes/level2-03-attrezzi.png", "dialogue_layout": "side", "from_line": 3, "anchor": "apollo", "fov": 50, "duration": 9,
+      {"id": "apollo_tetto", "image": "res://assets/cutscenes/level2-03-carico-elettricista.png", "dialogue_layout": "side", "from_line": 3, "anchor": "apollo", "fov": 50, "duration": 9,
        "from": [-3.4, 3.6, 7.0], "to": [-2.8, 3.2, 4.6], "look": [0, 1.4, 0.0]},
       {"id": "si_parte_insieme", "image": "res://assets/cutscenes/level2-04-griglia.png", "from_line": 5, "anchor": "grid", "fov": 52, "duration": 12,
        "from": [-5.5, 1.5, -8.5], "to": [4.5, 1.1, -6.5], "look": [0, 1.0, 0]}
@@ -21,7 +21,7 @@
     "dialogue": "delivery_ending",
     "lines": 3,
     "shots": [
-      {"id": "mela_insieme", "image": "res://assets/cutscenes/level2-05-mela.png", "from_line": 0, "anchor": "apollo", "fov": 50, "duration": 8,
+      {"id": "mela_insieme", "image": "res://assets/cutscenes/level2-05-mela-fiorino.png", "from_line": 0, "anchor": "apollo", "fov": 50, "duration": 8,
        "from": [3.5, 0.7, -7.5], "to": [2.5, 1.0, -5.5], "look": [0, 1.4, -1]},
       {"id": "apollo_pomodoro", "image": "res://assets/cutscenes/level2-06-pomodoro.png", "from_line": 2, "anchor": "apollo", "fov": 55, "duration": 8,
        "from": [-5, 2, -8], "to": [-7, 5.5, -13], "look": [0, 1, 0]}
@@ -33,7 +33,7 @@
     "dialogue": "delivery_ending",
     "lines": 3,
     "shots": [
-      {"id": "mela_insieme", "image": "res://assets/cutscenes/level2-05-mela.png", "from_line": 0, "anchor": "apollo", "fov": 52, "duration": 8,
+      {"id": "mela_insieme", "image": "res://assets/cutscenes/level2-05-mela-fiorino.png", "from_line": 0, "anchor": "apollo", "fov": 52, "duration": 8,
        "from": [-4, 1.3, 4], "to": [-3.2, 1.5, 2], "look": [0, 1.4, -0.5]},
       {"id": "apollo_pomodoro", "image": "res://assets/cutscenes/level2-06-pomodoro.png", "from_line": 2, "anchor": "apollo", "fov": 55, "duration": 8,
        "from": [3, 4, -7], "to": [4, 6, -11], "look": [0, 1, 0]}

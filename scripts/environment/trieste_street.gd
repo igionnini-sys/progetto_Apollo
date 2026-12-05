@@ -120,7 +120,9 @@ func add(world: Node3D, bounds: AABB) -> void:
 				if bounds.has_point(pole) and town.clear_position(pole, 0.2):
 					town.cylinder(pole + Vector3.UP * 4.2, 0.14, 8.4, Color("959b96"), "metal")
 					town.box(pole - side * lamp_side * 0.7 + Vector3.UP * 8.3, Vector3(0.05, 0.05, 1.5), Color("959b96"), yaw + PI * 0.5, "metal")
-					town.sphere(pole - side * lamp_side * 1.45 + Vector3.UP * 8.2, Vector3(0.55, 0.14, 0.3), Color("6c726d"), "metal")
+					var head := pole - side * lamp_side * 1.45 + Vector3.UP * 8.2
+					town.sphere(head, Vector3(0.55, 0.14, 0.3), Color("6c726d"), "metal")
+					town.lamp_lens(head - Vector3.UP * 0.065, Vector3(0.39, 0.05, 0.22))
 					stats.lamps += 1
 	crossings(world, bounds)
 	school_lot(world, bounds)

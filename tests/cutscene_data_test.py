@@ -4,8 +4,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ANCHORS = {'apollo', 'gino', 'grid', 'school', 'church', 'gift'}
-# Inquadrature volutamente in 3D, senza illustrazione: mostrano oggetti creati in gioco.
-SHOTS_3D = {('level4_outro', 'regalo_per_apollo')}
+# Inquadrature volutamente in 3D, senza illustrazione.
+SHOTS_3D = set()
 
 
 def load(path):
@@ -85,7 +85,7 @@ class CutsceneDataTests(unittest.TestCase):
         import struct
         for key, starts in (('level3_intro', [0, 1, 2, 3]),
                             ('level3_outro', [0, 1, 3]),
-                            ('level4_intro', [0, 1, 4, 6]),
+                            ('level4_intro', [0, 1, 4, 6, 9]),
                             ('level4_outro', [0, 1, 3])):
             all_shots = self.scenes[key]['shots']
             self.assertEqual([shot['from_line'] for shot in all_shots], starts, key)
@@ -103,6 +103,27 @@ class CutsceneDataTests(unittest.TestCase):
                 self.assertGreaterEqual(width, 1600)
                 self.assertGreaterEqual(height, 900)
                 self.assertAlmostEqual(width / height, 16 / 9, delta=0.01)
+
+    def test_christmas_fefo_scene_follows_dialogue(self):
+        scene = self.scenes['level4_intro']
+        lines = self.dialogue[scene['dialogue']]
+        shot = next(shot for shot in scene['shots'] if shot['id'] == 'anche_fefo')
+        start = shot['from_line']
+        self.assertEqual([line['speaker'] for line in lines[start:start + 3]],
+                         ['granddaughter', 'grandfather', 'granddaughter'])
+        self.assertIn('Fefo', lines[start]['text'])
+        self.assertIn('panett', lines[start + 1]['text'])
+        self.assertIn('pensi sempre a mangiare', lines[start + 2]['text'])
+        self.assertEqual(scene['shots'][-1]['from_line'], start + 3)
+
+        ending = self.scenes['level4_outro']['shots']
+        self.assertEqual([shot['image'] for shot in ending[:2]], [
+            'res://assets/cutscenes/level4-22-ritorno-natale.png',
+            'res://assets/cutscenes/level4-23-panettone-natale.png',
+        ])
+        self.assertEqual(ending[2]['image'], 'res://assets/cutscenes/level4-24-regalo-in-casa.png')
+        self.assertIn('olio motore', self.dialogue['christmas_ending'][3]['text'])
+        self.assertIn('Fefo', self.dialogue['christmas_ending'][4]['text'])
 
     def test_cats_appear_after_every_wallet_result(self):
         scene = self.scenes['level1_outro']

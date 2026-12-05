@@ -361,14 +361,26 @@ func lighting() -> void:
 	sun = created.sun
 	if selected_christmas:
 		var sky: ShaderMaterial = environment.sky.sky_material
-		sky.set_shader_parameter("top_color", Color("101b3d"))
-		sky.set_shader_parameter("horizon_color", Color("364a70"))
-		sky.set_shader_parameter("ground_color", Color("28364a"))
-		environment.fog_light_color = Color("354560")
+		# Notte vera: cielo blu notte con stelle e luna (sky.gdshader, `night`), nuvole rade e scure, Alpi in ombra.
+		sky.set_shader_parameter("night", 1.0)
+		sky.set_shader_parameter("top_color", Color("050a1c"))
+		sky.set_shader_parameter("horizon_color", Color("1c2742"))
+		sky.set_shader_parameter("ground_color", Color("141c2c"))
+		sky.set_shader_parameter("mountain_color", Color("121a2b"))
+		sky.set_shader_parameter("hill_color", Color("141d2b"))
+		sky.set_shader_parameter("snow_color", Color("5d6a85"))
+		sky.set_shader_parameter("cloud_amount", 0.3)
+		environment.fog_light_color = Color("2a3550")
 		environment.ambient_light_energy = 0.48
 		environment.set_meta(GraphicsLevels.NIGHT_META, true)
+		# Luce della luna più bassa del sole del mattino; la luna disegnata sta sullo stesso azimut, bassa
+		# sull'orizzonte, così si vede anche dalla camera di guida.
+		sun.rotation_degrees.x = -30.0
 		sun.light_color = Color("a9c8ff")
 		sun.light_energy = 0.55
+		var toward := sun.basis.z
+		var flat := Vector3(toward.x, 0.0, toward.z).normalized()
+		sky.set_shader_parameter("moon_direction", flat * cos(deg_to_rad(13.0)) + Vector3.UP * sin(deg_to_rad(13.0)))
 
 func start() -> void:
 	close_garage()
@@ -454,55 +466,7 @@ func cutscene_anchors() -> Dictionary:
 		anchors["church"] = world.get_node("ChiesaSantiPietroPaolo").global_transform
 	if selected_story != "" and use_volpiano:
 		anchors["school"] = Transform3D(Basis.IDENTITY, world.geo(world.story_data.school_lat_lon[0], world.story_data.school_lat_lon[1]))
-	if selected_christmas and is_instance_valid(mission.gift) and is_instance_valid(mission.santa):
-		anchors["gift"] = christmas_gift_anchor()
 	return anchors
-
-## Riferimento dell'inquadratura del regalo: a metà fra Babbo Natale e le gomme, con la camera dall'alto
-## e di tre quarti (così uno non copre l'altro e si vedono le gomme una per una). Si provano più direzioni,
-## nell'ordine che nelle prove mostrava meglio il regalo, finché nessun muro, edificio o furgone si
-## mette in mezzo. Alberi e cespugli non hanno collisioni: il primo angolo è scelto per evitarli.
-func christmas_gift_anchor() -> Transform3D:
-	var figure: Vector3 = mission.santa.get_child(0).global_position
-	var present: Vector3 = mission.gift.global_position
-	var center := (figure + present) * 0.5
-	var across := present - figure
-	across.y = 0.0
-	var right: Vector3 = across.normalized() if across.length() > 0.1 else mission.santa.global_basis.x
-	# La camera sta sul lato +z del riferimento: lo scegliamo davanti a Babbo Natale, che guarda verso -z.
-	if right.cross(Vector3.UP).dot(-mission.santa.global_basis.z) < 0.0:
-		right = -right
-	var base := Basis(right, Vector3.UP, right.cross(Vector3.UP))
-	var offset := Vector3(0, 2.6, 7.0)
-	for shot: Dictionary in cutscene.scenes.get("level4_outro", {}).get("shots", []):
-		if str(shot.get("id", "")) == "regalo_per_apollo":
-			offset = cutscene._vec(shot.get("from"), offset)
-	var space: PhysicsDirectSpaceState3D = vehicle.get_world_3d().direct_space_state
-	for angle: float in [-PI * 0.25, PI * 0.75, -PI * 0.5, PI * 0.25, 0.0, PI * 0.5, PI, -PI * 0.75]:
-		var frame := Transform3D(base.rotated(Vector3.UP, angle), center)
-		var camera_position: Vector3 = frame * offset
-		var clear := true
-		for target: Vector3 in [figure + Vector3.UP * 1.3, present + Vector3.UP * 1.0]:
-			var query := PhysicsRayQueryParameters3D.create(target, camera_position)
-			query.hit_back_faces = true
-			if not space.intersect_ray(query).is_empty():
-				clear = false
-				break
-		if clear:
-			return frame
-	return Transform3D(base, center)
-
-## Nella schermata finale la camera resta sul regalo, come nell'ultima inquadratura dell'epilogo.
-func show_christmas_gift_camera() -> void:
-	if not is_instance_valid(mission.gift):
-		return
-	var view := Camera3D.new()
-	add_child(view)
-	if cutscene.frame_camera(view, "level4_outro", "regalo_per_apollo", cutscene_anchors()):
-		park_camera = view
-		park_camera.current = true
-	else:
-		view.queue_free()
 
 ## Avvia una cutscene 3D; la sua camera diventa `park_camera` così pausa, garage e test la trattano come le altre.
 func play_cutscene(id: String) -> void:
@@ -531,7 +495,6 @@ func show_cabin() -> void:
 
 func dialogue_finished() -> void:
 	if selected_christmas and story_state == "christmas_intro":
-		mission.santa.hide()
 		story_state = "driving"
 		end_cutscene()
 		vehicle.enabled = true
@@ -542,7 +505,6 @@ func dialogue_finished() -> void:
 	if selected_christmas and story_state == "christmas_ending":
 		story_state = "complete"
 		end_cutscene()
-		show_christmas_gift_camera()
 		audio.set_music_context("menu")
 		hud.show_christmas_completed()
 		return
@@ -798,9 +760,6 @@ func finish() -> void:
 	audio.complete()
 	get_tree().paused = true
 	if selected_christmas:
-		mission.santa.show()
-		# Le gomme nuove compaiono accanto a Babbo Natale: l'epilogo le inquadra e restano nella schermata finale.
-		mission.show_gift()
 		christmas_badge_new = not "natale" in save_store.achievements
 		if christmas_badge_new:
 			save_store.achievements.append("natale")

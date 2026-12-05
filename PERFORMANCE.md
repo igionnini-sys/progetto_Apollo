@@ -1,5 +1,45 @@
 # Verifica grafica
 
+## Ottimizzazioni Android del 5 dicembre 2026
+
+Obiettivo: meno lavoro per la GPU del telefono senza cambiare l'immagine. **Nessuna misura sul dispositivo**: come per il profilo del 4 dicembre, i numeri vengono dal PC con il renderer di Android (`--rendering-method gl_compatibility -- --mobile-profile`) e contano primitive e chiamate di disegno, non millisecondi.
+
+**Cosa pesava ancora** (ripartizione per gruppo lungo il percorso di Volpiano, spegnendo un gruppo alla volta):
+- il passaggio d'ombra ridisegnava quasi tutta la città: l'ombra copre 60 m attorno alla camera, ma Godot ritaglia per nodo e i blocchi della città sono da 240 m, quindi ogni blocco che toccava l'ombra veniva disegnato per intero;
+- Apollo (circa 300.000 triangoli) era disegnato a piena definizione anche quando occupa pochi pixel, sia a schermo sia nell'ombra;
+- sfere (bulloni, pomelli, lampadine, quasi tutte sotto i 25 cm) e vasi avevano la suddivisione del computer.
+
+**Cosa è cambiato** (solo profilo mobile; il computer non cambia)
+- `scripts/environment/town_batch.gd`: i gruppi divisi in blocchi che proiettano ombra ricevono copie «solo ombra» (`Ombra_<gruppo>_<x>_<y>`, `SHADOWS_ONLY`, senza colori) a blocchi da 80 m (`SHADOW_CHUNK`); i blocchi visibili smettono di proiettare. Le ombre sono le stesse istanze, quindi identiche; il passaggio d'ombra disegna solo i blocchi da 80 m vicini alla camera. I gruppi raccolti in un solo blocco da 80 m non vengono copiati. Provati anche 120 m (2,44 M primitive totali, 1152 nodi d'ombra) e nessuna divisione (2,95 M): 80 m dà 2,30 M con circa 2000 nodi.
+- `scripts/utilities/mesh_merge.gd`: le mesh fuse di Apollo e Gino (da 300 triangoli in su) ricevono LOD automatici (`ImporterMesh.generate_lods`), calcolati in un thread dopo la fusione e applicati quando sono pronti: il caricamento non si allunga e fino ad allora si vede la mesh piena. In Compatibility i LOD valgono anche per l'ombra. Apollo alla distanza della camera di guida: circa 306.000 → 68.000 primitive.
+- Sfere 10 × 5 invece di 14 × 7 (120 triangoli invece di 224) e vasi a 16 lati invece di 28 (`Meshes.planter(sides)`).
+- Una sola mesh per forma condivisa da tutti i blocchi di un gruppo e dalle copie d'ombra (prima ogni blocco ne creava una propria; vale anche sul computer, senza effetti visibili).
+- **MSAA 2×** (`Quality.MOBILE_MSAA`, applicato da `Quality.apply`, e `msaa_3d.mobile=1` in `project.godot` per il primo fotogramma su Android; prima era spento). Sulle GPU a tile dei telefoni i campioni restano nella memoria del chip e si risolvono una volta sola, quindi il costo atteso è basso; non è stato misurato sul dispositivo. Nelle catture a 1920 × 1080 con il 3D a 0,83 (come su un telefono) i profili dei tetti contro il cielo non sono più scalettati e le linee sottili non spariscono più (la fessura tra le porte posteriori di Apollo, i bordi della targa). Le foglie (ritaglio alfa) non cambiano. Nell'emulazione sul PC il profilo mobile usava finora l'MSAA 4× del computer: ora usa 2×, come il telefono.
+
+**Misure sul PC** (Compatibility, profilo mobile, Volpiano, 1600 × 900, media di 8 posizioni lungo il percorso; vecchia e nuova configurazione nella stessa esecuzione, alternate sulla stessa inquadratura):
+
+| Per fotogramma | Prima | Dopo |
+| --- | ---: | ---: |
+| Primitive visibili | 2.170.164 | 1.798.457 |
+| Primitive del passaggio d'ombra | 1.473.981 | 501.376 |
+| Totale | 3.644.145 | 2.299.833 (−37%) |
+| Chiamate di disegno | 423 | 442 |
+
+Le chiamate di disegno crescono del 4% (i blocchi d'ombra più piccoli): sui telefoni il limite atteso è il numero di vertici e di pixel più che le chiamate, ma va confermato sul dispositivo.
+
+**Immagine**: catture prima/dopo con la stessa camera fissa: differenza media 0,013 livelli su 255, 0,05% dei pixel oltre 8 livelli. Confronto dei soli LOD di Apollo (mesh piena contro LOD, camera di guida): al massimo 360 pixel su 360.000 oltre 8 livelli, nessuna differenza visibile.
+
+**Costi**: costruzione di Volpiano sul PC +0,4 s (11,3 → 11,7 s; 2017 nodi d'ombra con 229.734 istanze, circa 11 MB di dati delle istanze). Calcolo dei LOD in un thread: circa 1 s per Apollo sul PC, di più sul telefono, senza bloccare il gioco (riga «LOD: N mesh semplificate in X ms» in `adb logcat`).
+
+**Verifiche**: `tests/mobile_profile_test.gd` (MSAA 2×; copie d'ombra: istanze conservate, blocchi visibili senza ombra, gruppi raccolti non copiati, computer invariato; LOD su almeno 3 mesh fuse di Apollo e Gino senza triangoli persi), più `smoke` (anche mobile), `town`, `realism`, `volpiano`, `christmas` (anche mobile), `vehicle_detail`, `graphics_levels` (Vulkan e OpenGL), `free_roam`. Con OpenGL alcuni test chiudono con «Texture with GL ID … leaked 87380 bytes»: compare anche nel passaggio di `graphics_levels_test` che cambia livello dal menu, dove nessuna di queste modifiche interviene.
+
+**Da provare sul telefono** (non fatto: senza dispositivo non si può valutare il guadagno):
+- il costo reale dell'MSAA 2× (se gli FPS calano, `msaa_3d.mobile=0` e `MOBILE_MSAA` lo spengono);
+- cielo pre-calcolato in una texture (oggi lo shader gira su tutti i pixel di cielo);
+- tetti (circa 42.000 triangoli, sempre nel passaggio d'ombra);
+- export solo `arm64-v8a` (oggi anche armeabi-v7a e x86_64): APK più piccolo, nessun effetto sugli FPS;
+- fisica Jolt: possibile risparmio di CPU, ma cambia il comportamento della guida.
+
 ## Livelli grafici del computer del 5 dicembre 2026
 
 Impostazioni → «Qualità grafica, schermo e risoluzione» → **Qualità grafica**: Bassa, Media, Alta, Ultra (chiave salvata `graphics`, 0–3). La tabella dei livelli è in `scripts/utilities/graphics_levels.gd`. Il vecchio interruttore «Grafica avanzata» (`hq_graphics`) viene convertito una volta: attivo → Alta, spento → Media. Al primo avvio il livello è Alta, Media con una GPU integrata, Bassa con OpenGL. Ultra non è mai il livello di partenza. «Ombre del sole» resta un interruttore separato. Su Android non cambia nulla: il profilo mobile è unico e il selettore non compare.

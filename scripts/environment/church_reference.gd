@@ -12,9 +12,10 @@ const COPPER := Color("6d8275")
 const FACE_X := -0.8
 var details = Batch.new()
 
-func build(root: Node3D) -> void:
+func build(root: Node3D, winter: bool = false) -> void:
+	details.winter = winter
 	var square := G.box(root, Vector3(-10, -0.078, 0), Vector3(17, 0.025, 25), Color("a69c8d"))
-	square.material_override = Materials.paving(Color("a99c8c"), 0.28)
+	square.material_override = Materials.snow_cover(Materials.SNOW_PAVING) if winter else Materials.paving(Color("a99c8c"), 0.28)
 	var facade := Node3D.new()
 	facade.name = "Facciata"
 	facade.rotation.y = -0.054
@@ -140,7 +141,7 @@ func build_nave(root: Node3D) -> void:
 			outline_strip(bay, "Bordatura", -0.06, opening, 0.068, Color("c39372"))
 	var tiled := G.mesh(root, roof.commit(), Vector3.ZERO, Color.WHITE)
 	tiled.name = "CoperturaInCoppi"
-	tiled.material_override = Materials.roofs()
+	tiled.material_override = Materials.roofs(details.winter)
 
 func roof_slope(roof: SurfaceTool, ridge: Vector3, eave: Vector3, span: Vector3) -> void:
 	var slope := ridge.distance_to(eave)

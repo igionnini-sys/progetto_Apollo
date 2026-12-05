@@ -25,6 +25,18 @@
       "text": "Dobbiamo svegliarlo: a quest'ora di solito sta già dormendo…"
     },
     {
+      "speaker": "granddaughter",
+      "text": "Anche Fefo vuole venire!"
+    },
+    {
+      "speaker": "grandfather",
+      "text": "Allora andiamo tutti insieme! Più siamo, più velocemente torno a mangiare il panett… ehm, prima i bambini avranno i regali!"
+    },
+    {
+      "speaker": "granddaughter",
+      "text": "Nonno, tu pensi sempre a mangiare!"
+    },
+    {
       "speaker": "santa",
       "text": "Grazie, amici! Vi aspetterò qui in giardino. Buona fortuna!"
     }
@@ -43,12 +55,12 @@
       "text": "Nonno!!!"
     },
     {
-      "speaker": "santa",
-      "text": "Oh, oh, oh! Grazie, amici! E per Apollo ho un regalo speciale: quattro gomme nuove, con tanto di fiocco!"
+      "speaker": "granddaughter",
+      "text": "Guarda, nonno! Tra i regali c'è anche l'olio motore per Apollo!"
     },
     {
       "speaker": "granddaughter",
-      "text": "Hai visto, Apollo? Con le gomme nuove non scivoli più sulla neve!"
+      "text": "Fefo, piano! Questo regalo è per Apollo!"
     }
   ],
   "christmas_gift_1": {

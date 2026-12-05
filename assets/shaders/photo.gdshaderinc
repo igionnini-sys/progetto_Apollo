@@ -43,7 +43,6 @@ vec2 apollo_photo_uv(vec3 p, vec3 n) {
 	return vec2(dot(p.xz, along), -p.y);
 }
 
-#ifndef APOLLO_LIGHT
 // Base tangente ricavata dalle derivate sullo schermo: vale per qualsiasi proiezione, anche specchiata.
 // Colonne: dP/du, dP/dv, normale.
 mat3 apollo_cotangent_frame(vec3 n, vec3 p, vec2 uv) {
@@ -59,6 +58,7 @@ mat3 apollo_cotangent_frame(vec3 n, vec3 p, vec2 uv) {
 	return mat3(t * scale, b * scale, n);
 }
 
+#ifndef APOLLO_LIGHT
 vec2 apollo_photo_normal_xy(vec2 uv) {
 	// Normal map compressa a due canali (RG): la terza componente si ricostruisce.
 	return texture(photo_normal, uv).xy * 2.0 - 1.0;

@@ -44,7 +44,7 @@ func run() -> void:
 			continue
 		if item.material_override == visual.headlight_material:
 			bulbs += 1
-		if item.material_override == visual.brake_material:
+		if item.material_override == visual.brake_material or item.material_override == visual.tail_material:
 			brake_meshes += 1
 		if str(item.name).begins_with("FaroObliquoX250"):
 			lenses += 1
@@ -104,7 +104,7 @@ func run() -> void:
 	check(outside, "Il battistrada è orientato verso l'esterno su tutta la circonferenza")
 	visual.animate(0.1, 3.0, 0.5, true, true)
 	check(bulbs == 2 and lenses == 2 and visual.headlight_material.emission_energy_multiplier > 0.0 and visual.reflector_material.emission_energy_multiplier > 0.0 and visual.lamps.all(func(lamp: SpotLight3D) -> bool: return lamp.visible), "Entrambi i fari si accendono insieme alle luci stradali")
-	check(brake_meshes == 3 and visual.brake_material.emission_energy_multiplier > 1.0, "Entrambi gli stop posteriori e il terzo stop rispondono alla frenata")
+	check(brake_meshes == 3 and visual.brake_material.emission_energy_multiplier > 1.0 and visual.tail_material.emission_energy_multiplier > visual.TAIL_POSITION, "Entrambi gli stop posteriori e il terzo stop rispondono alla frenata")
 	check(visual.wheels.size() == 4 and visual.wheels.all(func(wheel: Node3D) -> bool: return absf(wheel.rotation.x) > 0.01) and visual.front_pivots.all(func(pivot: Node3D) -> bool: return absf(pivot.rotation.y) > 0.01), "Le quattro ruote girano e quelle anteriori sterzano")
 	visual.animate(0.0, 0.0, 0.0, false, false)
 	check(visual.headlight_material.emission_energy_multiplier == 0.0 and visual.reflector_material.emission_energy_multiplier == 0.0 and visual.lamps.all(func(lamp: SpotLight3D) -> bool: return not lamp.visible), "Spegnimento dei fari ripristina entrambe le ottiche")

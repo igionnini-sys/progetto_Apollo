@@ -1,4 +1,4 @@
-﻿extends SceneTree
+extends SceneTree
 ## Catture riproducibili senza modificare il salvataggio reale.
 const Track = preload("res://scripts/gameplay/race_track.gd")
 func _initialize() -> void:
@@ -50,10 +50,28 @@ func run() -> void:
 	main.camera_rig.snap()
 	main.mission._update_marker()
 	await capture("ritorno")
+	# Cielo notturno: luna bassa sull'orizzonte e stelle più in alto.
+	var sky_camera := Camera3D.new()
+	main.add_child(sky_camera)
+	sky_camera.fov = 60.0
+	sky_camera.far = 2000.0
+	var moon: Vector3 = main.environment.sky.sky_material.get_shader_parameter("moon_direction")
+	var eye: Vector3 = main.vehicle.position + Vector3.UP * 5.5
+	sky_camera.position = eye
+	sky_camera.current = true
+	sky_camera.look_at(eye + moon.normalized() * 10.0 - Vector3.UP * 0.6)
+	await capture("cielo-luna")
+	sky_camera.look_at(eye + Vector3(-moon.x, 0.0, -moon.z).normalized() * 10.0 + Vector3.UP * 6.0)
+	await capture("cielo-stelle")
+	sky_camera.queue_free()
+	main.camera_rig.camera.current = true
 	main.mission.finished = true
 	main.finish()
 	await capture("epilogo")
 	main.dialogue.advance()
+	await capture("panettone")
+	while main.story_state == "christmas_ending" and main.dialogue.index < 3:
+		main.dialogue.advance()
 	await capture("regalo")
 	main.queue_free()
 	await process_frame

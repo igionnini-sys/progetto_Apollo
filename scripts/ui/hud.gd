@@ -1061,14 +1061,10 @@ static func decimal(value: float) -> String:
 func show_christmas_completed() -> void:
 	var main: Node = get_parent()
 	var badge := "Hai ottenuto il traguardo: Aiutante di Babbo Natale!" if main.christmas_badge_new else "Il traguardo Aiutante di Babbo Natale è già nel vostro album."
-	clear_card("BUON NATALE, APOLLO!", "Avete ritrovato i regali e la polvere di stelle: Babbo Natale può ripartire per le sue consegne!\nE per Apollo ci sono quattro gomme nuove con il fiocco.\n" + badge, "MISSIONE 4 COMPLETATA")
+	clear_card("BUON NATALE, APOLLO!", "Avete ritrovato i regali e la polvere di stelle: Babbo Natale può ripartire per le sue consegne!\nE per Apollo c'è una confezione di olio motore.\n" + badge, "MISSIONE 4 COMPLETATA")
 	button("Un altro giro di Natale!", func(): restart_requested.emit())
 	button("Menu principale", func(): menu_requested.emit())
 	show_save_warning()
-	# Con la camera sul regalo il pannello va di lato, così le gomme e Babbo Natale restano visibili.
-	if is_instance_valid(main.park_camera) and main.park_camera.current:
-		park_layout()
-		set_gameplay_visible(false)
 
 func show_completed() -> void:
 	clear_card("ESPLORAZIONE COMPLETATA!" if mission.route_mode else "GIRO COMPLETATO!", "Bravo pilota! Apollo è pronto per la prossima avventura.\nHai superato tutte le tappe e parcheggiato con cura.", "TRAGUARDO RAGGIUNTO")

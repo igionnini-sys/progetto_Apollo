@@ -44,7 +44,8 @@ void fragment() {
 	vec2 p = world_nrm.y > 0.6 ? world_pos.xz : vec2(world_pos.x + world_pos.z, world_pos.y);
 	float distance_to_camera = length(CAMERA_POSITION_WORLD - world_pos);
 	float detail = 1.0 - smoothstep(22.0, 75.0, distance_to_camera);
-	float fine_fade = 1.0 - smoothstep(6.0, 34.0, distance_to_camera);
+	float fine_fade = 1.0 - smoothstep(8.0, 40.0, distance_to_camera);
+	float footprint = max(length(dFdx(p)), length(dFdy(p)));
 
 	float large = apollo_fbm(p * 0.045);
 	vec3 c = mix(grass_dark, grass_light, smoothstep(0.28, 0.72, large));
@@ -54,8 +55,7 @@ void fragment() {
 	// Foto del prato (solo sul computer): fili, foglie e terra veri; i fili procedurali si attenuano.
 	vec3 ground_normal = normalize(world_nrm);
 	ApolloPhoto photo = apollo_photo(world_pos, ground_normal);
-	c *= photo.tint;
-	float procedural_blades = 1.0 - 0.7 * photo.weight;
+	float procedural_blades = 1.0 - 0.42 * photo.weight;
 	c = mix(c, grass_dry, smoothstep(0.6, 0.8, apollo_fbm(p * 0.02 + 17.0)) * 0.45);
 	// Ciuffi più chiari e rade zolle gialle seccate dal sole. Oltre il raggio di dettaglio il risultato non cambia,
 	// quindi i calcoli si saltano (uscite anticipate esatte).
@@ -75,13 +75,18 @@ void fragment() {
 		}
 	}
 
-	// Fili d'erba: due serie di striature incrociate e una grana più fitta.
+	// Ciuffi su scala decimetrica e fili fini con direzioni diverse nelle varie chiazze.
 	if (detail > 0.0) {
-		float blade_a = apollo_noise(vec2(p.x * 38.0 + p.y * 9.0, p.y * 5.5));
-		float blade_b = apollo_noise(vec2(p.y * 33.0 - p.x * 7.0, p.x * 4.8) + 9.0);
-		float tips = apollo_noise(p * 82.0);
-		float blades = blade_a * 0.5 + blade_b * 0.5;
-		c *= mix(1.0, 0.82 + blades * 0.34 + (tips - 0.5) * 0.16, detail * procedural_blades);
+		float clumps = apollo_noise(p * 8.5);
+		float bent = smoothstep(0.27, 0.72, apollo_noise(p * 2.8));
+		float blade_a = apollo_noise(vec2(p.x * 45.0 + p.y * 21.0, p.y * 14.0));
+		float blade_b = apollo_noise(vec2(p.y * 48.0 - p.x * 17.0, p.x * 15.0) + 9.0);
+		float blades = mix(blade_a, blade_b, bent);
+		float blade_fade = (1.0 - smoothstep(0.015, 0.043, footprint)) * detail * procedural_blades;
+		float tips = smoothstep(0.59, 0.88, blades) * blade_fade;
+		float litter = apollo_noise(p * 33.0 + 14.0);
+		c *= 1.0 + (clumps - 0.5) * 0.35 * detail + ((blades - 0.5) * 0.24 + (litter - 0.5) * 0.19) * blade_fade;
+		c = mix(c, c * vec3(1.31, 1.22, 0.93), tips * (1.0 - soil));
 	}
 	// Trifoglio e fogliame minuto più chiaro, a macchie.
 	if (fine_fade > 0.0) {
@@ -89,6 +94,7 @@ void fragment() {
 		c = mix(c, c * vec3(1.06, 1.14, 0.88), clover * 0.5 * fine_fade);
 	}
 
+	c *= max(photo.tint, vec3(0.49));
 	if (fields) {
 		c = mix(c, field_color(p), smoothstep(150.0, 260.0, length(p - CAMERA_POSITION_WORLD.xz)));
 	}
@@ -107,10 +113,12 @@ void fragment() {
 	// Micro-rilievo: il suolo non è un piano liscio (nella versione leggera si salta: a risoluzione ridotta non si legge).
 	vec3 world_n = normalize(world_nrm);
 	if (fine_fade > 0.0) {
-		float e = 0.07;
-		float gx = apollo_noise(p * 11.0 + vec2(e, 0.0)) - apollo_noise(p * 11.0 - vec2(e, 0.0));
-		float gz = apollo_noise(p * 11.0 + vec2(0.0, e)) - apollo_noise(p * 11.0 - vec2(0.0, e));
-		world_n = normalize(world_n + vec3(gx, 0.0, gz) * 0.22 * fine_fade * procedural_blades);
+		vec2 blades = p * 19.0;
+		float height = apollo_noise(blades);
+		float gx = apollo_noise(blades + vec2(0.32, 0.0)) - height;
+		float gz = apollo_noise(blades + vec2(0.0, 0.32)) - height;
+		float relief = fine_fade * procedural_blades * (1.0 - smoothstep(0.023, 0.058, footprint));
+		world_n = normalize(world_n - vec3(gx, 0.0, gz) * 0.32 * relief);
 	}
 	world_n = apollo_photo_bumped(world_n, ground_normal, photo);
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);

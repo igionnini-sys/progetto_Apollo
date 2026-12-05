@@ -3,7 +3,7 @@
     "title": "Speciale Natale · Una notte magica",
     "mode": "lines",
     "dialogue": "christmas_intro",
-    "lines": 7,
+    "lines": 10,
     "shots": [
       {
         "id": "grimi_il_dispetto",
@@ -30,7 +30,7 @@
       },
       {
         "id": "atterraggio_in_giardino",
-        "image": "res://assets/cutscenes/level4-07-atterraggio.png",
+        "image": "res://assets/cutscenes/level4-18-atterraggio-natale.png",
         "from_line": 1,
         "anchor": "apollo",
         "fov": 55,
@@ -53,7 +53,7 @@
       },
       {
         "id": "svegliamo_apollo",
-        "image": "res://assets/cutscenes/level4-09-risveglio.png",
+        "image": "res://assets/cutscenes/level4-25-portiera-chiusa.png",
         "from_line": 4,
         "anchor": "apollo",
         "fov": 55,
@@ -75,9 +75,20 @@
         ]
       },
       {
-        "id": "si_parte",
-        "image": "res://assets/cutscenes/level4-11-partenza.png",
+        "id": "anche_fefo",
+        "image": "res://assets/cutscenes/level4-20-fefo-natale.png",
         "from_line": 6,
+        "anchor": "apollo",
+        "fov": 55,
+        "duration": 10,
+        "from": [7, 6, -7],
+        "to": [6, 5, -6],
+        "look": [0, 1, 0]
+      },
+      {
+        "id": "si_parte",
+        "image": "res://assets/cutscenes/level4-21-partenza-natale.png",
+        "from_line": 9,
         "anchor": "apollo",
         "fov": 55,
         "duration": 10,
@@ -107,7 +118,7 @@
     "shots": [
       {
         "id": "babbo_ci_aspetta",
-        "image": "res://assets/cutscenes/level4-08-ritorno.png",
+        "image": "res://assets/cutscenes/level4-22-ritorno-natale.png",
         "from_line": 0,
         "anchor": "apollo",
         "fov": 55,
@@ -130,7 +141,7 @@
       },
       {
         "id": "il_panettone",
-        "image": "res://assets/cutscenes/level4-10-panettone.png",
+        "image": "res://assets/cutscenes/level4-23-panettone-natale.png",
         "from_line": 1,
         "anchor": "apollo",
         "fov": 55,
@@ -153,8 +164,9 @@
       },
       {
         "id": "regalo_per_apollo",
+        "image": "res://assets/cutscenes/level4-24-regalo-in-casa.png",
         "from_line": 3,
-        "anchor": "gift",
+        "anchor": "apollo",
         "fov": 50,
         "duration": 8,
         "from": [

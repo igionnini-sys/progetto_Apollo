@@ -136,6 +136,8 @@ func facade(town: RefCounted, outline: PackedVector2Array, h: float, style: Dict
 	var barn: bool = style.style == "barn"
 	var accent := Color(style.accent)
 	var base: float = style.base_height
+	var rows: PackedFloat32Array = town.facade_rows(h, maxi(1, roundi(h / 3.0)), 1.55, 2.95, 1.48)
+	var orientation := -1.0 if Geometry2D.is_polygon_clockwise(outline) else 1.0
 	for i in outline.size():
 		var a := outline[i]
 		var b := outline[(i + 1) % outline.size()]
@@ -143,10 +145,8 @@ func facade(town: RefCounted, outline: PackedVector2Array, h: float, style: Dict
 		if length < 2.4:
 			continue
 		var tangent := Vector3(b.x - a.x, 0, b.y - a.y).normalized()
-		var normal := Vector3(tangent.z, 0, -tangent.x)
+		var normal := Vector3(tangent.z, 0, -tangent.x) * orientation
 		var middle := Vector3((a.x + b.x) * 0.5, 0, (a.y + b.y) * 0.5)
-		if normal.dot(middle - Vector3(center.x, 0, center.y)) < 0.0:
-			normal = -normal
 		var yaw := atan2(-tangent.z, tangent.x)
 		var street: bool = town.faces_street(middle, normal)
 		town.box(middle + Vector3.UP * base * 0.5 + normal * 0.06, Vector3(length, base, 0.14), Color("a6a69c"), yaw, "stone")
@@ -161,24 +161,23 @@ func facade(town: RefCounted, outline: PackedVector2Array, h: float, style: Dict
 			# Fasce di mattoni rossi su intonaco chiaro, come nei fabbricati di Via Pasubio.
 			for course in floori((h - base) / 0.78):
 				town.box(middle + Vector3.UP * (base + 0.45 + course * 0.78) + normal * 0.09, Vector3(length, 0.14, 0.1), accent, yaw, "stone")
-		var levels := maxi(1, roundi(h / 3.0))
 		var columns := maxi(1, floori(length / 3.2))
 		var spacing := length / columns
 		if barn:
 			# Vecchia muratura, corsi orizzontali e portone ad arco osservato nelle foto.
 			for course in floori(h / 0.9):
 				town.box(middle + Vector3.UP * (0.35 + course * 0.9) + normal * 0.08, Vector3(length, 0.09, 0.12), accent, yaw, "stone")
-			if street:
+			if street and h >= 3.15:
 				town.batch.add("arch_fill", middle + Vector3.UP * 1.4 + normal * 0.12, Vector3(2.0, 2.8, 0.10), Color("686050"), yaw)
 				town.batch.add("arch_frame", middle + Vector3.UP * 1.4 + normal * 0.18, Vector3(2.0, 2.8, 0.13), accent, yaw)
-			else:
-				town.box(middle + Vector3.UP * 2.9 + normal * 0.12, Vector3(length * 0.45, 1.1, 0.1), Color("4c4b40"), yaw)
+			elif h >= 2.8:
+				town.box(middle + Vector3.UP * minf(2.9, h - 0.85) + normal * 0.12, Vector3(length * 0.45, 1.1, 0.1), Color("4c4b40"), yaw)
 			continue
-		for level in range(1, levels):
-			town.box(middle + Vector3.UP * (level * 2.95) + normal * 0.075, Vector3(length + 0.04, 0.14, 0.18), Color("d6d0c0"), yaw)
-		for level in levels:
-			var y := 1.55 + level * 2.95
-			var continuous: bool = style.balcony == "continuous" and level > 0 and street
+		for level in range(1, rows.size()):
+			town.box(middle + Vector3.UP * (rows[level] - 1.55) + normal * 0.075, Vector3(length + 0.04, 0.14, 0.18), Color("d6d0c0"), yaw)
+		for level in rows.size():
+			var y := rows[level]
+			var continuous: bool = style.balcony == "continuous" and level > 0 and street and length >= 3.2
 			if continuous:
 				balcony(town, middle + Vector3.UP * (y - 1.0), tangent, normal, length - 0.8, yaw)
 			for col in columns:
@@ -188,10 +187,10 @@ func facade(town: RefCounted, outline: PackedVector2Array, h: float, style: Dict
 				if style.style == "apartment":
 					var pier := Vector3(a.x, base + (h - base) * 0.5, a.y) + tangent * spacing * col + normal * 0.055
 					town.box(pier, Vector3(0.6, h - base, 0.12), accent, yaw, "stone")
-				if level == 0 and col == 0 and street:
+				if level == 0 and col == 0 and street and spacing >= 2.95 and h >= 3.10:
 					town.portal(pos - Vector3.UP * y, tangent, normal, yaw, serial)
 					continue
-				var has_indiv_balcony: bool = level > 0 and style.balcony == "individual" and col == columns / 2 and street
+				var has_indiv_balcony: bool = level > 0 and style.balcony == "individual" and col == columns / 2 and street and spacing >= 2.85
 				var wh := 2.0 if (continuous or has_indiv_balcony) else 1.45
 				var wpos := pos - Vector3.UP * (0.22 if has_indiv_balcony and not continuous else 0.0)
 				var barred: bool = style.window == "barred"
@@ -305,8 +304,10 @@ func add_boundaries(world: Node3D, bounds: AABB) -> void:
 				if not town.clear_position(p, 0.15):
 					continue
 				town.cylinder(p + Vector3.UP * 3.4, 0.10, 6.8, Color("9a9f98"), "metal")
-				town.box(p + Vector3(-0.65, 6.7, 0), Vector3(1.3, 0.065, 0.065), Color("9a9f98"), 0.0, "metal")
-				town.sphere(p + Vector3(-1.3, 6.65, 0), Vector3(0.5, 0.13, 0.27), Color("777d77"), "metal")
+				town.box(p + Vector3(-0.65 * sign_side, 6.7, 0), Vector3(1.3, 0.065, 0.065), Color("9a9f98"), 0.0, "metal")
+				var head := p + Vector3(-1.3 * sign_side, 6.65, 0)
+				town.sphere(head, Vector3(0.5, 0.13, 0.27), Color("777d77"), "metal")
+				town.lamp_lens(head - Vector3.UP * 0.06, Vector3(0.34, 0.045, 0.20))
 				stats.lamps += 1
 				break
 		# Due chiusini, più caditoie sul bordo: dettagli visivi a filo asfalto.
@@ -474,7 +475,9 @@ func add_pasubio(world: Node3D, bounds: AABB) -> void:
 				continue
 			town.cylinder(p + Vector3.UP * 2.8, 0.1, 5.6, Color("8c918c"), "metal")
 			town.box(p + Vector3(0, 5.6, 0) - side * 0.45, Vector3(0.9, 0.06, 0.06), Color("8c918c"), yaw + PI * 0.5, "metal")
-			town.sphere(p + Vector3(0, 5.55, 0) - side * 0.9, Vector3(0.36, 0.1, 0.2), Color("707670"), "metal")
+			var head := p + Vector3(0, 5.55, 0) - side * 0.9
+			town.sphere(head, Vector3(0.36, 0.1, 0.2), Color("707670"), "metal")
+			town.lamp_lens(head - Vector3.UP * 0.047, Vector3(0.25, 0.04, 0.16))
 		# Cartello di divieto di fermata all'imbocco (niente nomi delle vie scritti nel mondo).
 		var pole: Vector3 = a + tangent * 6.0 - side * (half + 0.4)
 		if town.clear_position(pole, 0.1):

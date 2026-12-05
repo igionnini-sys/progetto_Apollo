@@ -260,13 +260,13 @@ func forecourt_details(town: RefCounted, yaw: float) -> void:
 	town.box(at(-14.24, -0.008, 14.84), Vector3(0.045, 0.015, 0.40), Color("e6ece8"), yaw)
 	town.box(at(-14.10, -0.008, 15.0), Vector3(0.30, 0.015, 0.045), Color("e6ece8"), yaw)
 
-func attach_details(parent: Node3D) -> void:
+func attach_details(parent: Node3D, winter: bool = false) -> void:
 	if roof_mesh == null:
 		return
 	var roof := MeshInstance3D.new()
 	roof.name = "CopertureLamiera"
 	roof.mesh = roof_mesh
-	roof.material_override = Materials.shader("school_roof.gdshader", {"along": Vector2(tangent.x, tangent.z)})
+	roof.material_override = Materials.snow_cover(Materials.SNOW_METAL_ROOF) if winter else Materials.shader("school_roof.gdshader", {"along": Vector2(tangent.x, tangent.z)})
 	parent.add_child(roof)
 	# I vertici seguono già OSM; il nodo monumento conserva l'origine geografica.
 	roof.global_transform = Transform3D.IDENTITY

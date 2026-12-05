@@ -6,6 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
 uniform vec3 paint_tint : source_color = vec3(1.0);
 uniform float wear = 0.35;
+uniform bool winter = false;
 
 varying vec3 world_pos;
 
@@ -24,6 +25,9 @@ void fragment() {
 	float worn = smoothstep(0.38, 0.78, large) * wear;
 	float chips = step(0.93 - worn * 0.10, fine) * fine_fade * (0.3 + worn);
 	float cover = 1.0 - smoothstep(0.78, 0.95, medium * 0.6 + large * 0.5) * worn * 0.7 - chips;
+	if (winter) {
+		cover *= smoothstep(0.20, 0.67, large * 0.5 + medium * 0.5);
+	}
 	ALPHA = cover;
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 

@@ -9,6 +9,7 @@ static func merge_static(root: Node3D, moving: Array = []) -> int:
 	collect(root, Transform3D.IDENTITY, moving, groups)
 	var removed := 0
 	var index := 0
+	var lod_jobs: Array = []
 	for key: String in groups:
 		var group: Dictionary = groups[key]
 		var items: Array = group.items
@@ -17,16 +18,53 @@ static func merge_static(root: Node3D, moving: Array = []) -> int:
 		var fused := MeshInstance3D.new()
 		fused.name = "Fuso_%d" % index
 		index += 1
-		fused.mesh = (group.builder as SurfaceTool).commit()
+		var arrays := (group.builder as SurfaceTool).commit_to_arrays()
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		fused.mesh = mesh
 		fused.material_override = group.material
 		fused.cast_shadow = group.shadow
 		fused.layers = group.layers
 		root.add_child(fused)
+		var indices: Variant = arrays[Mesh.ARRAY_INDEX]
+		if indices != null and (indices as PackedInt32Array).size() / 3 >= LOD_MIN_TRIANGLES:
+			lod_jobs.append({"item": fused, "arrays": arrays})
 		for item: MeshInstance3D in items:
 			item.get_parent().remove_child(item)
 			item.queue_free()
 		removed += items.size() - 1
+	generate_lods_async(lod_jobs)
 	return removed
+
+## Sotto questa soglia la semplificazione non fa guadagnare nulla di misurabile.
+const LOD_MIN_TRIANGLES := 300
+
+## LOD automatici come quelli che Godot crea importando un modello: il renderer (anche OpenGL) sceglie da solo
+## una versione semplificata quando l'errore resta sotto 1 pixel, sia per lo schermo sia per le ombre.
+## La semplificazione gira in un thread: fino a quando non è pronta si disegnano le mesh piene.
+## Se la semplificazione non è disponibile (nessun LOD prodotto), la mesh resta quella piena.
+static func generate_lods_async(jobs: Array) -> void:
+	if jobs.is_empty():
+		return
+	var batch := {"jobs": jobs, "task": -1, "started": Time.get_ticks_msec()}
+	batch.task = WorkerThreadPool.add_task(func() -> void:
+		for job: Dictionary in jobs:
+			var importer := ImporterMesh.new()
+			importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, job.arrays)
+			importer.generate_lods(25.0, 60.0, [])
+			job.importer = importer
+		apply_lods.call_deferred(batch), false, "LOD veicoli")
+
+static func apply_lods(batch: Dictionary) -> void:
+	WorkerThreadPool.wait_for_task_completion(batch.task)
+	var applied := 0
+	for job: Dictionary in batch.jobs:
+		var importer: ImporterMesh = job.importer
+		if not is_instance_valid(job.item) or importer.get_surface_lod_count(0) == 0:
+			continue
+		(job.item as MeshInstance3D).mesh = importer.get_mesh()
+		applied += 1
+	print("LOD: %d mesh semplificate in %d ms (in un thread)" % [applied, Time.get_ticks_msec() - batch.started])
 
 static func collect(node: Node3D, frame: Transform3D, moving: Array, groups: Dictionary) -> void:
 	for child in node.get_children():

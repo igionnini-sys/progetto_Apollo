@@ -115,9 +115,9 @@ func ground(parent: Node3D, name: String, outline: PackedVector2Array, y: float,
 
 func tree(town: RefCounted, pos: Vector3, burgundy: bool, seed_value: int) -> void:
 	var leaves := Color("513e41") if burgundy else Color("748d59")
-	town.batch.add("trunk", pos + Vector3.UP * 1.9, Vector3(0.40, 3.8, 0.40), Color("7f7963"))
+	town.batch.add("trunk", pos + Vector3.UP * 1.9, Vector3(0.40, 3.8, 0.40), Color("7f7963"), 0.0, "bark")
 	for side in [-1.0, 1.0]:
-		town.batch.tube(pos + Vector3.UP * 2.5, pos + Vector3(side * 1.35, 4.5, 0.45), 0.16, Color("7f7963"), "plain")
+		town.batch.tube(pos + Vector3.UP * 2.5, pos + Vector3(side * 1.35, 4.5, 0.45), 0.16, Color("7f7963"), "bark")
 	town.batch.add("blob", pos + Vector3.UP * 5.45, Vector3(5.2, 4.5, 5.2), leaves, seed_value, "foliage")
 	for i in 8:
 		var angle := TAU * i / 8 + seed_value * 0.71
@@ -132,10 +132,10 @@ func add(world: Node3D, bounds: AABB) -> void:
 	var root := Node3D.new()
 	root.name = "PiazzaMadonnaDelleGrazie"
 	world.add_child(root)
-	ground(root, "Autobloccanti", plaza, -0.055, Materials.shader("madonna_paving.gdshader"))
+	ground(root, "Autobloccanti", plaza, -0.055, Materials.snow_cover(Materials.SNOW_PAVING) if world.christmas_mode else Materials.shader("madonna_paving.gdshader"))
 	var island := Geometry2D.offset_polygon(church_outline, 1.35)
 	if not island.is_empty():
-		ground(root, "AiuolaSantuario", island[0], -0.040, Materials.shader("ground.gdshader", {"grass_light": Color("75845d"), "grass_dark": Color("57684c"), "flowers": 0.0}))
+		ground(root, "AiuolaSantuario", island[0], -0.040, Materials.snow_cover() if world.christmas_mode else Materials.shader("ground.gdshader", {"grass_light": Color("75845d"), "grass_dark": Color("57684c"), "flowers": 0.0}))
 	Sanctuary.new().build(world, church_outline)
 	stats.sanctuary = true
 	var town: RefCounted = world.town
@@ -154,7 +154,7 @@ func add(world: Node3D, bounds: AABB) -> void:
 		var base := Vector3(p.x, 0, p.y)
 		town.cylinder(base + Vector3.UP * 3.1, 0.10, 6.2, Color("a8b0a6"), "metal")
 		town.batch.add("cone", base + Vector3.UP * 6.2, Vector3(0.65, 0.25, 0.65), Color("46554c"))
-		town.sphere(base + Vector3.UP * 5.95, Vector3(0.27, 0.38, 0.27), Color("d9ddc6"))
+		town.lamp_lens(base + Vector3.UP * 5.95, Vector3(0.27, 0.38, 0.27))
 		stats.lamps += 1
 	# Dissuasori chiari all'imbocco pedonale, mantenuti fuori dalle strade.
 	for x in [654.5, 658.5, 662.5]:

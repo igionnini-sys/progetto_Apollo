@@ -6,6 +6,7 @@ const Materials = preload("res://scripts/utilities/materials.gd")
 const Meshes = preload("res://scripts/utilities/meshes.gd")
 const Batch = preload("res://scripts/environment/town_batch.gd")
 var settings: Dictionary = {}
+var winter := false
 var vehicle: CharacterBody3D
 var leaves: Array[AnimatableBody3D] = []
 var opening := 0.0
@@ -118,6 +119,7 @@ static func attach_route(data: Dictionary, config: Dictionary) -> bool:
 
 func _ready() -> void:
 	name = "CasaApollo"
+	batch.winter = winter
 	house()
 	street_front()
 	garden()
@@ -265,7 +267,7 @@ func balcony() -> void:
 	beam(Vector3(edge - 1.12, 0.35, bottom), Vector3(edge - 1.12, 3.52, STAIR_TOP + 0.3), 0.032, Color("dfe1dd"))
 	for z in [4.5, 6.2, 10.0, 12.0]:
 		box(Vector3(edge + 0.2, 3.62, z), Vector3(0.22, 0.2, 0.5), Color("a96545"))
-		batch.add("blob", Vector3(edge + 0.1, 3.7, z), Vector3(0.55, 0.55, 0.6), Color("c94a86"), z, "foliage")
+		batch.add("blob", Vector3(edge + 0.1, 3.7, z), Vector3(0.55, 0.55, 0.6), Color("c94a86"), z, "petals")
 
 func balcony_railing(a: Vector3, b: Vector3, ornate_dark_panel: bool = false) -> void:
 	var rail_col := Color("dcded9")
@@ -348,7 +350,7 @@ func roof() -> void:
 	for item in [[Vector3(middle - 2.2, 9.1, HOUSE_Z0 + 1.6), 1.8], [Vector3(middle + 2.0, 9.0, HOUSE_Z0 + 8.4), 1.6]]:
 		box(item[0], Vector3(0.55, item[1], 0.55), Color("dcc9a7"), false, "stone")
 		box(item[0] + Vector3.UP * (item[1] * 0.5 + 0.08), Vector3(0.8, 0.12, 0.8), Color("8f6d55"))
-	for item in [[tiles, Materials.roofs(), "CoppiCasa"], [gables, Materials.walls(), "TimpaniCasa"]]:
+	for item in [[tiles, Materials.roofs(winter), "CoppiCasa"], [gables, Materials.walls(), "TimpaniCasa"]]:
 		var mesh := MeshInstance3D.new()
 		mesh.name = item[2]
 		mesh.mesh = item[0].commit()
@@ -440,7 +442,7 @@ func garden() -> void:
 	palm(Vector3(-12.5, 0, 2.6), 8.5)
 	utility_pole(Vector3(-8.4, 0, 0.45), Vector3(HOUSE_X0 - 0.2, 6.1, HOUSE_Z0 + 0.2))
 	for p in [Vector3(-16.5, 0, 6.5), Vector3(-8.2, 0, 8.2), Vector3(-12.8, 0, 6.0)]:
-		batch.add("trunk", p + Vector3.UP * 1.6, Vector3(0.34, 3.2, 0.34), Color("6e5a45"))
+		batch.add("trunk", p + Vector3.UP * 1.6, Vector3(0.34, 3.2, 0.34), Color("6e5a45"), 0.0, "bark")
 		batch.add("blob", p + Vector3.UP * 4.5, Vector3(4.8, 3.8, 4.6), Color("486936"), p.x, "foliage")
 	for p in [Vector3(-3.8, 0.85, 1.2), Vector3(-6.2, 0.9, 1.3), Vector3(-9.4, 0.85, 1.4), Vector3(-14.6, 0.8, 1.5), Vector3(-16.8, 0.9, 2.5), Vector3(-3.6, 0.8, 11.0)]:
 		batch.add("blob", p, Vector3(2.1, 1.55, 1.7), Color("4a6d38"), p.x, "foliage")
@@ -448,7 +450,8 @@ func garden() -> void:
 ## Vicolo di ghiaia davanti al cancello di Apollo, con cancello scuro aperto e palo dei cavi.
 func lane() -> void:
 	var length := LANE_Z0 - LANE_Z1
-	box(Vector3((LANE_X0 + LANE_X1) * 0.5, -0.08, (LANE_Z0 + LANE_Z1) * 0.5), Vector3(LANE_X1 - LANE_X0, 0.03, length), Color("a69f8f"))
+	box(Vector3((LANE_X0 + LANE_X1) * 0.5, -0.08, (LANE_Z0 + LANE_Z1) * 0.5), Vector3(LANE_X1 - LANE_X0, 0.03, length), Color("a69f8f"),
+		false, "paving" if winter else "plain")
 	box(Vector3(-2.9, 1.0, LANE_Z0 - 0.5), Vector3(0.9, 2.0, 0.4), Color("b5b2a8"), true)
 	for x in [LANE_X0 + 0.1, LANE_X1 - 0.1]:
 		box(Vector3(x, 1.2, LANE_Z0 - 0.5), Vector3(0.14, 2.4, 0.14), IRON, true, "metal")
@@ -476,7 +479,7 @@ func apartment_block() -> void:
 	door(Vector3(cx - 6.0, 0, front), PI, 1.3, 2.4)
 	for floor_index in 5:
 		window(Vector3(LANE_X0, 5.6 + floor_index * 3.0, -14.5), -PI * 0.5, 1.2, 0.6)
-	box(Vector3(cx, 19.4, -23.0), Vector3(width + 0.6, 0.4, 22.6), cream)
+	box(Vector3(cx, 19.4, -23.0), Vector3(width + 0.6, 0.4, 22.6), cream, false, "snow_roof" if winter else "plain")
 	box(Vector3(cx, 20.0, front - 0.2), Vector3(width + 0.6, 0.8, 0.06), Color("34384a"))
 	box(Vector3(cx + 4.0, 20.6, -26.0), Vector3(5.0, 1.6, 5.0), cream)
 	# Cancello scorrevole bianco davanti allo zoccolo, verso il vicolo.
@@ -485,7 +488,7 @@ func apartment_block() -> void:
 ## Capannone rosso a destra del vicolo, con portone di assi e tetto piatto.
 func warehouse() -> void:
 	box(Vector3(7.0, 3.1, -23.0), Vector3(6.8, 6.2, 22.0), Color("a8362e"), true, "stone")
-	box(Vector3(7.0, 6.3, -23.0), Vector3(7.2, 0.25, 22.6), Color("cfc8b8"))
+	box(Vector3(7.0, 6.3, -23.0), Vector3(7.2, 0.25, 22.6), Color("cfc8b8"), false, "snow_roof" if winter else "plain")
 	box(Vector3(8.4, 2.2, -11.94), Vector3(3.4, 4.4, 0.1), Color("7c6a55"), false, "shutter")
 	box(Vector3(5.2, 1.7, -11.9), Vector3(3.0, 3.4, 0.15), Color("d7d1bf"))
 	for z in [-16.0, -21.0]:
@@ -507,7 +510,7 @@ func girl_house() -> void:
 	window(Vector3(-1.2, 1.9, LANE_Z1), PI, 1.2, 1.0)
 	door(Vector3(1.4, 0, LANE_Z1), PI, 1.0, 2.1)
 	box(Vector3(5.0, 1.6, cz + 1.3), Vector3(3.6, 3.2, 5.4), Color("d98c64"), true)
-	box(Vector3(5.0, 3.3, cz + 1.3), Vector3(3.8, 0.15, 5.6), Color("8a5a46"))
+	box(Vector3(5.0, 3.3, cz + 1.3), Vector3(3.8, 0.15, 5.6), Color("8a5a46"), false, "snow_roof" if winter else "plain")
 	var tiles := SurfaceTool.new()
 	var gables := SurfaceTool.new()
 	tiles.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -515,7 +518,7 @@ func girl_house() -> void:
 	tiles.set_color(Color("94644c"))
 	gables.set_color(tone)
 	gable_roof(tiles, gables, Vector2(0.1, cz), 6.4, 8.0, 5.6, 7.7, true, 0.6)
-	for item in [[tiles, Materials.roofs(), "CoppiCasaBambina"], [gables, Materials.walls(), "TimpaniCasaBambina"]]:
+	for item in [[tiles, Materials.roofs(winter), "CoppiCasaBambina"], [gables, Materials.walls(), "TimpaniCasaBambina"]]:
 		var mesh := MeshInstance3D.new()
 		mesh.name = item[2]
 		mesh.mesh = item[0].commit()

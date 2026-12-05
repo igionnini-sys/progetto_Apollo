@@ -4,14 +4,10 @@ const G = preload("res://scripts/utilities/geometry.gd")
 const Star = preload("res://scripts/gameplay/story_star.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
 const DestinationBeacon = preload("res://scripts/gameplay/destination_beacon.gd")
-const Batch = preload("res://scripts/environment/town_batch.gd")
+const Batch = preload("res://scripts/environment/christmas_batch.gd")
 const Track = preload("res://scripts/gameplay/race_track.gd")
 const PICKUP_SPACING_METRES := 150.0
 const FINAL_APPROACH_METRES := 85.0
-## Babbo Natale «aspetta in giardino»: ricompare quando Apollo, al ritorno, è a questa distanza da casa.
-const SANTA_VISIBLE_METRES := 60.0
-## Posti possibili per il regalo, rispetto a Babbo Natale (-z = davanti a lui), dal preferito.
-const GIFT_SPOTS: Array[Vector3] = [Vector3(1.5, 0, -0.6), Vector3(-1.5, 0, -0.6), Vector3(1.4, 0, 0.9), Vector3(-1.4, 0, 0.9), Vector3(0, 0, -1.7), Vector3(0, 0, 1.7)]
 var christmas_mode: bool = true
 var outbound_count: int = 0
 var pickup_stages: Array[int] = []
@@ -27,8 +23,6 @@ var festive_lights: Node3D
 var route_start: Vector3
 var marker: Node3D
 var marker_label: Label3D
-var gift: Node3D
-var santa: Node3D
 signal collected_item(is_present: bool, halfway: bool)
 
 func configure_route(home: Vector3, original_outbound_count: int, public_start: Vector3) -> void:
@@ -77,12 +71,6 @@ func restart() -> void:
 	for item in pickups:
 		item.queue_free()
 	pickups.clear()
-	if is_instance_valid(gift):
-		gift.queue_free()
-	gift = null
-	if is_instance_valid(santa):
-		santa.queue_free()
-	_create_santa()
 	if not is_instance_valid(marker):
 		marker = Node3D.new()
 		marker.name = "ProssimaTappaNatalizia"
@@ -103,15 +91,7 @@ func restart() -> void:
 		if is_present:
 			item = Node3D.new()
 			item.name = "Pacchetto"
-			G.box(item, Vector3.ZERO, Vector3(1.15, 1.15, 1.15), Color("d83e49"))
-			G.box(item, Vector3(0, 0.59, 0), Vector3(1.2, 0.08, 0.22), Color("ffe08a"))
-			G.box(item, Vector3(0, 0.59, 0), Vector3(0.22, 0.08, 1.2), Color("ffe08a"))
-			G.box(item, Vector3(0, 0, 0.59), Vector3(0.22, 1.16, 0.08), Color("ffe08a"))
-			G.box(item, Vector3(0.59, 0, 0), Vector3(0.08, 1.16, 0.22), Color("ffe08a"))
-			for side in [-1.0, 1.0]:
-				var loop := G.sphere(item, Vector3(side * 0.24, 0.72, 0), 0.23, Color("ffd661"))
-				loop.scale = Vector3(1.0, 0.45, 0.65)
-			G.sphere(item, Vector3(0, 0.73, 0), 0.13, Color("fff0ad"))
+			_wrap_pickup(item)
 			presents_total += 1
 		else:
 			item = Star.new()
@@ -128,6 +108,22 @@ func restart() -> void:
 	_update_pickup_visibility()
 	_update_route_arrows()
 	_update_marker()
+
+func _wrap_pickup(item: Node3D) -> void:
+	var batch := Batch.new()
+	var gold := Color("efc675")
+	batch.add("box", Vector3.ZERO, Vector3(1.15, 1.10, 1.15), Color("c33343"), 0.0, "gift_paper")
+	batch.add("box", Vector3.UP * 0.46, Vector3(1.18, 0.18, 1.18), Color("cb3d4c"), 0.0, "gift_paper")
+	batch.add("box", Vector3.UP * 0.554, Vector3(1.19, 0.014, 0.19), gold, 0.0, "satin")
+	batch.add("box", Vector3.UP * 0.556, Vector3(0.19, 0.016, 1.19), gold, 0.0, "satin")
+	for yaw in [0.0, PI / 2.0, PI, 3.0 * PI / 2.0]:
+		var offset := Vector3.BACK.rotated(Vector3.UP, yaw)
+		batch.add("box", offset * 0.579 - Vector3.UP * 0.09, Vector3(0.19, 0.90, 0.012), gold, yaw, "satin")
+		batch.add("box", offset * 0.594 + Vector3.UP * 0.457, Vector3(0.19, 0.19, 0.012), gold, yaw, "satin")
+	batch.add_transform("bow", Transform3D(Basis(Vector3.RIGHT, -PI / 2.0).scaled_local(Vector3(0.86, 0.76, 0.88)),
+		Vector3.UP * 0.62), gold, "satin")
+	batch.add("sphere", Vector3.UP * 0.646, Vector3(0.12, 0.11, 0.14), gold, 0.0, "satin")
+	batch.flush(item)
 
 func next_pickup_index() -> int:
 	for i in pickups.size():
@@ -182,10 +178,6 @@ func _sync_route_progress() -> void:
 func _physics_process(delta: float) -> void:
 	if not active or finished or points.is_empty():
 		return
-	if is_instance_valid(santa) and not santa.visible and stage >= outbound_count:
-		var home := points[-1]
-		if Vector2(vehicle.position.x - home.x, vehicle.position.z - home.z).length() < SANTA_VISIBLE_METRES:
-			santa.show()
 	var next := next_pickup_index()
 	if next >= 0:
 		var item := pickups[next]
@@ -219,7 +211,14 @@ func _physics_process(delta: float) -> void:
 	# L'accesso privato richiede precisione: non tagliare la curva davanti al cancello.
 	var near_gate := departure_points > 0 and stage >= points.size() - 2
 	var reach := 3.0 if stage < departure_points else (1.3 if near_gate else 7.0)
-	if stage < points.size() - 1 and distance < reach:
+	if _entered_home():
+		# Dentro il cancello conta solo il parcheggio: la curva d'ingresso può
+		# tagliare il punto guida in strada da qualunque lato si arrivi.
+		stage = points.size() - 1
+		_update_route_arrows()
+		changed.emit()
+		_update_marker()
+	elif stage < points.size() - 1 and distance < reach:
 		stage += 1
 		_update_route_arrows()
 		changed.emit()
@@ -235,6 +234,14 @@ func _physics_process(delta: float) -> void:
 		else:
 			parking_time = 0.0
 	_update_marker()
+
+## Rientro concluso e Apollo già oltre la soglia del cancello: il punto finale è nel cortile,
+## a HomeDeparture.SPAWN_DEPTH (7 m) dal cancello, quindi entro 6,5 m si è per forza dentro.
+func _entered_home() -> bool:
+	if departure_points == 0 or stage >= points.size() - 1 or stage < outbound_count or next_pickup_index() >= 0:
+		return false
+	var home := points[-1]
+	return Vector2(vehicle.position.x - home.x, vehicle.position.z - home.z).length() < 6.5
 
 func all_collected() -> bool:
 	return presents_collected == presents_total and stardust_collected == stardust_total
@@ -253,80 +260,8 @@ func instructions() -> String:
 	var goal := "Verso casa" if next < 0 else ("Prossimo: pacco" if pickups[next].get_meta("present") else "Prossima: stella")
 	return "%s  %s · segui le frecce" % [arrow, goal]
 
-## Il regalo di Babbo Natale per Apollo: quattro gomme nuove impilate, con nastri e fiocco dorati.
-## Sta accanto a Babbo Natale, nel primo punto libero da muri, cancello e furgone.
-func show_gift() -> void:
-	if is_instance_valid(gift):
-		gift.queue_free()
-	gift = Node3D.new()
-	gift.name = "QuattroGommeInRegalo"
-	get_parent().add_child(gift)
-	var figure: Vector3 = santa.get_child(0).global_position
-	var chosen: Vector3 = santa.global_basis * GIFT_SPOTS[0] + figure
-	for spot: Vector3 in GIFT_SPOTS:
-		var candidate: Vector3 = santa.global_basis * spot + figure
-		if gift_spot_clear(candidate):
-			chosen = candidate
-			break
-	gift.global_transform = Transform3D(santa.global_basis, chosen)
-	# Gomme a ciambella, con il foro e il battistrada scuro: impilate si riconoscono una per una.
-	var rubber := Materials.plastic(Color("1d2126"), 0.92)
-	for i in 4:
-		var shape := TorusMesh.new()
-		shape.inner_radius = 0.3
-		shape.outer_radius = 0.58
-		shape.rings = 40
-		shape.ring_segments = 14
-		var tire := MeshInstance3D.new()
-		tire.name = "Gomma%d" % (i + 1)
-		tire.mesh = shape
-		tire.material_override = rubber
-		tire.position = Vector3(0, 0.15 + 0.29 * i, 0)
-		gift.add_child(tire)
-	# Nastri incrociati sopra la pila e lungo i fianchi, poi il fiocco.
-	var top := 0.15 + 0.29 * 3 + 0.15
-	G.box(gift, Vector3(0, top, 0), Vector3(1.22, 0.05, 0.16), Color("f1c85a"))
-	G.box(gift, Vector3(0, top, 0), Vector3(0.16, 0.05, 1.22), Color("f1c85a"))
-	for side in [-1.0, 1.0]:
-		G.box(gift, Vector3(0, top * 0.5, side * 0.59), Vector3(0.16, top, 0.04), Color("f1c85a"))
-		G.box(gift, Vector3(side * 0.59, top * 0.5, 0), Vector3(0.04, top, 0.16), Color("f1c85a"))
-		var loop := G.sphere(gift, Vector3(side * 0.2, top + 0.1, 0), 0.19, Color("ffd661"))
-		loop.scale = Vector3(1.0, 0.45, 0.65)
-	G.sphere(gift, Vector3(0, top + 0.11, 0), 0.1, Color("fff0ad"))
-
-## Vero se la pila di gomme in `center` non entra in edifici, muri, cancello o nel furgone parcheggiato.
-func gift_spot_clear(center: Vector3) -> bool:
-	if vehicle == null or not vehicle.is_inside_tree():
-		return true
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.4, 1.5, 1.4)
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
-	# Sopra il marciapiede: il terreno non conta come ostacolo.
-	query.transform = Transform3D(Basis.IDENTITY, center + Vector3.UP * 1.15)
-	return vehicle.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
-
-func _create_santa() -> void:
-	santa = Node3D.new()
-	santa.name = "BabboNatale"
-	get_parent().add_child(santa)
-	santa.global_transform = vehicle.global_transform
-	var figure := Node3D.new()
-	figure.position = Vector3(2.8, 0, -2.6)
-	santa.add_child(figure)
-	G.sphere(figure, Vector3(0, 1.1, 0), 0.56, Color("b92330"))
-	G.cylinder(figure, Vector3(0, 0.9, 0), 0.54, 0.17, Color("222630"))
-	G.sphere(figure, Vector3(0, 1.92, 0), 0.34, Color("efc8ae"))
-	G.sphere(figure, Vector3(0, 1.71, -0.22), 0.30, Color("f3f1e8"))
-	G.cylinder(figure, Vector3(0, 2.23, 0), 0.36, 0.12, Color("f3f1e8"))
-	var hat := G.cylinder(figure, Vector3(0, 2.43, 0), 0.24, 0.36, Color("b92330"))
-	(hat.mesh as CylinderMesh).top_radius = 0.04
-	G.sphere(figure, Vector3(0, 2.63, 0), 0.12, Color("f3f1e8"))
-	for side in [-1, 1]:
-		G.sphere(figure, Vector3(side * 0.37, 0.25, -0.12), 0.22, Color("292c32"))
-		G.sphere(figure, Vector3(side * 0.58, 1.25, 0), 0.19, Color("f3f1e8"))
-
-## Mostra solo il tratto imminente: niente frecce opposte o tappe future sovrapposte.
+## Come nelle altre missioni le frecce coprono subito tutto il tragitto: prima l'intera andata, poi
+## l'intero ritorno. Le due metà si incrociano in centro e insieme confonderebbero la direzione.
 func _build_route_arrows() -> void:
 	route_arrows = Node3D.new()
 	route_arrows.name = "FrecceProssimoTratto"
@@ -358,25 +293,23 @@ func _update_route_arrows() -> void:
 	if not is_instance_valid(route_arrows):
 		return
 	route_arrows.show()
-	var ahead := 0.0
-	var next := next_pickup_index()
-	var last_segment := pickup_stages[next] if next >= 0 else points.size() - 1
+	var returning := stage >= outbound_count
 	for i in arrow_segments.size():
-		var show := i >= stage and i <= last_segment and ahead < 65.0
-		arrow_segments[i].visible = show
-		if show:
-			var from: Vector3 = route_start if i == 0 else points[i - 1]
-			ahead += from.distance_to(points[i])
+		arrow_segments[i].visible = (i >= outbound_count) == returning
 
-## Ghirlande sospese sulla carreggiata, senza collisioni e raggruppate in due mesh.
+## Luminarie sospese sulla carreggiata, con cavo curvo e lampadine separate.
 func _build_festive_lights() -> void:
 	festive_lights = Node3D.new()
 	festive_lights.name = "LuciDiNatale"
 	add_child(festive_lights)
 	var batch := Batch.new()
+	batch.spatial_details_enabled = true
+	batch.spatial_detail_active = true
 	var previous := route_start
 	var to_next := 35.0
-	var colors := [Color("ffd56a"), Color("ff6257"), Color("7ad9da"), Color("fff0aa")]
+	var colors := [Color("ffd6a4"), Color("f49f71"), Color("83d4c5"), Color("fff0be")]
+	var ribbon := Color("b82f3d")
+	var cable := Color("465440")
 	for i in points.size():
 		var next: Vector3 = points[i]
 		var direction := next - previous
@@ -389,15 +322,15 @@ func _build_festive_lights() -> void:
 				var center := previous + along * to_next
 				center.y = 5.9
 				var yaw := atan2(-along.x, -along.z)
-				batch.add("box", center, Vector3(8.0, 0.035, 0.035), Color("384d3b"), yaw, "plain")
-				for bulb in 13:
-					var offset := (float(bulb) - 6.0) * 0.61
-					var bulb_pos := center + across * offset - Vector3.UP * (0.16 + 0.25 * (1.0 - absf(offset) / 3.66))
-					batch.add("sphere", bulb_pos, Vector3.ONE * 0.22, colors[bulb % colors.size()], 0.0, "glow")
-				# Un fiocco rosso al centro completa le luminarie sospese.
-				for side_sign in [-1.0, 1.0]:
-					batch.add("sphere", center + across * side_sign * 0.32 - Vector3.UP * 0.44, Vector3(0.6, 0.30, 0.22), Color("c94047"))
-				batch.add("sphere", center - Vector3.UP * 0.44, Vector3.ONE * 0.22, Color("ffd56a"), 0.0, "glow")
+				batch.add("swag", center, Vector3.ONE, cable, yaw, "light_cable")
+				for bulb in 18:
+					var offset := (float(bulb) - 8.5) * 0.43
+					var socket := center + across * offset + Vector3.UP * (Batch.cable_height(offset) - 0.074)
+					batch.add("cylinder", socket, Vector3(0.089, 0.126, 0.089), Color("4a4b3b"), 0.0, "light_cable")
+					batch.add("sphere", socket - Vector3.UP * 0.14, Vector3(0.12, 0.22, 0.12), colors[bulb % colors.size()], 0.0, "christmas_bulb")
+				var bow_center := center + Vector3.UP * (Batch.cable_height(0.0) - 0.10)
+				batch.add("bow", bow_center, Vector3.ONE, ribbon, yaw, "satin")
+				batch.add("sphere", bow_center, Vector3(0.15, 0.15, 0.17), ribbon, 0.0, "satin")
 				to_next += 38.0
 			to_next -= length
 		previous = next

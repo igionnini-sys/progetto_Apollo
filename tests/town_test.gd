@@ -47,6 +47,18 @@ func run() -> void:
 		road_clear = road_clear and not world.race_blocks(footprint)
 	world.race_segments = old_segments
 	check(road_clear, "Via Trieste libera dagli edifici, conservando la casa oltre la scuola")
+	check(int(world.free_road_stats.clipped) > 0, "Corridoi carrabili applicati anche alla città della missione scuola")
+	var block := PackedVector2Array([Vector2(-7, -7), Vector2(7, -7), Vector2(7, 7), Vector2(-7, 7)])
+	var lane := PackedVector2Array([Vector2(-3, -1), Vector2(3, -1), Vector2(3, 1), Vector2(-3, 1)])
+	var pieces: Array = world.subtract_road(block, lane)
+	var area := 0.0
+	var closed_lane_clear := pieces.size() == 2
+	for piece: PackedVector2Array in pieces:
+		area += absf(world.signed_area(piece))
+		closed_lane_clear = closed_lane_clear and Geometry2D.intersect_polygons(piece, lane).is_empty() and not Geometry2D.triangulate_polygon(piece).is_empty()
+	check(closed_lane_clear and is_equal_approx(area, 184.0), "Un vicolo interamente contenuto nell'isolato lascia due impronte valide")
+	var rows: PackedFloat32Array = world.town.facade_rows(7.7, 3, 1.55, 2.95, 1.48)
+	check(rows.size() == 2 and rows[-1] + 1.48 <= 7.7, "Le cornici dell'ultimo piano restano sotto la gronda anche con altezze intermedie")
 	check(world.has_node("CortiliStimati") and world.has_node("ParcheggiOSM") and not world.urban_ground.is_empty(), "Cortili stimati e parcheggi mappati visibili")
 	check(stats.landmarks == 4, "Municipio, chiesa, santuario e plesso scolastico nelle impronte reali")
 	check(world.has_node("PiazzaMadonnaDelleGrazie/Autobloccanti") and world.has_node("SantuarioMadonnaDelleGrazie/CupolaRame") and world.has_node("Parco_madonna/AreaGiochiFoto"), "Piazza Madonna e area giochi visibili anche nell'esplorazione della città")
@@ -55,9 +67,16 @@ func run() -> void:
 	check(stats.signals == 2 and stats.cars == 0 and stats.street_signs == 0, "Semafori mappati, nessuna auto parcheggiata e nessuna targa con il nome della via")
 	# I ciuffi d'erba sono divisi in blocchi spaziali da 80 m (visibili fino a 150 m): contano a parte.
 	var tuft_chunks := 0
+	var planters := 0
+	var plant_meshes := 0
 	for decoration in world.get_node("ArrediCittadini").get_children():
 		if decoration.name.begins_with("Town_tuft_"):
 			tuft_chunks += 1
+		elif decoration.name.begins_with("Town_planter_terracotta"):
+			planters += decoration.multimesh.instance_count
+		elif decoration.name.begins_with("Town_planter_leaves_"):
+			plant_meshes += decoration.multimesh.instance_count
+	check(planters > 0 and planters == plant_meshes, "Vaso e foglie modellati per ciascuna fioriera")
 	check(stats.batches - tuft_chunks < 80 and stats.instances > stats.batches * 10, "Dettagli ripetuti raggruppati con MultiMesh (%d forme + %d blocchi di ciuffi)" % [stats.batches - tuft_chunks, tuft_chunks])
 	check(not world.town.clear_position(main.vehicle.position, 1.0), "Esclusione decorazioni dalla carreggiata")
 	# L'indice spaziale deve conservare i risultati della ricerca completa, anche ai bordi delle celle.

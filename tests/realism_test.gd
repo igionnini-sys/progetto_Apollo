@@ -4,6 +4,7 @@ extends SceneTree
 ## ciuffi d'erba in blocchi con distanza di visibilità, tronchi con corteccia e antenne sui tetti.
 ## L'aspetto si controlla con `tests/realism_capture.gd`, che richiede il renderer reale.
 const Batch = preload("res://scripts/environment/town_batch.gd")
+const RoadSurface = preload("res://scripts/environment/road_surface.gd")
 var failures: int = 0
 
 func _initialize() -> void:
@@ -23,6 +24,13 @@ func wear_vertices(world: Node3D, seed_value: int) -> PackedVector3Array:
 	var arrays := builder.commit_to_arrays()
 	return arrays[Mesh.ARRAY_VERTEX]
 
+func surface_area(builder: SurfaceTool) -> float:
+	var vertices: PackedVector3Array = builder.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+	var area := 0.0
+	for i in range(0, vertices.size(), 3):
+		area += (vertices[i + 1] - vertices[i]).cross(vertices[i + 2] - vertices[i]).length() * 0.5
+	return area
+
 func run() -> void:
 	var shader_count := 0
 	for file in DirAccess.get_files_at("res://assets/shaders"):
@@ -31,6 +39,19 @@ func run() -> void:
 			check(shader != null, "Shader caricato: " + file)
 			shader_count += 1
 	check(shader_count >= 30, "Shader originali presenti (%d)" % shader_count)
+	var surfaces := RoadSurface.new()
+	var main_road := SurfaceTool.new()
+	var side_road := SurfaceTool.new()
+	var pavement := SurfaceTool.new()
+	for builder in [main_road, side_road, pavement]:
+		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surfaces.ribbon(main_road, Vector3(-6, 0, 0), Vector3(6, 0, 0), 2.0, 0.0, 0)
+	surfaces.ribbon(side_road, Vector3(0, 0, -6), Vector3(0, 0, 6), 2.0, 0.0, 1)
+	surfaces.disc(side_road, Vector3.ZERO, 2.0, 0.0, 2)
+	surfaces.add(pavement, PackedVector2Array([Vector2(-7, -7), Vector2(7, -7), Vector2(7, 7), Vector2(-7, 7)]), 0.0, 3)
+	surfaces.flush()
+	check(is_equal_approx(surface_area(main_road), 48.0) and is_equal_approx(surface_area(side_road), 32.0)
+		and is_equal_approx(surface_area(pavement), 116.0), "Incrocio, calotta e pavimentazione coprono il suolo una volta sola")
 
 	var main: Node3D = load("res://scenes/main/main.tscn").instantiate()
 	main.use_volpiano = true
@@ -101,16 +122,23 @@ func run() -> void:
 	check(chunked >= 2, "Le forme più numerose sono divise in blocchi spaziali (%d blocchi di chiome e pareti)" % chunked)
 
 	# Alberi e tetti.
-	var trunks := world.get_node("ArrediCittadini/Town_trunk_bark") as MultiMeshInstance3D
+	var trunks: MultiMeshInstance3D
+	var crown_node: MultiMeshInstance3D
+	for child in world.get_node("ArrediCittadini").get_children():
+		if child is not MultiMeshInstance3D:
+			continue
+		if child.name.begins_with("Town_trunk_bark"):
+			trunks = child
+		if child.name.begins_with("Town_blob_foliage"):
+			crown_node = child
 	var bark := trunks.material_override as ShaderMaterial
 	check(bark != null and bark.shader.resource_path.ends_with("bark.gdshader"), "Tronchi con corteccia")
 	check(int(world.town.stats.get("antennas", 0)) > 0, "Antenne e parabole sui tetti vicino al percorso (%d)" % int(world.town.stats.get("antennas", 0)))
-	var crown_node: MultiMeshInstance3D
-	for child in world.get_node("ArrediCittadini").get_children():
-		if child is MultiMeshInstance3D and child.name.begins_with("Town_blob_foliage"):
-			crown_node = child
 	var foliage := crown_node.material_override as ShaderMaterial
 	check(foliage != null and foliage.shader.resource_path.ends_with("foliage.gdshader"), "Chiome con ammassi di foglie")
+	var crown_uv: PackedVector2Array = crown_node.multimesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV2]
+	check(crown_uv.has(Vector2(1.0, 0.0)) and not crown_uv.has(Vector2.ZERO)
+		and foliage.get_shader_parameter("branch_texture") is Texture2D, "Chiome delle latifoglie composte da rametti con texture fotografica")
 
 	main.queue_free()
 	await process_frame
