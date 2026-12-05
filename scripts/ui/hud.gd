@@ -49,6 +49,7 @@ var default_focus: Control = null
 const Controls = preload("res://scripts/utilities/controls.gd")
 const Quality = preload("res://scripts/utilities/quality.gd")
 const DisplayOptions = preload("res://scripts/utilities/display_options.gd")
+const GraphicsLevels = preload("res://scripts/utilities/graphics_levels.gd")
 const GOLD = Color("ffd27a")
 const KEYBOARD_DRIVE := "WASD / Frecce  guida    SPAZIO  frena    R  riposiziona    ESC  pausa"
 const KEYBOARD_EXTRA := "L  fari     H  clacson     C  visuale     Pag↑ / Pag↓  distanza telecamera"
@@ -1168,10 +1169,8 @@ func show_settings(from_pause: bool = false) -> void:
 	setting_slider("Musica", "music", 0, 1, 0.05)
 	setting_slider("Effetti e motore", "effects", 0, 1, 0.05)
 	setting_slider("Reattività camera", "camera", 1, 6, 0.5)
+	# Il livello grafico (Bassa … Ultra) è nella pagina «Grafica e schermo»; le ombre restano un interruttore a parte.
 	var toggles := [["gentle", "Guida tranquilla · massimo 36 km/h"], ["reduced_motion", "Movimenti ridotti · camera e giochi"], ["shadows", "Ombre del sole"]]
-	# Sui dispositivi mobili il profilo grafico è unico e leggero: l'interruttore non avrebbe effetto.
-	if not Quality.mobile():
-		toggles.append(["hq_graphics", "Grafica avanzata · luci morbide e riflessi"])
 	toggles.append(["show_fps", "Contatore FPS · in alto sullo schermo"])
 	var toggle_buttons: Array = []
 	for pair in toggles:
@@ -1203,7 +1202,7 @@ func show_settings(from_pause: bool = false) -> void:
 	content.add_child(assist_button)
 	var display_button := Button.new()
 	display_button.custom_minimum_size.y = 52
-	display_button.text = "Schermo, risoluzione e upscaling   ›"
+	display_button.text = ("Schermo, risoluzione e upscaling" if Quality.mobile() else "Qualità grafica, schermo e risoluzione") + "   ›"
 	paint_button(display_button, Color("355c6c"))
 	display_button.pressed.connect(func():
 		if is_instance_valid(get_parent().audio):
@@ -1232,7 +1231,8 @@ func show_settings(from_pause: bool = false) -> void:
 
 ## Schermo intero, risoluzione e upscaling. Il computer può scegliere la finestra; su Android resta la risoluzione 3D.
 func show_display_settings(from_pause: bool = false) -> void:
-	clear_card("Schermo e grafica", "Schermo intero, risoluzione e upscaling. I cambiamenti si applicano subito.", "IMPOSTAZIONI DI GIOCO")
+	var subtitle := "Schermo intero, risoluzione e upscaling." if Quality.mobile() else "Qualità grafica, schermo intero, risoluzione e upscaling."
+	clear_card("Schermo e grafica", subtitle + " I cambiamenti si applicano subito.", "IMPOSTAZIONI DI GIOCO")
 	submenu = "display"
 	settings_from_pause = from_pause
 	content.add_theme_constant_override("separation", 12)
@@ -1246,6 +1246,31 @@ func show_display_settings(from_pause: bool = false) -> void:
 		info.text = Quality.summary(get_window().size, int(settings.resolution), int(settings.upscaler))
 		if settings.adaptive:
 			info.text += "\n" + Quality.adaptive_summary(get_window().size, int(settings.resolution))
+	# Livello grafico: solo sul computer (sui dispositivi mobili il profilo leggero è unico).
+	if not Quality.mobile():
+		var graphics_button := Button.new()
+		graphics_button.custom_minimum_size.y = 52
+		paint_button(graphics_button, Color("355c6c"))
+		var graphics_info := Label.new()
+		var refresh_graphics := func():
+			graphics_button.text = "‹   Qualità grafica: " + GraphicsLevels.label(int(settings.graphics)) + "   ›"
+			graphics_info.text = GraphicsLevels.describe(int(settings.graphics))
+		graphics_button.tooltip_text = "Bassa, Media, Alta o Ultra: ombre, occlusione ambientale, luce riflessa, antialiasing e dettaglio delle superfici"
+		graphics_button.pressed.connect(func():
+			if is_instance_valid(main.audio):
+				main.audio.click()
+			settings.graphics = (int(settings.graphics) + 1) % GraphicsLevels.NAMES.size()
+			refresh_graphics.call()
+			main.apply_settings()
+		)
+		content.add_child(graphics_button)
+		rows.append([graphics_button])
+		graphics_info.add_theme_font_size_override("font_size", 21)
+		graphics_info.add_theme_color_override("font_color", Color("c1dcdb"))
+		graphics_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		graphics_info.custom_minimum_size.x = 860
+		content.add_child(graphics_info)
+		refresh_graphics.call()
 	if DisplayOptions.can_change_window():
 		var fullscreen := CheckButton.new()
 		fullscreen.text = "Schermo intero"

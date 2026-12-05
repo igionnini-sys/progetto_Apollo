@@ -37,3 +37,10 @@ anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/msaa_3d.mobile=0
 anti_aliasing/quality/use_debanding=true
 environment/defaults/default_clear_color=Color(0.56, 0.77, 0.87, 1)
+
+[shader_globals]
+
+apollo_detail={
+"type": "float",
+"value": 2.0
+}

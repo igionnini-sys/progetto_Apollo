@@ -25,6 +25,7 @@ const CutscenePlayer = preload("res://scripts/gameplay/cutscene_player.gd")
 const IntroPlayer = preload("res://scripts/ui/intro_player.gd")
 const SaveStore = preload("res://scripts/utilities/save_store.gd")
 const Atmosphere = preload("res://scripts/environment/atmosphere.gd")
+const GraphicsLevels = preload("res://scripts/utilities/graphics_levels.gd")
 const Quality = preload("res://scripts/utilities/quality.gd")
 const DisplayOptions = preload("res://scripts/utilities/display_options.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
@@ -932,7 +933,8 @@ func apply_settings() -> void:
 	if is_instance_valid(camera_rig):
 		camera_rig.sensitivity = settings.camera
 		camera_rig.reduced_motion = settings.reduced_motion
-	Atmosphere.apply_quality(environment, sun, settings.hq_graphics, settings.shadows)
+	GraphicsLevels.apply(get_viewport(), int(settings.graphics))
+	Atmosphere.apply_quality(environment, sun, int(settings.graphics), settings.shadows)
 	Materials.set_reduced_motion(settings.reduced_motion)
 	DisplayOptions.apply_window(get_window(), settings)
 	update_adaptive_resolution()
