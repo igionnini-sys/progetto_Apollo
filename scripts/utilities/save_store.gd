@@ -1,10 +1,11 @@
 extends RefCounted
 ## Un solo documento locale, senza coordinate o dati personali.
 const Quality = preload("res://scripts/utilities/quality.gd")
-const DEFAULTS = {"music": 0.35, "effects": 0.65, "gentle": false, "reduced_motion": false, "shadows": true, "hq_graphics": true, "show_fps": false, "fullscreen": false, "resolution": 0, "upscaler": 1, "adaptive": false, "camera": 4.0, "race_assist": 0.5}
+const GraphicsLevels = preload("res://scripts/utilities/graphics_levels.gd")
+const DEFAULTS = {"music": 0.35, "effects": 0.65, "gentle": false, "reduced_motion": false, "shadows": true, "graphics": 2, "show_fps": false, "fullscreen": false, "resolution": 0, "upscaler": 1, "adaptive": false, "camera": 4.0, "race_assist": 0.5}
 ## Impostazioni intere: intervallo ammesso. `resolution` è il lato corto del 3D in pixel (0 = automatica, 100000 = nativa);
-## `upscaler` 0 = bilineare, 1 = FSR 1.0, 2 = FSR 2.2 (vedi Quality).
-const INTEGER_RANGES := {"resolution": [0, 100000], "upscaler": [0, 2]}
+## `upscaler` 0 = bilineare, 1 = FSR 1.0, 2 = FSR 2.2 (vedi Quality); `graphics` 0 = Bassa … 3 = Ultra (vedi GraphicsLevels).
+const INTEGER_RANGES := {"resolution": [0, 100000], "upscaler": [0, 2], "graphics": [0, 3]}
 ## Tutti i traguardi dell'album, nell'ordine in cui compaiono.
 const ACHIEVEMENTS := ["wallet", "all_money", "gino_helper", "gino_express", "apollo_splendente", "natale"]
 ## Modalità delle consegne con un record di tempo proprio: livello di aiuto, eventualmente in guida tranquilla.
@@ -49,6 +50,7 @@ func read_document(filename: String) -> Dictionary:
 func restore() -> void:
 	settings = DEFAULTS.duplicate()
 	settings.adaptive = Quality.default_adaptive()
+	settings.graphics = GraphicsLevels.default_level()
 	parks = []
 	stories = []
 	achievements = []
@@ -63,28 +65,40 @@ func restore() -> void:
 
 ## Un intero nell'intervallo ammesso; qualsiasi altra cosa (testo, decimali, fuori scala) torna al valore predefinito.
 ## Per `resolution` sono validi 0, 100000 e i lati corti ragionevoli (360–4320 px).
-func valid_integer(key: String, value: Variant) -> int:
+func valid_integer(key: String, value: Variant, fallback: Variant = null) -> int:
+	var default: int = DEFAULTS[key] if fallback == null else int(fallback)
 	if not (value is float or value is int) or not is_finite(float(value)) or float(value) != floorf(float(value)):
-		return DEFAULTS[key]
+		return default
 	var number := int(value)
 	var bounds: Array = INTEGER_RANGES[key]
 	if number < bounds[0] or number > bounds[1]:
-		return DEFAULTS[key]
+		return default
 	if key == "resolution" and number != 0 and number != bounds[1] and (number < 360 or number > 4320):
-		return DEFAULTS[key]
+		return default
 	return number
+
+## Predefinito di un'impostazione assente o non valida. Dipendono dal dispositivo la risoluzione adattiva e il livello
+## grafico; per il livello vale anche il vecchio interruttore «Grafica avanzata» (`hq_graphics`): attivo = Alta, spento = Media.
+func default_for(key: String, source: Dictionary) -> Variant:
+	if key == "adaptive":
+		return Quality.default_adaptive()
+	if key == "graphics":
+		var legacy: Variant = source.get("hq_graphics")
+		if legacy is bool:
+			return GraphicsLevels.HIGH if legacy else GraphicsLevels.MEDIUM
+		return GraphicsLevels.default_level()
+	return DEFAULTS[key]
 
 func apply_document(data: Dictionary) -> void:
 	var source: Variant = data.get("settings", {})
 	if source is Dictionary:
 		for key in DEFAULTS:
-			# Unica impostazione con un predefinito che dipende dal dispositivo: la risoluzione adattiva.
-			var fallback: Variant = Quality.default_adaptive() if key == "adaptive" else DEFAULTS[key]
+			var fallback: Variant = default_for(key, source)
 			var value: Variant = source.get(key, fallback)
 			if DEFAULTS[key] is bool:
 				settings[key] = value if value is bool else fallback
 			elif INTEGER_RANGES.has(key):
-				settings[key] = valid_integer(key, value)
+				settings[key] = valid_integer(key, value, fallback)
 			elif (value is float or value is int) and is_finite(float(value)):
 				settings[key] = clampf(float(value), 1.0 if key == "camera" else 0.0, 6.0 if key == "camera" else 1.0)
 	parks = validated_ids(data.get("parks", []), ["madonna", "san_grato"])
