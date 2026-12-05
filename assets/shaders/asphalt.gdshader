@@ -3,6 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // Asfalto: inerte a grana grossa e fine, rappezzi, polvere, macchie d'olio, reticolo di fessure
 // nelle zone ammalorate e sigillature di bitume lunghe e sottili.
 #include "res://assets/shaders/noise.gdshaderinc"
+#include "res://assets/shaders/photo.gdshaderinc"
 
 uniform vec3 base_color : source_color = vec3(0.36, 0.39, 0.42);
 uniform float wear = 0.0;
@@ -27,10 +28,13 @@ void fragment() {
 	float aggregate = apollo_hash(floor(p * 90.0));
 	float pebble = smoothstep(0.7, 0.95, apollo_hash(floor(p * 34.0)));
 
-	vec3 c = base_color * (0.82 + patches * 0.26);
+	// Foto dell'asfalto (solo sul computer): con la grana vera quella procedurale fine si attenua.
+	ApolloPhoto photo = apollo_photo(world_pos, vec3(0.0, 1.0, 0.0));
+	float procedural_grain = 1.0 - 0.75 * photo.weight;
+	vec3 c = base_color * (0.82 + patches * 0.26) * photo.tint;
 	c = mix(c, c * vec3(0.86, 0.87, 0.90), repair * 0.32 * mid_detail);
-	c *= 1.0 + ((coarse - 0.5) * 0.12 + (fine - 0.5) * 0.10) * close_detail;
-	c *= 1.0 + (aggregate - 0.5) * 0.18 * grain_fade + pebble * 0.07 * close_detail;
+	c *= 1.0 + ((coarse - 0.5) * 0.12 + (fine - 0.5) * 0.10) * close_detail * procedural_grain;
+	c *= 1.0 + ((aggregate - 0.5) * 0.18 * grain_fade + pebble * 0.07 * close_detail) * procedural_grain;
 
 	// Polvere e sabbia chiara accumulate a chiazze; olio dei motori più scuro e lucido.
 	// Uscite anticipate esatte: dove la maschera è nulla il risultato non cambia.
@@ -83,12 +87,13 @@ void fragment() {
 	if (close_detail > 0.0) {
 		float gx = apollo_noise(p * 14.0 + vec2(0.06, 0.0)) - apollo_noise(p * 14.0 - vec2(0.06, 0.0));
 		float gz = apollo_noise(p * 14.0 + vec2(0.0, 0.06)) - apollo_noise(p * 14.0 - vec2(0.0, 0.06));
-		world_n = normalize(vec3(gx * 0.18 * close_detail, 1.0, gz * 0.18 * close_detail));
+		world_n = normalize(vec3(gx * 0.18 * close_detail * procedural_grain, 1.0, gz * 0.18 * close_detail * procedural_grain));
 	}
 #endif
+	world_n = apollo_photo_bumped(world_n, vec3(0.0, 1.0, 0.0), photo);
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
 
 	ALBEDO = c;
-	ROUGHNESS = clamp(0.86 - patches * 0.10 - repair * 0.08 - oil * 0.28 - sealed * 0.22 - crazing * 0.1 + (fine - 0.5) * 0.08 * close_detail, 0.5, 0.95);
+	ROUGHNESS = clamp(0.86 + photo.roughness - patches * 0.10 - repair * 0.08 - oil * 0.28 - sealed * 0.22 - crazing * 0.1 + (fine - 0.5) * 0.08 * close_detail, 0.5, 0.95);
 	SPECULAR = 0.36 + pebble * 0.16 * close_detail + sealed * 0.1;
 }

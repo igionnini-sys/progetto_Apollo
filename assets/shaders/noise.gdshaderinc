@@ -5,6 +5,9 @@
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 #define APOLLO_LIGHT
 #endif
+// Dettaglio scelto dal livello grafico del computer (GraphicsLevels): 0 Bassa, 1 Media, 2 Alta, 3 Ultra.
+// Con APOLLO_LIGHT non conta: OpenGL usa sempre la versione leggera.
+global uniform float apollo_detail;
 // Hash senza seno: stabile rispetto agli arrotondamenti dei compilatori GPU,
 // quindi i valori ai vertici delle celle coincidono da entrambi i lati (niente gradini).
 float apollo_hash(vec2 p) {
@@ -33,12 +36,19 @@ float apollo_fbm(vec2 p) {
 	}
 	return value * 1.25;
 #else
-	for (int i = 0; i < 4; i++) {
+	// Bassa: 2 ottave come OpenGL; Media e Alta: 4 (l'originale); Ultra: 6. Il risultato è riportato sempre
+	// sull'intervallo delle 4 ottave (0,9375), così soglie e colori degli shader non cambiano.
+	int octaves = apollo_detail < 0.5 ? 2 : (apollo_detail > 2.5 ? 6 : 4);
+	for (int i = 0; i < 6; i++) {
+		if (i >= octaves) {
+			break;
+		}
 		value += amplitude * apollo_noise(p);
 		p = p * 2.03 + vec2(13.1, 7.7);
 		amplitude *= 0.5;
 	}
-	return value;
+	// Dopo il ciclo amplitude vale 0,5^(ottave+1): la somma delle ampiezze è 1 - 2 · amplitude.
+	return octaves == 4 ? value : value * 0.9375 / (1.0 - 2.0 * amplitude);
 #endif
 }
 

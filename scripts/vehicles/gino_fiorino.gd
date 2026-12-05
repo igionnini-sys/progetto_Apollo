@@ -3,6 +3,7 @@ extends Node3D
 ## Geometria originale (nessun marchio, livrea o targa reale). Fronte -Z, lunghezza circa 3,75 m, origine a terra.
 ## Resa fotorealistica senza texture: vernice con clearcoat e sporco nei colori dei vertici, ruote tornite,
 ## passaruota, ottiche a più strati, guarnizioni, specchietti e cassette di frutta con listelli.
+const GraphicsLevels = preload("res://scripts/utilities/graphics_levels.gd")
 const G = preload("res://scripts/utilities/geometry.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
 const VehicleMesh = preload("res://scripts/vehicles/vehicle_mesh.gd")
@@ -55,6 +56,7 @@ func _ready() -> void:
 			wheel_arch(side, axle)
 			wheel(Vector3(side * WHEEL_X, WHEEL_RADIUS, axle), side)
 	fruit_crates()
+	GraphicsLevels.configure_vehicle(self)
 	if Quality.mobile():
 		merge_for_mobile()
 
@@ -384,6 +386,7 @@ func rear_end() -> void:
 		reverse_beam.spot_range = 5.5
 		reverse_beam.spot_angle = 58.0
 		reverse_beam.visible = false
+		GraphicsLevels.configure_vehicle_light(reverse_beam)
 		add_child(reverse_beam)
 		reverse_lights.append(reverse_beam)
 	# Paraspruzzi dietro le ruote posteriori e luce targa.

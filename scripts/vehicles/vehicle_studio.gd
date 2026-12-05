@@ -1,6 +1,7 @@
 extends RefCounted
 ## Vetrina con luce neutra, fondale continuo e pannelli di riflessione.
 const Materials = preload("res://scripts/utilities/materials.gd")
+const GraphicsLevels = preload("res://scripts/utilities/graphics_levels.gd")
 
 static func setup(stage: Node3D, camera: Camera3D, sun: DirectionalLight3D = null) -> void:
 	if sun != null:
@@ -70,3 +71,13 @@ static func setup(stage: Node3D, camera: Camera3D, sun: DirectionalLight3D = nul
 		light.shadow_enabled = false
 		stage.add_child(light)
 		light.look_at(stage.to_global(Vector3(0, 1, 0)))
+	# Ultra: sonda di riflessione aggiornata una volta, così carrozzeria e vetri riflettono fondale e pannelli.
+	if GraphicsLevels.ultra_lighting(GraphicsLevels.level):
+		var probe := ReflectionProbe.new()
+		probe.name = "SondaVetrina"
+		probe.position = Vector3(0, 3.0, 0)
+		probe.size = Vector3(26, 12, 26)
+		probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		probe.cull_mask = 2
+		probe.layers = 2
+		stage.add_child(probe)

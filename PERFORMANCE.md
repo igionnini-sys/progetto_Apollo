@@ -1,5 +1,39 @@
 # Verifica grafica
 
+## Livelli grafici del computer del 5 dicembre 2026
+
+Impostazioni → «Qualità grafica, schermo e risoluzione» → **Qualità grafica**: Bassa, Media, Alta, Ultra (chiave salvata `graphics`, 0–3). La tabella dei livelli è in `scripts/utilities/graphics_levels.gd`. Il vecchio interruttore «Grafica avanzata» (`hq_graphics`) viene convertito una volta: attivo → Alta, spento → Media. Al primo avvio il livello è Alta, Media con una GPU integrata, Bassa con OpenGL. Ultra non è mai il livello di partenza. «Ombre del sole» resta un interruttore separato. Su Android non cambia nulla: il profilo mobile è unico e il selettore non compare.
+
+| | Bassa | Media | Alta | Ultra |
+| --- | --- | --- | --- | --- |
+| Ombre del sole | 1 cascata, 60 m, mappa 2048, filtro minimo | 2 cascate, 100 m, 4096 | 4 cascate, 150 m, 4096 (come prima) | 4 cascate, 250 m, 8192, filtro massimo |
+| Antialiasing | nessuno | MSAA 2× | MSAA 4× | MSAA 4× + SMAA |
+| SSAO / SSIL | no | solo SSAO, bassa | entrambe (come prima) | SSAO a piena risoluzione, SSIL media |
+| Glow / riflessi del cielo | no / 64 | sì / 128 | sì / 128 | bloom più ampio / 256 |
+| Rumore degli shader (`apollo_detail`) | 2 ottave | 4 | 4 | 6, riportate sullo stesso intervallo |
+| Texture fotografiche | no | sì | sì | sì, con seconda lettura contro la ripetizione |
+| Solo Ultra (Forward+) | | | | SDFGI, nebbia volumetrica, SSR, fari e retromarcia con ombre, sonda di riflessione in vetrina |
+
+**Texture fotografiche** (`assets/textures/pc/`, `assets/shaders/photo.gdshaderinc`, crediti in `ASSET_CREDITS.md`). Cinque materiali CC0 di Poly Haven in 2K (colore, normal map, rugosità): asfalto, intonaco, prato, pavimentazione e grana dei coppi. Proiezione nel mondo in scala reale, quindi non dipendono dalle UV dei modelli. Il colore della foto entra in modo relativo (foto / colore medio): la tinta procedurale resta, con scarti medi per zona entro l'1–3% nelle catture. I file pesano 40 MiB, le texture importate (BC7/BC5 con mipmap) circa 67 MiB. Filtro anisotropico 16×. Usate solo con Forward+ fuori dal profilo mobile: con OpenGL il codice non viene compilato e le texture non si caricano. Sono escluse dall'export Android.
+
+**SDFGI e cielo**: SDFGI legge il cielo dalla cubemap della radianza senza la tinta calda della luce ambiente, quindi le ombre viravano al blu e la scena si scuriva. In Ultra il cielo letto dalla cubemap perde il 60% della saturazione (`sky.gdshader`, solo `AT_CUBEMAP_PASS`) e l'energia SDFGI è 1,3. Nelle scene notturne (missione di Natale, metadato `apollo_night`) SDFGI resta spento: ignorerebbe la luce ambiente regolata a mano. Lì Ultra conserva fari con ombre, nebbia e riflessi. La nebbia volumetrica è leggera (0,001): più densa schiariva tutta la città vista dall'alto. I veicoli sono dinamici per SDFGI (`gi_mode`), così non lasciano la loro sagoma dove passano. Il faro di Apollo parte 11 cm più avanti (−2,76 m, appena fuori dal modello, che arriva a −2,73 m), così le sue ombre non lo coprono.
+
+**Misure** (RTX 4080, Ryzen 7 5700X3D, Godot 4.7.2 Forward+/Vulkan, metodo di `tests/performance_capture.gd`, mediana del fotogramma a Volpiano, seconda serie; la prima di ogni sessione include la compilazione degli shader e non è usata). «Prima» è Alta senza foto (`--no-photos`), cioè la grafica precedente.
+
+| Volpiano | Prima | Bassa | Media | Alta | Ultra (senza luci Ultra) | Ultra |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1920 × 1080 | 3,80 ms | 2,51 ms | 2,97 ms | 3,93–4,12 ms | 5,54 ms | 8,8–9,2 ms (p95 13,6–14,4) |
+| 2560 × 1440 | 4,92 ms | 2,54 ms | 3,74 ms | 5,15–5,44 ms | 7,58 ms | 11,3 ms (p95 15,9–16,0) |
+
+- Le texture fotografiche costano circa 0,1–0,3 ms (Alta contro Prima).
+- Le luci Ultra (SDFGI, nebbia volumetrica, SSR) aggiungono circa 3,5 ms. Il p95 di Ultra è più alto perché il benchmark sposta il furgone a scatti lungo il percorso e SDFGI ricalcola le sue cascate: è un caso peggiore della guida normale, ma non è stato misurato con una guida reale.
+- Nel circuito: Alta 3,4 ms, Ultra 4,4 ms a 1080p; 3,5 e 6,4 ms a 1440p.
+- Bassa non scende sotto 2,5 ms anche a 1440p: lì il limite è la CPU (chiamate di disegno), non la GPU.
+
+Non misurato: GPU di fascia media o integrate, dove Ultra va considerato sperimentale. Ultra a 1440p su una GPU più lenta della 4080 richiederà probabilmente FSR.
+
+**Verifiche**: `tests/graphics_levels_test.gd` (tabella, ambiente e sole per livello, impostazioni globali, salvataggio e conversione, selettore del menu, luci e veicoli dinamici; con Vulkan e con OpenGL). Catture `tests/realism_capture.gd -- --graphics=N [--no-photos]` per tutti i livelli. `tests/performance_capture.gd -- --graphics=N [--no-photos] [--size=2560x1440]` scrive `build/verifica/performance-<livello>[-senza-foto]-<larghezza>.json`.
+
 ## Profilo Android del 4 dicembre 2026
 
 Su un telefono di fascia media (segnalato: Redmi Note 15 Pro 5G) il gioco girava con pochi FPS. **Nessuna misura è stata fatta sul dispositivo**: i dati sotto vengono da un PC (RTX 4080) che emula il renderer di Android (`--rendering-method gl_compatibility`) e contano il lavoro che la GPU del telefono dovrebbe fare (chiamate di disegno, triangoli), non i millisecondi. Su una RTX 4080 i tempi GPU restano identici con e senza gli shader alleggeriti (il costo dei pixel è sotto la soglia di misura), quindi per gli shader si riportano solo i conteggi statici.
@@ -12,7 +46,7 @@ Su un telefono di fascia media (segnalato: Redmi Note 15 Pro 5G) il gioco girava
 - shader procedurali con molte valutazioni di rumore per pixel (cielo ridisegnato a ogni frame a schermo intero).
 
 **Cosa è cambiato**
-- `scripts/utilities/quality.gd`: profilo mobile (`OS.has_feature("mobile")`, oppure `-- --mobile-profile` sul PC). Rendering 3D con lato corto di 900 px (interfaccia e testi restano nitidi), filtro bilineare, massimo 60 FPS. Interruttore «Grafica avanzata» nascosto: sui dispositivi mobili esiste un solo livello.
+- `scripts/utilities/quality.gd`: profilo mobile (`OS.has_feature("mobile")`, oppure `-- --mobile-profile` sul PC). Rendering 3D con lato corto di 900 px (interfaccia e testi restano nitidi), filtro bilineare, massimo 60 FPS. Selettore «Qualità grafica» nascosto: sui dispositivi mobili esiste un solo livello.
 - `scripts/environment/atmosphere.gd`: una sola cascata d'ombra entro 60 m, niente glow né ombre morbide; mappa ombre 2048 e filtro più semplice nelle impostazioni del progetto.
 - `town_batch.gd` e `volpiano_world.gd`: arredi e cordoli divisi in blocchi spaziali da 240 m (solo i gruppi da almeno 300 istanze), così il ritaglio funziona. I nomi dei nodi dei gruppi piccoli non cambiano.
 - `scripts/utilities/mesh_merge.gd`: sul profilo mobile le parti fisse di Apollo e Gino sono fuse in una mesh per materiale (ruote, sterzo, passeggeri, conducente e carico restano separati perché si muovono; vetri e parti specchiate restano separati). Apollo 469 → 97 parti, Gino 441 → 104, senza perdere triangoli. Costo al caricamento sul PC: circa 320 ms per Apollo e 120 ms per Gino (più sul telefono; l'anteprima in garage lo ripete).
@@ -89,7 +123,7 @@ I valori del 17 ottobre sono storici; il report corrente è stato sostituito dal
 
 Nel circuito il mezzo ruota lentamente; in città viene spostato lungo le tappe esplorative e la camera viene riallineata. Fisica e audio restano attivi, ma non si misura una guida umana. I tempi sono intervalli reali fra frame, non timer GPU isolati.
 
-Il risultato sostiene la fluidità su questo computer nelle viste campionate. Non certifica un computer minimo, una GPU integrata, tutte le visuali o sessioni prolungate. Su hardware più lento: disattivare prima **Grafica avanzata**, poi le ombre, e misurare nuovamente. Sui PC senza Vulkan/D3D12 il motore passa automaticamente a OpenGL 3.3: verificata una cattura con `--rendering-method gl_compatibility`, senza errori di shader.
+Il risultato sostiene la fluidità su questo computer nelle viste campionate. Non certifica un computer minimo, una GPU integrata, tutte le visuali o sessioni prolungate. Su hardware più lento: scendere di **Qualità grafica** (Media, poi Bassa), poi spegnere le ombre, e misurare nuovamente. Sui PC senza Vulkan/D3D12 il motore passa automaticamente a OpenGL 3.3: verificata una cattura con `--rendering-method gl_compatibility`, senza errori di shader.
 
 Per riprodurre:
 

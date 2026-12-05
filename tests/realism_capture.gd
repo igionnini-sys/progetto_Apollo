@@ -1,12 +1,20 @@
 extends SceneTree
 ## Catture per la revisione del realismo: --tag=NOME le salva in build/verifica/realismo/.
+## --graphics=0…3 sceglie il livello grafico (Bassa, Media, Alta, Ultra); senza, resta quello predefinito.
+## --no-photos spegne le texture fotografiche: con Alta riproduce la grafica precedente, per i confronti.
 
 var TAG := "base"
+var GRAPHICS := -1
+var NO_PHOTOS := false
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tag="):
 			TAG = a.substr(6)
+		elif a.begins_with("--graphics="):
+			GRAPHICS = int(a.substr(11))
+		elif a == "--no-photos":
+			NO_PHOTOS = true
 	call_deferred("run")
 
 func shot(filename: String) -> void:
@@ -28,6 +36,14 @@ func run() -> void:
 	var main: Node3D = load("res://scenes/main/main.tscn").instantiate()
 	main.use_volpiano = true
 	root.add_child(main)
+	if GRAPHICS >= 0:
+		main.save_store.settings.graphics = GRAPHICS
+		main.apply_settings()
+	if NO_PHOTOS:
+		var materials: Script = load("res://scripts/utilities/materials.gd")
+		for material: Variant in materials.cache.values():
+			if material is ShaderMaterial:
+				(material as ShaderMaterial).set_shader_parameter("photo_enabled", false)
 	main.start()
 	main.vehicle.enabled = false
 	var counts := {}

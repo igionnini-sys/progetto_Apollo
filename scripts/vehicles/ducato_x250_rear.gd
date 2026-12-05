@@ -1,5 +1,6 @@
 extends RefCounted
 ## Portelloni lastrati H2 e ottiche X250, ricostruiti da riferimenti posteriori 2010.
+const GraphicsLevels = preload("res://scripts/utilities/graphics_levels.gd")
 const G = preload("res://scripts/utilities/geometry.gd")
 const M = preload("res://scripts/vehicles/vehicle_mesh.gd")
 const R = preload("res://scripts/vehicles/realistic_ducato.gd")
@@ -239,7 +240,7 @@ static func lamps(visual: Node3D) -> void:
 		# Tre settori: rosso superiore, zona trasparente centrale con due riflettori, rosso basso.
 		for spec: Vector3 in [Vector3(1.370, 0.133, 1), Vector3(0.935, 0.096, 0)]:
 			var segment := F.rect(Vector2(side * 0.944, spec.x), Vector2(0.112, spec.y), 0.08)
-			lens_surface(visual, segment, visual.brake_material if spec.z > 0 else red, "StopPosterioreX250" if spec.z > 0 else "CatadiottroFanale", 0.004)
+			lens_surface(visual, segment, visual.tail_material if spec.z > 0 else red, "StopPosterioreX250" if spec.z > 0 else "CatadiottroFanale", 0.004)
 		var window := F.rect(Vector2(side * 0.944, 1.140), Vector2(0.113, 0.292), 0.08)
 		lens_surface(visual, window, Materials.plastic(Color("414b50"), 0.4), "FondoOtticaTrasparente", 0.002)
 		# Il settore basso della zona trasparente ospita la luce di retromarcia: bianca da spenta, luminosa in retro.
@@ -253,6 +254,7 @@ static func lamps(visual: Node3D) -> void:
 		reverse_beam.spot_range = 6.0
 		reverse_beam.spot_angle = 58.0
 		reverse_beam.visible = false
+		GraphicsLevels.configure_vehicle_light(reverse_beam)
 		visual.add_child(reverse_beam)
 		visual.reverse_lights.append(reverse_beam)
 		for y in [1.217]:

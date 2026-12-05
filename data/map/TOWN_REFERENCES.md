@@ -36,7 +36,7 @@ Dieci schermate Street View (giugno 2026) mostrano Via Trieste dal suo inizio co
 
 ## Sottopasso di Via Novara — foto del 3 novembre 2026
 
-Dodici schermate Street View (marzo e giugno 2026) mostrano l'imbocco da Via Pasubio, la rotatoria con Via Tolmino e il sottopasso: trincea di cemento con muri alti e rampe curve, balaustra metallica sul lato pedonale, scarpata e steccato della ferrovia sull'altro, ponte con limite di altezza 3,60 m e semaforo, mezzeria bianca con croci. Il mondo è piatto: la trincea è resa con muri solidi, non con un terreno scavato. La posizione del ponte (339, 256) e la sua direzione sono stimate dalla vista aerea; il parcheggio all'imbocco è un'interpretazione delle foto. L'isola della rotatoria e le palazzine sullo sfondo non sono modellate. Nessuna foto è usata come texture.
+Dodici schermate Street View (marzo e giugno 2026) mostrano l'imbocco da Via Pasubio, la rotatoria con Via Tolmino e il sottopasso: trincea di cemento con muri alti e rampe curve, balaustra metallica sul lato pedonale, scarpata e steccato della ferrovia sull'altro, ponte con limite di altezza 3,60 m e semaforo, mezzeria bianca con croci. Dal 5 dicembre 2026 la strada scende davvero sotto il piano della città (fino a 4,6 m, rampa nord di circa 50 m e risalita di circa 110 m verso Via Trieste); muri di contenimento continui con la sommità a filo del prato, prato ritagliato sopra la trincea, ferrovia al piano. Profondità e lunghezza delle rampe sono stime: le foto non danno misure. La direzione della ferrovia (obliqua di 15° sulla strada) è una stima scelta perché il ponte poggi oltre i muri: nei dati OSM la linea non c'è. Niente graffiti sui muri. La posizione del ponte (339, 256) e la sua direzione sono stimate dalla vista aerea; il parcheggio all'imbocco è un'interpretazione delle foto. L'isola della rotatoria e le palazzine sullo sfondo non sono modellate. Nessuna foto è usata come texture.
 
 ## Via Pasubio — foto del 3 novembre 2026
 
@@ -89,7 +89,7 @@ L'importatore conserva solo ID, tipo e coordinate dei punti. Rigenerare offline 
 - Due impianti semaforici nel diorama, prossimi ai nodi OSM; il palo viene spostato sul bordo libero più vicino. Mostrano ambra fissa come segnaposto, senza sfida o precedenze attive.
 - Alberi OSM mantenuti solo se non ricadono su strade o edifici nella semplificazione. Altri alberi sono decorativi.
 - Lampioni, panchine, fioriere, cestini e auto ferme aggiunti lungo il percorso sono **arredi illustrativi**, non oggetti censiti. Il posizionamento evita carreggiate e impronte edilizie. Le auto hanno collisioni; le piccole decorazioni non bloccano il mezzo.
-- Le targhe stradali riportano nomi OSM; posizione del palo e aspetto sono illustrativi. Non sono stati inventati esercizi commerciali su proprietà reali.
+- Nessun nome di via è scritto nel mondo (targhe e scritte sull'asfalto tolte il 5 dicembre 2026), anche dove le foto li mostrano. Non sono stati inventati esercizi commerciali su proprietà reali.
 - Tetti in terracotta, falde sulle impronte quadrangolari compatibili, persiane e balconi richiamano l'architettura piemontese. Non vengono ricostruite abitazioni private da fotografie.
 
 Dettagli ripetuti raggruppati in **32 MultiMesh**, con 158.541 istanze nel diorama pubblico corrente; edifici e monumenti sono nodi separati. Questa organizzazione riduce le chiamate di disegno dei dettagli, ma non equivale a un benchmark o alla certificazione di 60 FPS a 1080p.

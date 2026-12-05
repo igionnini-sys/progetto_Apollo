@@ -1,7 +1,7 @@
 extends RefCounted
 ## Via Trieste (SP3) e parcheggio della scuola in Via Fiume, dalle foto dell'utente (giugno 2026).
 ## Marciapiedi in autobloccanti rosati, recinzioni diverse da casa a casa, lampioni a braccio,
-## attraversamenti rialzati con fasce arancioni, scritte "Via Trieste" e "SP3" sull'asfalto.
+## attraversamenti rialzati con fasce arancioni. Nessun nome di via scritto sull'asfalto.
 ## Posizioni degli arredi e dei parcheggi stimate; nessuna foto usata come texture.
 const G = preload("res://scripts/utilities/geometry.gd")
 const PAINT := -0.058
@@ -122,9 +122,7 @@ func add(world: Node3D, bounds: AABB) -> void:
 					town.box(pole - side * lamp_side * 0.7 + Vector3.UP * 8.3, Vector3(0.05, 0.05, 1.5), Color("959b96"), yaw + PI * 0.5, "metal")
 					town.sphere(pole - side * lamp_side * 1.45 + Vector3.UP * 8.2, Vector3(0.55, 0.14, 0.3), Color("6c726d"), "metal")
 					stats.lamps += 1
-	var main: Array = lines[0]
 	crossings(world, bounds)
-	road_text(world, main)
 	school_lot(world, bounds)
 	fiume_cars(world, bounds)
 
@@ -175,21 +173,6 @@ func crossings(world: Node3D, bounds: AABB) -> void:
 				town.box(pole + Vector3(0, 2.75, 0), Vector3(0.65, 0.65, 0.05), Color("1f5fb0"), yaw + PI * 0.5)
 				town.box(pole + Vector3(0, 2.75, 0), Vector3(0.05, 0.4, 0.06), Color("f2f2ee"), yaw + PI * 0.5)
 		stats.crossings += 1
-
-func road_text(world: Node3D, main: Array) -> void:
-	var targets := [["SP3", Vector2(352.0, 412.0)], ["Via Trieste", Vector2(446.0, 214.0)], ["Via Trieste", Vector2(512.0, 80.0)], ["Via Trieste", Vector2(580.0, -62.0)]]
-	for item in targets:
-		var found: Array = nearest(main, item[1])
-		var info: Array = along(main, found[0])
-		var tangent: Vector2 = info[1]
-		var side := Vector3(tangent.y, 0, -tangent.x)
-		var pos: Vector3 = v3(info[0]) + side * 1.7 + Vector3.UP * (PAINT + 0.003)
-		var label := G.label(world, item[0], pos, 64)
-		# Scritta distesa a terra, leggibile viaggiando verso la scuola (nord).
-		label.rotation = Vector3(-PI * 0.5, atan2(tangent.x, tangent.y) + PI * 0.5 + PI, 0)
-		label.pixel_size = 0.016
-		label.modulate = Color("e8e6dc")
-		label.outline_size = 0
 
 ## Parcheggio all'angolo fra Via Trieste e Via Fiume: autobloccanti rosati, aiuola con rete, auto di traverso.
 func school_lot(world: Node3D, bounds: AABB) -> void:

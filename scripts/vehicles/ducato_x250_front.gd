@@ -1,5 +1,6 @@
 extends RefCounted
 ## X250: lamiera aperta sulle ottiche, fascia verniciata, calandra e paraurti scolpiti.
+const GraphicsLevels = preload("res://scripts/utilities/graphics_levels.gd")
 const G = preload("res://scripts/utilities/geometry.gd")
 const M = preload("res://scripts/vehicles/vehicle_mesh.gd")
 const R = preload("res://scripts/vehicles/realistic_ducato.gd")
@@ -381,13 +382,14 @@ static func details(visual: Node3D) -> void:
 		cover.quaternion = Quaternion(Vector3.FORWARD, normal)
 		assign(cover, Materials.metal(Color("71848a"), 0.16))
 		var lamp := SpotLight3D.new()
-		lamp.position = Vector3(side * 0.79, 1.30, -2.65)
+		lamp.position = Vector3(side * 0.79, 1.30, -2.76)
 		lamp.rotation.x = -0.035
 		lamp.light_color = Color("ffe6bd")
 		lamp.spot_range = 26.0
 		lamp.spot_angle = 34.0
 		lamp.light_energy = 2.0
 		lamp.visible = false
+		GraphicsLevels.configure_vehicle_light(lamp)
 		visual.add_child(lamp)
 		visual.lamps.append(lamp)
 

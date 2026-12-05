@@ -15,6 +15,8 @@ func _ready() -> void:
 	arm.rotation.x = deg_to_rad(-19.0)
 	arm.spring_length = follow_distance
 	arm.margin = 0.3
+	# Anche il livello 2 (muri del sottopasso): nelle curve della trincea la camera resta davanti ai muri.
+	arm.collision_mask = 3
 	var shape := SphereShape3D.new()
 	shape.radius = 0.3
 	arm.shape = shape

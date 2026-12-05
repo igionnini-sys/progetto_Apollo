@@ -1,8 +1,21 @@
 extends SceneTree
 ## Renderer reale, 1920x1080, VSync e limite FPS disabilitati; nessun fixed-fps.
+## Opzioni: --graphics=0…3 (livello grafico), --no-photos (Alta senza foto = grafica precedente), --size=2560x1440.
+## Con un'opzione il report va in build/verifica/performance-<livello>[-senza-foto]-<larghezza>.json.
 var samples: Array[float] = []
+var graphics := -1
+var no_photos := false
+var size := Vector2i(1920, 1080)
 
 func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--graphics="):
+			graphics = int(a.substr(11))
+		elif a == "--no-photos":
+			no_photos = true
+		elif a.begins_with("--size="):
+			var parts := a.substr(7).split("x")
+			size = Vector2i(int(parts[0]), int(parts[1]))
 	call_deferred("run")
 
 func run() -> void:
@@ -10,15 +23,22 @@ func run() -> void:
 		push_error("Il benchmark richiede il renderer reale.")
 		quit(1)
 		return
-	root.size = Vector2i(1920, 1080)
+	root.size = size
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	var report := {"date": Time.get_datetime_string_from_system(), "gpu": RenderingServer.get_video_adapter_name(), "cpu": OS.get_processor_name(), "renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method")) + " · " + RenderingServer.get_video_adapter_api_version(), "viewport": [1920, 1080], "msaa": "4x", "vsync": false, "frames_per_scene": 240, "warmup_frames": 90, "scenes": []}
+	var report := {"date": Time.get_datetime_string_from_system(), "gpu": RenderingServer.get_video_adapter_name(), "cpu": OS.get_processor_name(), "renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method")) + " · " + RenderingServer.get_video_adapter_api_version(), "viewport": [size.x, size.y], "graphics": graphics, "photos": not no_photos, "msaa": "4x" if graphics < 0 else ["off", "2x", "4x", "4x + SMAA"][graphics], "vsync": false, "frames_per_scene": 240, "warmup_frames": 90, "scenes": []}
 	for town in [false, true]:
 		var before := Time.get_ticks_usec()
 		var main: Node3D = load("res://scenes/main/main.tscn").instantiate()
 		main.use_volpiano = town
 		root.add_child(main)
+		if graphics >= 0:
+			main.save_store.settings.graphics = graphics
+			main.apply_settings()
+		if no_photos:
+			for material: Variant in load("res://scripts/utilities/materials.gd").cache.values():
+				if material is ShaderMaterial:
+					(material as ShaderMaterial).set_shader_parameter("photo_enabled", false)
 		main.start()
 		var build_ms := (Time.get_ticks_usec() - before) / 1000.0
 		main.vehicle.enabled = false
@@ -53,7 +73,10 @@ func run() -> void:
 		await process_frame
 		OS.delay_msec(100)
 	DirAccess.make_dir_recursive_absolute("res://build/verifica")
-	var file := FileAccess.open("res://build/verifica/performance.json", FileAccess.WRITE)
+	var report_path := "res://build/verifica/performance.json"
+	if graphics >= 0 or no_photos or size != Vector2i(1920, 1080):
+		report_path = "res://build/verifica/performance-%d%s-%d.json" % [graphics, "-senza-foto" if no_photos else "", size.x]
+	var file := FileAccess.open(report_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(report, "\t"))
 	file.close()
 	quit()

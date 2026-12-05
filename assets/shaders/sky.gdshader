@@ -12,6 +12,8 @@ uniform vec3 snow_color : source_color = vec3(0.97, 0.98, 1.0);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.93, 0.78);
 uniform float cloud_amount = 0.48;
 uniform float mountain_scale = 1.0;
+// Quanto il cielo letto dall'illuminazione globale di Ultra perde il blu (0 = invariato, 1 = grigio caldo).
+const float GI_SKY_NEUTRAL = 0.6;
 
 float ridge_profile(float azimuth, float frequency, float seed) {
 	vec2 ring = vec2(cos(azimuth), sin(azimuth)) * frequency + seed;
@@ -96,5 +98,13 @@ void sky() {
 		// Disco, alone stretto e ampio bagliore caldo (diffusione di Mie) attorno al sole.
 		col += sun_color * (disk * 6.0 + pow(facing, 220.0) * 0.6 + pow(facing, 12.0) * 0.12 + pow(facing, 3.0) * 0.05) * (AT_CUBEMAP_PASS ? 0.4 : 1.0);
 	}
+#ifndef APOLLO_LIGHT
+	// Ultra: l'illuminazione globale (SDFGI) legge il cielo dalla cubemap della radianza, senza la tinta calda della
+	// luce ambiente usata negli altri livelli: lì il cielo diventa più neutro e caldo, così le ombre non virano al blu.
+	if (AT_CUBEMAP_PASS && apollo_detail > 2.5) {
+		float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+		col = mix(col, luma * vec3(1.02, 1.0, 0.96), GI_SKY_NEUTRAL);
+	}
+#endif
 	COLOR = col;
 }

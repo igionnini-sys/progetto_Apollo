@@ -8,6 +8,7 @@ const Realistic = preload("res://scripts/vehicles/realistic_ducato.gd")
 const X250Front = preload("res://scripts/vehicles/ducato_x250_front.gd")
 const X250Rear = preload("res://scripts/vehicles/ducato_x250_rear.gd")
 const Quality = preload("res://scripts/utilities/quality.gd")
+const GraphicsLevels = preload("res://scripts/utilities/graphics_levels.gd")
 const MeshMerge = preload("res://scripts/utilities/mesh_merge.gd")
 var headlight_material := StandardMaterial3D.new()
 var reflector_material := StandardMaterial3D.new()
@@ -15,7 +16,10 @@ var exhaust: CPUParticles3D
 var passengers: Array[Node3D] = []
 var wheels: Array[Node3D] = []
 var front_pivots: Array[Node3D] = []
+## Terzo stop: acceso solo in frenata.
 var brake_material := StandardMaterial3D.new()
+## Settore rosso alto dei fanali posteriori: luce di posizione con i fari accesi, più intensa in frenata.
+var tail_material := StandardMaterial3D.new()
 ## Luce di retromarcia: lente bianca nel fanale posteriore e due fasci verso il basso, accesi solo andando indietro.
 var reverse_material := StandardMaterial3D.new()
 var reverse_lights: Array[SpotLight3D] = []
@@ -27,6 +31,9 @@ var trim := Color("30363a")
 var seam := Color("8f9e9f")
 var glass := Color(0.28, 0.46, 0.50, 0.24)
 const WHEEL_RADIUS = 0.38
+## Intensità dei fanali posteriori: posizione (fari accesi) e frenata.
+const TAIL_POSITION := 0.55
+const TAIL_BRAKE := 1.8
 const AXLES = [-1.756, 1.694]
 
 func _ready() -> void:
@@ -36,6 +43,11 @@ func _ready() -> void:
 	brake_material.emission_enabled = true
 	brake_material.emission = Color("ef201b")
 	brake_material.emission_energy_multiplier = 0.08
+	tail_material.albedo_color = Color("8e1118")
+	tail_material.roughness = 0.2
+	tail_material.emission_enabled = true
+	tail_material.emission = Color("ef201b")
+	tail_material.emission_energy_multiplier = 0.08
 	reverse_material.albedo_color = Color("e9ece6")
 	reverse_material.roughness = 0.12
 	reverse_material.emission_enabled = true
@@ -53,6 +65,7 @@ func _ready() -> void:
 	interior()
 	finish_materials()
 	exhaust_puffs()
+	GraphicsLevels.configure_vehicle(self)
 	if Quality.mobile():
 		merge_for_mobile()
 
@@ -117,6 +130,7 @@ func animate(delta: float, speed: float, steering: float, braking: bool, headlig
 		pivot.rotation.y = steering * 0.4
 	steering_wheel.rotation.z = -steering * 0.8
 	brake_material.emission_energy_multiplier = 1.8 if braking else 0.08
+	tail_material.emission_energy_multiplier = TAIL_BRAKE if braking else (TAIL_POSITION if headlights else 0.08)
 	headlight_material.emission_energy_multiplier = 2.6 if headlights else 0.0
 	reflector_material.emission_energy_multiplier = 0.45 if headlights else 0.0
 	reverse_material.emission_energy_multiplier = 3.2 if reversing else 0.0
@@ -152,7 +166,7 @@ func finish_materials() -> void:
 			continue
 		if item.has_meta("realistic_material"):
 			continue
-		if item.material_override == brake_material or item.material_override == reverse_material:
+		if item.material_override in [brake_material, tail_material, reverse_material]:
 			continue
 		var albedo: Color = (item.material_override as StandardMaterial3D).albedo_color
 		if item.material_override == headlight_material:

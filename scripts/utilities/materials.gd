@@ -1,8 +1,48 @@
 extends RefCounted
-## Materiali condivisi: shader originali in assets/shaders, nessuna texture esterna.
-## Gli effetti avanzati funzionano con Forward+; con il ripiego OpenGL restano compatibili.
+## Materiali condivisi: shader originali in assets/shaders. Sul computer con Forward+ asfalto, intonaco, prato,
+## pavimentazione e coppi usano anche texture fotografiche CC0 (assets/textures/pc, vedi ASSET_CREDITS.md e
+## assets/shaders/photo.gdshaderinc); su Android e con il ripiego OpenGL restano solo procedurali.
+const Quality = preload("res://scripts/utilities/quality.gd")
 const SHADERS = "res://assets/shaders/"
+const PHOTO_ROOT = "res://assets/textures/pc/"
 static var cache: Dictionary = {}
+
+## Foto per shader. `mean` e `mean_roughness` sono il colore medio lineare e la rugosità media dei file (calcolati
+## una volta sulle immagini 2K: se si cambia foto vanno ricalcolati). `size` è il lato reale della foto in metri.
+## `chroma` basso dove la tinta deve restare quella procedurale (facciate dipinte, prato, lastre colorate).
+const PHOTOS := {
+	"asphalt.gdshader": {"folder": "asphalt_04", "mean": Vector3(0.2434, 0.2275, 0.2154), "mean_roughness": 0.931,
+		"size": 4.04, "strength": 0.8, "chroma": 0.6, "bump": 1.0, "rough_amount": 1.5},
+	"building.gdshader": {"folder": "white_stucco_02", "mean": Vector3(0.4255, 0.4203, 0.4019), "mean_roughness": 0.888,
+		"size": 1.8, "strength": 0.7, "chroma": 0.2, "bump": 0.8, "rough_amount": 1.0},
+	"ground.gdshader": {"folder": "leafy_grass", "mean": Vector3(0.3238, 0.2387, 0.1086), "mean_roughness": 0.685,
+		"size": 2.0, "strength": 0.85, "chroma": 0.3, "bump": 1.0, "rough_amount": 1.0},
+	"paving.gdshader": {"folder": "concrete_floor_worn_001", "mean": Vector3(0.0931, 0.0948, 0.0891), "mean_roughness": 0.541,
+		"size": 3.0, "strength": 0.75, "chroma": 0.3, "bump": 0.8, "rough_amount": 1.5},
+	"roof.gdshader": {"folder": "clay_plaster", "mean": Vector3(0.1693, 0.1022, 0.0451), "mean_roughness": 0.923,
+		"size": 2.0, "strength": 0.6, "chroma": 0.4, "bump": 0.6, "rough_amount": 1.0},
+}
+
+## Le foto servono solo sul computer con Forward+: con OpenGL lo shader leggero non le legge e resterebbero in memoria.
+static func photos_available() -> bool:
+	return not Quality.mobile() and RenderingServer.get_current_rendering_method() == "forward_plus"
+
+static func apply_photo(material: ShaderMaterial, file: String) -> void:
+	if not PHOTOS.has(file) or not photos_available():
+		return
+	var photo: Dictionary = PHOTOS[file]
+	var folder: String = PHOTO_ROOT + photo.folder + "/"
+	material.set_shader_parameter("photo_albedo", load(folder + "albedo.jpg"))
+	material.set_shader_parameter("photo_normal", load(folder + "normal.jpg"))
+	material.set_shader_parameter("photo_roughness", load(folder + "roughness.jpg"))
+	material.set_shader_parameter("photo_mean", photo.mean)
+	material.set_shader_parameter("photo_mean_roughness", photo.mean_roughness)
+	material.set_shader_parameter("photo_size", photo.size)
+	material.set_shader_parameter("photo_strength", photo.strength)
+	material.set_shader_parameter("photo_chroma", photo.chroma)
+	material.set_shader_parameter("photo_bump", photo.bump)
+	material.set_shader_parameter("photo_rough_amount", photo.rough_amount)
+	material.set_shader_parameter("photo_enabled", true)
 
 static func shader(file: String, params: Dictionary = {}) -> ShaderMaterial:
 	var key := file + str(params)
@@ -11,6 +51,7 @@ static func shader(file: String, params: Dictionary = {}) -> ShaderMaterial:
 		result.shader = load(SHADERS + file)
 		for parameter: String in params:
 			result.set_shader_parameter(parameter, params[parameter])
+		apply_photo(result, file)
 		cache[key] = result
 	return cache[key]
 

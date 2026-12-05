@@ -3,6 +3,7 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx;
 // Coppi piemontesi in terracotta: curvatura 3D sulle normali, sovrapposizione, tegole di tono diverso,
 // patina e licheni a chiazze, colature scure verso la gronda e qualche tegola sbeccata.
 #include "res://assets/shaders/noise.gdshaderinc"
+#include "res://assets/shaders/photo.gdshaderinc"
 
 varying vec3 world_pos;
 
@@ -35,7 +36,11 @@ void fragment() {
 	float aged = smoothstep(0.45, 0.8, apollo_fbm(world_pos.xz * 0.12 + 9.0));
 	float fade = (1.0 - smoothstep(32.0, 125.0, length(VERTEX))) * tile_Mask;
 
-	vec3 tile_color = c * vec3(0.95 + warm * 0.10, 0.97 + (tint - 0.5) * 0.08, 0.92 - warm * 0.06);
+	vec3 view_normal = FRONT_FACING ? NORMAL : -NORMAL;
+	vec3 roof_normal = normalize((INV_VIEW_MATRIX * vec4(view_normal, 0.0)).xyz);
+	// Foto della terracotta (solo sul computer).
+	ApolloPhoto photo = apollo_photo(world_pos, roof_normal);
+	vec3 tile_color = c * photo.tint * vec3(0.95 + warm * 0.10, 0.97 + (tint - 0.5) * 0.08, 0.92 - warm * 0.06);
 	// Tegole rifatte: più chiare e rosse; tegole vecchie: più scure e grigie.
 	tile_color = mix(tile_color, tile_color * vec3(1.14, 1.04, 0.96), step(0.93, rare) * 0.7);
 	tile_color = mix(tile_color, tile_color * vec3(0.78, 0.76, 0.76), aged * 0.45);
@@ -66,9 +71,10 @@ void fragment() {
 	vec3 side_axis = normalize(cross(n, vec3(0.0, 1.0, 0.001)));
 	float slope_nx = -sin(col_f * 6.2831853) * 0.32 * fade;
 	float lip_ny = -lip * 0.24 * fade;
-	NORMAL = normalize(n + side_axis * slope_nx + vec3(0.0, lip_ny, 0.0));
+	vec3 photo_offset = (VIEW_MATRIX * vec4(photo.normal - roof_normal, 0.0)).xyz;
+	NORMAL = normalize(n + side_axis * slope_nx + vec3(0.0, lip_ny, 0.0) + photo_offset);
 
 	ALBEDO = c;
-	ROUGHNESS = clamp(0.78 - ridge * 0.08 * fade + patina * 0.10 + lichen * 0.08, 0.64, 0.94);
+	ROUGHNESS = clamp(0.78 + photo.roughness - ridge * 0.08 * fade + patina * 0.10 + lichen * 0.08, 0.64, 0.94);
 	SPECULAR = 0.32;
 }

@@ -3,6 +3,7 @@ render_mode diffuse_lambert_wrap;
 // Prato naturale: macchie di colore a più scale, fili d'erba a grana fine vicino alla camera,
 // zone secche e calpestate, minuscole margherite e, lontano, campi coltivati con solchi.
 #include "res://assets/shaders/noise.gdshaderinc"
+#include "res://assets/shaders/photo.gdshaderinc"
 
 uniform vec3 grass_light : source_color = vec3(0.53, 0.67, 0.40);
 uniform vec3 grass_dark : source_color = vec3(0.36, 0.49, 0.32);
@@ -50,6 +51,11 @@ void fragment() {
 	// Chiazze medie: il prato non ha mai un colore uniforme.
 	float mid = apollo_fbm(p * 0.31 + 5.3);
 	c *= 0.84 + mid * 0.32;
+	// Foto del prato (solo sul computer): fili, foglie e terra veri; i fili procedurali si attenuano.
+	vec3 ground_normal = normalize(world_nrm);
+	ApolloPhoto photo = apollo_photo(world_pos, ground_normal);
+	c *= photo.tint;
+	float procedural_blades = 1.0 - 0.7 * photo.weight;
 	c = mix(c, grass_dry, smoothstep(0.6, 0.8, apollo_fbm(p * 0.02 + 17.0)) * 0.45);
 	// Ciuffi più chiari e rade zolle gialle seccate dal sole. Oltre il raggio di dettaglio il risultato non cambia,
 	// quindi i calcoli si saltano (uscite anticipate esatte).
@@ -75,7 +81,7 @@ void fragment() {
 		float blade_b = apollo_noise(vec2(p.y * 33.0 - p.x * 7.0, p.x * 4.8) + 9.0);
 		float tips = apollo_noise(p * 82.0);
 		float blades = blade_a * 0.5 + blade_b * 0.5;
-		c *= mix(1.0, 0.82 + blades * 0.34 + (tips - 0.5) * 0.16, detail);
+		c *= mix(1.0, 0.82 + blades * 0.34 + (tips - 0.5) * 0.16, detail * procedural_blades);
 	}
 	// Trifoglio e fogliame minuto più chiaro, a macchie.
 	if (fine_fade > 0.0) {
@@ -104,12 +110,13 @@ void fragment() {
 		float e = 0.07;
 		float gx = apollo_noise(p * 11.0 + vec2(e, 0.0)) - apollo_noise(p * 11.0 - vec2(e, 0.0));
 		float gz = apollo_noise(p * 11.0 + vec2(0.0, e)) - apollo_noise(p * 11.0 - vec2(0.0, e));
-		world_n = normalize(world_n + vec3(gx, 0.0, gz) * 0.22 * fine_fade);
+		world_n = normalize(world_n + vec3(gx, 0.0, gz) * 0.22 * fine_fade * procedural_blades);
 	}
+	world_n = apollo_photo_bumped(world_n, ground_normal, photo);
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
 #endif
 
 	ALBEDO = c;
-	ROUGHNESS = 0.93 - soil * 0.08;
+	ROUGHNESS = clamp(0.93 + photo.roughness - soil * 0.08, 0.5, 1.0);
 	SPECULAR = 0.14;
 }

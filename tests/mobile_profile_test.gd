@@ -43,15 +43,15 @@ func run() -> void:
 	var created := Atmosphere.create(holder, true)
 	var env: Environment = created.environment
 	var sun: DirectionalLight3D = created.sun
-	Atmosphere.apply_quality(env, sun, true, true)
+	Atmosphere.apply_quality(env, sun, 3, true)
 	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL and sun.directional_shadow_max_distance == Atmosphere.MOBILE_SHADOW_DISTANCE, "Mobile: una sola cascata d'ombra vicina")
-	check(not env.glow_enabled and sun.light_angular_distance == 0.0 and not sun.directional_shadow_blend_splits, "Mobile: niente glow né ombre morbide, anche con grafica avanzata")
+	check(not env.glow_enabled and sun.light_angular_distance == 0.0 and not sun.directional_shadow_blend_splits, "Mobile: niente glow né ombre morbide, anche con il livello Ultra salvato")
 	Quality.forced = false
-	Atmosphere.apply_quality(env, sun, true, true)
-	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS and sun.directional_shadow_max_distance == Atmosphere.SHADOW_DISTANCE, "Desktop: quattro cascate con grafica avanzata")
+	Atmosphere.apply_quality(env, sun, 2, true)
+	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS and sun.directional_shadow_max_distance == Atmosphere.SHADOW_DISTANCE, "Desktop, Alta: quattro cascate come la vecchia grafica avanzata")
 	check(env.glow_enabled and sun.directional_shadow_blend_splits, "Desktop: glow e fusione delle cascate come prima")
-	Atmosphere.apply_quality(env, sun, false, true)
-	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "Desktop: due cascate senza grafica avanzata")
+	Atmosphere.apply_quality(env, sun, 1, true)
+	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "Desktop, Media: due cascate")
 	holder.queue_free()
 
 	# Blocchi spaziali: gruppi grandi divisi per zona, istanze conservate, gruppi piccoli interi.

@@ -3,6 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // Pavimentazione in lastre e autobloccanti: smusso 3D, fughe sporche con erbe e muschio,
 // lastre con tono e usura propri, macchie di umido, polvere e qualche gomma masticata.
 #include "res://assets/shaders/noise.gdshaderinc"
+#include "res://assets/shaders/photo.gdshaderinc"
 
 uniform vec3 base_color : source_color = vec3(0.84, 0.81, 0.72);
 uniform float tile = 0.7;
@@ -37,7 +38,10 @@ void fragment() {
 	}
 
 	// Ogni lastra ha il proprio tono e un po' di usura ai bordi.
-	vec3 stone_tint = base_color * (0.86 + h1 * 0.20);
+	// Foto del calcestruzzo (solo sul computer): grana e rilievo reali dentro ogni lastra.
+	ApolloPhoto photo = apollo_photo(world_pos, vec3(0.0, 1.0, 0.0));
+	grain *= 1.0 - 0.7 * photo.weight;
+	vec3 stone_tint = base_color * (0.86 + h1 * 0.20) * photo.tint;
 	stone_tint.r *= 0.97 + h2 * 0.06;
 	stone_tint.b *= 1.03 - h2 * 0.06;
 	float wear_edge = (1.0 - min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)) * 4.0);
@@ -61,9 +65,10 @@ void fragment() {
 
 	vec2 bevel = (edge_low - edge_high) * (1.0 - smoothstep(width, width * 3.2, min(f, 1.0 - f)));
 	vec3 world_n = normalize(vec3(-bevel.x * 0.38 * fade, 1.0, -bevel.y * 0.38 * fade));
+	world_n = apollo_photo_bumped(world_n, vec3(0.0, 1.0, 0.0), photo);
 	NORMAL = normalize((VIEW_MATRIX * vec4(world_n, 0.0)).xyz);
 
 	ALBEDO = c * 0.96;
-	ROUGHNESS = clamp(0.84 - h1 * 0.10 + joint * 0.14 * fade - wet * 0.12, 0.60, 0.98);
+	ROUGHNESS = clamp(0.84 + photo.roughness - h1 * 0.10 + joint * 0.14 * fade - wet * 0.12, 0.60, 0.98);
 	SPECULAR = 0.32 * (1.0 - joint * 0.5 * fade);
 }

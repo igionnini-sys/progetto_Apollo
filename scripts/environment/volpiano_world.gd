@@ -143,7 +143,10 @@ func _ready() -> void:
 		prepare_free_roam_clearance()
 	var route: Array = data.route
 	for id in route:
-		checkpoints.append(point(data.nodes[id]))
+		var checkpoint := point(data.nodes[id])
+		# Nel sottopasso la tappa sta sull'asfalto in fondo alla trincea: monete e banconote non restano in aria.
+		checkpoint.y = -underpass.depth_at(checkpoint)
+		checkpoints.append(checkpoint)
 		town.detail_route.append(Vector2(data.nodes[id][0], data.nodes[id][1]))
 	spawn = checkpoints[0] + Vector3.UP * 0.15
 	var forward := checkpoints[1] - checkpoints[0]
@@ -181,17 +184,20 @@ func _ready() -> void:
 		var south_east := geo(float(bbox[0]), float(bbox[3]))
 		bounds = AABB(Vector3(north_west.x, -160.0, north_west.z), Vector3(south_east.x - north_west.x, 320.0, south_east.z - north_west.z))
 	map_bounds = bounds
-	var ground := G.box(self, bounds.get_center() * Vector3(1, 0, 1) - Vector3.UP * 0.6,
-		Vector3(bounds.size.x, 1, bounds.size.z), Color("90ab78"), true)
+	# Il prato ha il buco della trincea del sottopasso, dove la strada scende sotto il piano della città.
+	var ground: MeshInstance3D
+	if underpass.active():
+		ground = underpass.build_ground(self, bounds)
+	else:
+		ground = G.box(self, bounds.get_center() * Vector3(1, 0, 1) - Vector3.UP * 0.6,
+			Vector3(bounds.size.x, 1, bounds.size.z), Color("90ab78"), true)
 	ground.name = "Prato"
 	ground.material_override = Materials.shader("ground.gdshader", {"grass_light": Color("879e68"), "grass_dark": Color("5f7a4f"), "grass_dry": Color("aaa07a"), "flowers": 0.12})
-	# Campagna canavesana fuori dal diorama: solo visiva, senza collisioni.
+	# Campagna canavesana fuori dal diorama: solo visiva, senza collisioni. È una cornice attorno al diorama,
+	# non un piano unico: dentro la trincea del sottopasso si vedrebbe come un soffitto verde.
 	var countryside := MeshInstance3D.new()
 	countryside.name = "Campagna"
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(9000, 9000)
-	countryside.mesh = plane
-	countryside.position = bounds.get_center() * Vector3(1, 0, 1) - Vector3.UP * 0.3
+	countryside.mesh = countryside_frame(bounds, 4500.0, -0.3)
 	countryside.material_override = Materials.grass(true)
 	countryside.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(countryside)
@@ -199,12 +205,11 @@ func _ready() -> void:
 	for side in [-1, 1]:
 		G.box(self, Vector3(bounds.get_center().x + side * bounds.size.x / 2, 1, bounds.get_center().z), Vector3(1.4, 2.2, bounds.size.z), Color("698f73"), true).material_override = Materials.hedge()
 		G.box(self, Vector3(bounds.get_center().x, 1, bounds.get_center().z + side * bounds.size.z / 2), Vector3(bounds.size.x, 2.2, 1.4), Color("698f73"), true).material_override = Materials.hedge()
-	var signs := build_roads(bounds)
+	build_roads(bounds)
 	var landmark_ids := build_buildings(bounds)
 	build_urban_ground(bounds)
 	town.landmarks(self, landmark_ids)
 	madonna.add(self, bounds)
-	street_signs(signs, bounds)
 	decorate(bounds)
 	trento.add_boundaries(self, bounds)
 	trento.add_pasubio(self, bounds)
@@ -241,6 +246,24 @@ func _ready() -> void:
 		playground.park_data = park_data
 		playground.position = geo(park_data.lat, park_data.lon)
 		add_child(playground)
+
+## Cornice di campagna larga `reach` metri attorno al diorama (sovrapposta di 2 m sotto il prato).
+func countryside_frame(bounds: AABB, reach: float, y: float) -> ArrayMesh:
+	var inner := Rect2(bounds.position.x, bounds.position.z, bounds.size.x, bounds.size.z).grow(-2.0)
+	var outer := inner.grow(reach)
+	var builder := SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for band in [Rect2(outer.position, Vector2(outer.size.x, inner.position.y - outer.position.y)),
+			Rect2(outer.position.x, inner.end.y, outer.size.x, outer.end.y - inner.end.y),
+			Rect2(outer.position.x, inner.position.y, inner.position.x - outer.position.x, inner.size.y),
+			Rect2(inner.end.x, inner.position.y, outer.end.x - inner.end.x, inner.size.y)]:
+		var a := Vector3(band.position.x, y, band.position.y)
+		var b := Vector3(band.end.x, y, band.position.y)
+		var c := Vector3(band.end.x, y, band.end.y)
+		var d := Vector3(band.position.x, y, band.end.y)
+		Meshes.triangle(builder, a, b, c, Vector3.UP)
+		Meshes.triangle(builder, a, c, d, Vector3.UP)
+	return builder.commit()
 
 func geo(lat: float, lon: float) -> Vector3:
 	var origin: Array = data.metadata.origin
@@ -344,7 +367,7 @@ func build_roads(bounds: AABB) -> Array:
 		var road_y: float = ROAD_Y + (0.004 if historic_street else (0.002 if photo_street else 0.0))
 		for i in road.points.size():
 			var a := point(road.points[i])
-			if not bounds.has_point(a):
+			if not bounds.has_point(a) or (int(road.id) == NovaraUnderpass.UNDERPASS_ID and underpass.active()):
 				continue
 			if carriageway:
 				disc(road_surface, a, width / 2.0, road_y)
@@ -360,6 +383,8 @@ func build_roads(bounds: AABB) -> Array:
 			b = clipped[1]
 			rendered_segments[str(road.id)] = int(rendered_segments.get(str(road.id), 0)) + 1
 			rendered = true
+			if int(road.id) == NovaraUnderpass.UNDERPASS_ID and underpass.active():
+				continue  # carreggiata in discesa, segnaletica e collisioni: novara_underpass.gd
 			if not carriageway:
 				ribbon(footpath, a, b, width / 2.0, SIDEWALK_Y + 0.004)
 				continue
@@ -1336,6 +1361,10 @@ func route_markers(route: Array) -> void:
 		var count := maxi(1, ceili(a.distance_to(b) / 8.0))
 		for step in count:
 			var tip := a.lerp(b, float(step) / count)
+			# In discesa verso il sottopasso le frecce seguono l'asfalto (un po' più alte: restano piatte sulla rampa).
+			var depth: float = underpass.depth_at(tip)
+			if depth > 0.0:
+				tip.y -= depth - 0.05
 			for side in [-1.0, 1.0]:
 				var arm_yaw: float = yaw + side * 0.65
 				town.batch.add("box", tip + Basis(Vector3.UP, arm_yaw) * Vector3(0, 0, 0.36), Vector3(0.18, 0.03, 0.8), Color("ffc94d"), arm_yaw, "marker")
@@ -1381,32 +1410,6 @@ func arrival_marker() -> void:
 	var arrival := G.label(root, "TRAGUARDO" if race_id != "" else "ARRIVO ESPLORAZIONE", Vector3.UP * 5.0, 36)
 	arrival.name = "Etichetta"
 	arrival.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-
-func street_signs(roads: Array, bounds: AABB) -> void:
-	var labelled: Dictionary = {}
-	for road: Dictionary in roads:
-		if labelled.has(road.name):
-			continue
-		for i in range(road.points.size() - 1):
-			var a := point(road.points[i])
-			var b := point(road.points[i+1])
-			var forward := (b-a).normalized()
-			var pos := (a+b)/2 + Vector3(forward.z, 0, -forward.x) * (float(road.width)/2+1)
-			if not bounds.has_point(pos) or not town.clear_position(pos, 0.3):
-				continue
-			var sign := Node3D.new()
-			sign.position = pos
-			sign.rotation.y = atan2(-forward.x, -forward.z)
-			add_child(sign)
-			G.cylinder(sign, Vector3(0, 1.6, 0), 0.055, 3.2, Color("3c4b4a")).material_override = Materials.metal(Color("3c4b4a"), 0.4)
-			G.box(sign, Vector3(0, 3.1, 0), Vector3(4.15, 0.72, 0.07), Color("f4efe0"))
-			G.box(sign, Vector3(0, 3.1, 0), Vector3(4.0, 0.6, 0.09), Color("2f5d73"))
-			var text := G.label(sign, road.name, Vector3(0, 3.1, 0.06), 28)
-			text.pixel_size = 0.006
-			text.outline_size = 2
-			labelled[road.name] = true
-			town.stats.street_signs += 1
-			break
 
 ## La tappa attiva e' sulla strada; le soste non indicano esercizi reali.
 func build_wash_marker() -> void:

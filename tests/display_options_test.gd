@@ -94,7 +94,7 @@ func run() -> void:
 	main.hud.show_settings()
 	var display_button: Button = null
 	for child in main.hud.content.get_children():
-		if child is Button and (child as Button).text.begins_with("Schermo"):
+		if child is Button and (child as Button).text.contains("risoluzione"):
 			display_button = child
 	check(display_button != null, "Impostazioni: pulsante verso Schermo, risoluzione e upscaling")
 	display_button.pressed.emit()

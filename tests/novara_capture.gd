@@ -25,8 +25,10 @@ func run() -> void:
 	for shot in [
 		["imbocco", Vector3(365, 6.0, 120), Vector3(385, 0.5, 135)],
 		["discesa", Vector3(366, 2.4, 190), Vector3(342, 1.0, 240)],
-		["ponte", Vector3(340, 2.2, 232), Vector3(339, 2.0, 262)],
-		["uscita", Vector3(340, 2.4, 272), Vector3(362, 1.5, 320)],
+		["ponte", Vector3(343.3, -2.8, 235.5), Vector3(339, -2.6, 262)],
+		["fondo", Vector3(350.5, -3.0, 292.2), Vector3(338.7, -2.4, 255.6)],
+		["uscita", Vector3(365.8, -2.6, 329.1), Vector3(355.9, -1.6, 376.9)],
+		["trincea", Vector3(385, 9.0, 305), Vector3(352, -3.5, 295)],
 		["alto", Vector3(420, 70, 150), Vector3(350, 0, 230)]]:
 		camera.position = shot[1]
 		camera.look_at(shot[2])

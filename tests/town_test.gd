@@ -52,7 +52,7 @@ func run() -> void:
 	check(world.has_node("PiazzaMadonnaDelleGrazie/Autobloccanti") and world.has_node("SantuarioMadonnaDelleGrazie/CupolaRame") and world.has_node("Parco_madonna/AreaGiochiFoto"), "Piazza Madonna e area giochi visibili anche nell'esplorazione della città")
 	check(stats.trees > 0 and stats.lamps > 0 and stats.benches > 0, "Verde e arredi cittadini presenti")
 	check(stats.crossings > 0, "Attraversamenti derivati dai punti OSM")
-	check(stats.signals == 2 and stats.cars == 0 and stats.street_signs > 0, "Semafori mappati, nessuna auto parcheggiata e targhe stradali")
+	check(stats.signals == 2 and stats.cars == 0 and stats.street_signs == 0, "Semafori mappati, nessuna auto parcheggiata e nessuna targa con il nome della via")
 	# I ciuffi d'erba sono divisi in blocchi spaziali da 80 m (visibili fino a 150 m): contano a parte.
 	var tuft_chunks := 0
 	for decoration in world.get_node("ArrediCittadini").get_children():

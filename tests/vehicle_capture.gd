@@ -56,6 +56,11 @@ func run() -> void:
 	visual.animate(0.0, -2.0, 0.0, false, false, true)
 	await shot("notte-retro-accesa", Vector3(-2.2, 1.5, 6.4), Vector3(0, 0.9, 2.6), 44.0)
 	await shot("notte-retro-dritto", Vector3(0, 1.6, 8.0), Vector3(0, 0.8, 2.6), 46.0)
+	# Luci di posizione posteriori con i fari accesi, poi in frenata (più intense, con il terzo stop).
+	visual.animate(0.0, 0.0, 0.0, false, true, false)
+	await shot("notte-posizione", Vector3(0, 1.6, 8.0), Vector3(0, 1.2, 2.6), 46.0)
+	visual.animate(0.0, 0.0, 0.0, true, true, false)
+	await shot("notte-frenata", Vector3(0, 1.6, 8.0), Vector3(0, 1.2, 2.6), 46.0)
 	studio.queue_free()
 	for i in 4:
 		await process_frame

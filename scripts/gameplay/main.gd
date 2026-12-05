@@ -366,6 +366,7 @@ func lighting() -> void:
 		sky.set_shader_parameter("ground_color", Color("28364a"))
 		environment.fog_light_color = Color("354560")
 		environment.ambient_light_energy = 0.48
+		environment.set_meta(GraphicsLevels.NIGHT_META, true)
 		sun.light_color = Color("a9c8ff")
 		sun.light_energy = 0.55
 
@@ -934,6 +935,7 @@ func apply_settings() -> void:
 		camera_rig.sensitivity = settings.camera
 		camera_rig.reduced_motion = settings.reduced_motion
 	GraphicsLevels.apply(get_viewport(), int(settings.graphics))
+	GraphicsLevels.apply_lights(get_tree())
 	Atmosphere.apply_quality(environment, sun, int(settings.graphics), settings.shadows)
 	Materials.set_reduced_motion(settings.reduced_motion)
 	DisplayOptions.apply_window(get_window(), settings)

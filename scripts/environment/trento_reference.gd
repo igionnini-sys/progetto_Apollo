@@ -475,13 +475,7 @@ func add_pasubio(world: Node3D, bounds: AABB) -> void:
 			town.cylinder(p + Vector3.UP * 2.8, 0.1, 5.6, Color("8c918c"), "metal")
 			town.box(p + Vector3(0, 5.6, 0) - side * 0.45, Vector3(0.9, 0.06, 0.06), Color("8c918c"), yaw + PI * 0.5, "metal")
 			town.sphere(p + Vector3(0, 5.55, 0) - side * 0.9, Vector3(0.36, 0.1, 0.2), Color("707670"), "metal")
-		# Scritta a terra e cartello di divieto di fermata all'imbocco.
-		for t in [24.0, 104.0, 176.0]:
-			var label := G.label(world, "Via Pasubio", a + tangent * t + Vector3.UP * 0.02, 64)
-			label.rotation = Vector3(-PI * 0.5, -yaw - PI * 0.5, 0)
-			label.pixel_size = 0.012
-			label.modulate = Color("e9e7de")
-			label.outline_size = 0
+		# Cartello di divieto di fermata all'imbocco (niente nomi delle vie scritti nel mondo).
 		var pole: Vector3 = a + tangent * 6.0 - side * (half + 0.4)
 		if town.clear_position(pole, 0.1):
 			town.cylinder(pole + Vector3.UP * 1.3, 0.07, 2.6, Color("858a82"), "metal")
