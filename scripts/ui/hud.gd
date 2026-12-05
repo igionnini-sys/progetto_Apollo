@@ -43,9 +43,12 @@ var wash_finger := -1
 var wash_mouse_down := false
 var wash_gesture_step := -1
 var submenu: String = ""
+## Da dove si è aperto il menu delle impostazioni: serve per tornare al posto giusto dalla pagina dello schermo.
+var settings_from_pause: bool = false
 var default_focus: Control = null
 const Controls = preload("res://scripts/utilities/controls.gd")
 const Quality = preload("res://scripts/utilities/quality.gd")
+const DisplayOptions = preload("res://scripts/utilities/display_options.gd")
 const GOLD = Color("ffd27a")
 const KEYBOARD_DRIVE := "WASD / Frecce  guida    SPAZIO  frena    R  riposiziona    ESC  pausa"
 const KEYBOARD_EXTRA := "L  fari     H  clacson     C  visuale     Pag↑ / Pag↓  distanza telecamera"
@@ -518,6 +521,12 @@ func close_submenu() -> bool:
 		if not get_parent().persist():
 			(content.get_child(2) as Label).text = get_parent().save_store.last_error
 			return true
+	elif submenu == "display":
+		if not get_parent().persist():
+			(content.get_child(2) as Label).text = get_parent().save_store.last_error
+			return true
+		show_settings(settings_from_pause)
+		return true
 	elif submenu == "garage":
 		get_parent().close_garage()
 	show_menu()
@@ -1163,6 +1172,8 @@ func show_settings(from_pause: bool = false) -> void:
 	# Sui dispositivi mobili il profilo grafico è unico e leggero: l'interruttore non avrebbe effetto.
 	if not Quality.mobile():
 		toggles.append(["hq_graphics", "Grafica avanzata · luci morbide e riflessi"])
+	toggles.append(["show_fps", "Contatore FPS · in alto sullo schermo"])
+	var toggle_buttons: Array = []
 	for pair in toggles:
 		var key: String = pair[0]
 		var toggle := CheckButton.new()
@@ -1170,6 +1181,7 @@ func show_settings(from_pause: bool = false) -> void:
 		toggle.custom_minimum_size.y = 46
 		toggle.button_pressed = settings[key]
 		content.add_child(toggle)
+		toggle_buttons.append(toggle)
 		toggle.toggled.connect(func(value: bool):
 			settings[key] = value
 			get_parent().apply_settings()
@@ -1189,6 +1201,16 @@ func show_settings(from_pause: bool = false) -> void:
 		get_parent().apply_settings()
 	)
 	content.add_child(assist_button)
+	var display_button := Button.new()
+	display_button.custom_minimum_size.y = 52
+	display_button.text = "Schermo, risoluzione e upscaling   ›"
+	paint_button(display_button, Color("355c6c"))
+	display_button.pressed.connect(func():
+		if is_instance_valid(get_parent().audio):
+			get_parent().audio.click()
+		show_display_settings(from_pause)
+	)
+	content.add_child(display_button)
 	var save_btn := button("Salva e torna", func():
 		if get_parent().persist():
 			if from_pause:
@@ -1201,11 +1223,114 @@ func show_settings(from_pause: bool = false) -> void:
 	var settings_rows: Array = []
 	for i in range(3, 6):
 		settings_rows.append([content.get_child(i).get_child(1)])
-	for i in range(6, 10):
-		settings_rows.append([content.get_child(i)])
+	for toggle in toggle_buttons:
+		settings_rows.append([toggle])
 	settings_rows.append([assist_button])
+	settings_rows.append([display_button])
 	settings_rows.append([save_btn])
 	wire_focus_grid(settings_rows)
+
+## Schermo intero, risoluzione e upscaling. Il computer può scegliere la finestra; su Android resta la risoluzione 3D.
+func show_display_settings(from_pause: bool = false) -> void:
+	clear_card("Schermo e grafica", "Schermo intero, risoluzione e upscaling. I cambiamenti si applicano subito.", "IMPOSTAZIONI DI GIOCO")
+	submenu = "display"
+	settings_from_pause = from_pause
+	content.add_theme_constant_override("separation", 12)
+	(content.get_child(1) as Label).add_theme_font_size_override("font_size", 42)
+	var main: Node = get_parent()
+	var settings: Dictionary = main.save_store.settings
+	var screen: Vector2i = DisplayServer.screen_get_size(get_window().current_screen)
+	var rows: Array = []
+	var info := Label.new()
+	var refresh_info := func():
+		info.text = Quality.summary(get_window().size, int(settings.resolution), int(settings.upscaler))
+		if settings.adaptive:
+			info.text += "\n" + Quality.adaptive_summary(get_window().size, int(settings.resolution))
+	if DisplayOptions.can_change_window():
+		var fullscreen := CheckButton.new()
+		fullscreen.text = "Schermo intero"
+		fullscreen.custom_minimum_size.y = 46
+		fullscreen.button_pressed = settings.fullscreen
+		content.add_child(fullscreen)
+		rows.append([fullscreen])
+		fullscreen.toggled.connect(func(value: bool):
+			settings.fullscreen = value
+			main.apply_settings()
+			# La finestra cambia dimensione dopo qualche istante: la frase si aggiorna quando è pronta.
+			await get_tree().create_timer(0.4).timeout
+			if submenu == "display" and is_instance_valid(info):
+				refresh_info.call()
+		)
+	var resolution_button := Button.new()
+	resolution_button.custom_minimum_size.y = 52
+	paint_button(resolution_button, Color("355c6c"))
+	var refresh_resolution := func():
+		resolution_button.text = "‹   Risoluzione: " + DisplayOptions.label(int(settings.resolution), screen) + "   ›"
+	refresh_resolution.call()
+	resolution_button.tooltip_text = "In finestra cambia la dimensione della finestra; in schermo intero il 3D viene disegnato a questa risoluzione"
+	resolution_button.pressed.connect(func():
+		if is_instance_valid(main.audio):
+			main.audio.click()
+		settings.resolution = DisplayOptions.step(int(settings.resolution), screen)
+		refresh_resolution.call()
+		main.apply_settings()
+		await get_tree().create_timer(0.3).timeout
+		if submenu == "display" and is_instance_valid(info):
+			refresh_info.call()
+	)
+	content.add_child(resolution_button)
+	rows.append([resolution_button])
+	var upscalers := Quality.available_upscalers()
+	if upscalers.size() > 1:
+		var upscaler_button := Button.new()
+		upscaler_button.custom_minimum_size.y = 52
+		paint_button(upscaler_button, Color("355c6c"))
+		var refresh_upscaler := func():
+			upscaler_button.text = "‹   Upscaling: " + Quality.UPSCALER_NAMES[int(settings.upscaler)] + "   ›"
+		refresh_upscaler.call()
+		upscaler_button.tooltip_text = "Come si ingrandisce il 3D quando è disegnato a una risoluzione più bassa dello schermo · FSR 2.2 è il più nitido ma può lasciare scie sugli oggetti in movimento"
+		upscaler_button.pressed.connect(func():
+			if is_instance_valid(main.audio):
+				main.audio.click()
+			var position: int = upscalers.find(int(settings.upscaler))
+			settings.upscaler = upscalers[(position + 1) % upscalers.size()]
+			refresh_upscaler.call()
+			main.apply_settings()
+			refresh_info.call()
+		)
+		content.add_child(upscaler_button)
+		rows.append([upscaler_button])
+	var adaptive := CheckButton.new()
+	adaptive.text = "Risoluzione adattiva · il 3D si abbassa da solo se gli FPS calano"
+	adaptive.custom_minimum_size.y = 46
+	adaptive.button_pressed = settings.adaptive
+	content.add_child(adaptive)
+	rows.append([adaptive])
+	adaptive.toggled.connect(func(value: bool):
+		settings.adaptive = value
+		main.apply_settings()
+		refresh_info.call()
+	)
+	info.add_theme_font_size_override("font_size", 21)
+	info.add_theme_color_override("font_color", Color("c1dcdb"))
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.custom_minimum_size.x = 860
+	content.add_child(info)
+	refresh_info.call()
+	var note := "Il filtro bilineare è l'unico disponibile con OpenGL (Android e PC senza Vulkan): FSR richiede Vulkan o Direct3D 12." if upscalers.size() <= 1 else "FSR 1.0 è nitido e leggero; FSR 2.2 è più nitido ma può lasciare scie sugli oggetti in movimento."
+	var hint := label(content, note, 19, Color("a9c6c4"))
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = 860
+	var back := button("Indietro", func():
+		if main.persist():
+			show_settings(settings_from_pause)
+		else:
+			(content.get_child(2) as Label).text = main.save_store.last_error
+	)
+	rows.append([back])
+	wire_focus_grid(rows)
+	# I testi a capo trovano la loro altezza solo dopo il primo disegno: la scheda si ricalcola un fotogramma dopo.
+	get_tree().process_frame.connect(fit_card, CONNECT_ONE_SHOT)
 
 func setting_slider(title: String, key: String, minimum: float, maximum: float, increment: float) -> void:
 	var row := HBoxContainer.new()

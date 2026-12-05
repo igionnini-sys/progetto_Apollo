@@ -4,6 +4,8 @@ const World = preload("res://scripts/environment/test_world.gd")
 const FollowCamera = preload("res://scripts/vehicles/follow_camera.gd")
 const PracticeMission = preload("res://scripts/gameplay/practice_mission.gd")
 const Hud = preload("res://scripts/ui/hud.gd")
+const FpsCounter = preload("res://scripts/ui/fps_counter.gd")
+const AdaptiveResolution = preload("res://scripts/utilities/adaptive_resolution.gd")
 const Audio = preload("res://scripts/utilities/audio.gd")
 const Apollo = preload("res://scenes/vehicles/apollo.tscn")
 const VolpianoWorld = preload("res://scripts/environment/volpiano_world.gd")
@@ -24,6 +26,7 @@ const IntroPlayer = preload("res://scripts/ui/intro_player.gd")
 const SaveStore = preload("res://scripts/utilities/save_store.gd")
 const Atmosphere = preload("res://scripts/environment/atmosphere.gd")
 const Quality = preload("res://scripts/utilities/quality.gd")
+const DisplayOptions = preload("res://scripts/utilities/display_options.gd")
 const Materials = preload("res://scripts/utilities/materials.gd")
 const LoadingScreen = preload("res://scripts/ui/loading_screen.gd")
 ## Telecamera del lavaggio, nel riferimento di Apollo: a destra e dietro, verso il lato con le macchie.
@@ -63,6 +66,8 @@ var vehicle: CharacterBody3D
 var camera_rig: Node3D
 var mission: Node
 var hud: CanvasLayer
+var fps_counter: CanvasLayer
+var adaptive_resolution: Node
 var audio: Node
 var in_menu: bool = true
 var started: bool = false
@@ -80,7 +85,10 @@ func _ready() -> void:
 		use_volpiano = true
 	save_store = SaveStore.session(get_tree())
 	Controls.setup()
-	Quality.apply(get_viewport())
+	DisplayOptions.apply_window(get_window(), save_store.settings)
+	Quality.apply(get_viewport(), save_store.settings)
+	# Cambiando la dimensione della finestra (schermo intero, trascinamento) la scala del 3D va ricalcolata.
+	get_window().size_changed.connect(_on_window_resized)
 	lighting()
 	world = Node3D.new()
 	world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -177,6 +185,13 @@ func _ready() -> void:
 	hud.vehicle = vehicle
 	hud.mission = mission
 	add_child(hud)
+	fps_counter = CanvasLayer.new()
+	fps_counter.set_script(FpsCounter)
+	add_child(fps_counter)
+	adaptive_resolution = Node.new()
+	adaptive_resolution.set_script(AdaptiveResolution)
+	adaptive_resolution.level_changed.connect(_on_window_resized)
+	add_child(adaptive_resolution)
 	audio = Node.new()
 	audio.set_script(Audio)
 	if selected_christmas:
@@ -896,6 +911,17 @@ func gino_assist_name() -> String:
 	var value: float = save_store.settings.race_assist
 	return "more_help" if value < 0.25 else ("challenge" if value > 0.75 else "normal")
 
+func _on_window_resized() -> void:
+	if save_store != null:
+		update_adaptive_resolution()
+		Quality.apply(get_viewport(), save_store.settings)
+
+## La risoluzione adattiva parte dalla scala scelta dall'utente: se cambia (risoluzione, finestra) si ricalcola.
+func update_adaptive_resolution() -> void:
+	if is_instance_valid(adaptive_resolution):
+		var settings: Dictionary = save_store.settings
+		adaptive_resolution.set_enabled(settings.adaptive, Quality.render_scale(get_window().size, int(settings.resolution)))
+
 func apply_settings() -> void:
 	var settings: Dictionary = save_store.settings
 	get_tree().set_meta("apollo_reduced_motion", settings.reduced_motion)
@@ -908,6 +934,11 @@ func apply_settings() -> void:
 		camera_rig.reduced_motion = settings.reduced_motion
 	Atmosphere.apply_quality(environment, sun, settings.hq_graphics, settings.shadows)
 	Materials.set_reduced_motion(settings.reduced_motion)
+	DisplayOptions.apply_window(get_window(), settings)
+	update_adaptive_resolution()
+	Quality.apply(get_viewport(), settings)
+	if is_instance_valid(fps_counter):
+		fps_counter.set_enabled(settings.show_fps)
 	if is_instance_valid(audio):
 		audio.configure(settings)
 

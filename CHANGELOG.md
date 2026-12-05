@@ -1,5 +1,13 @@
 # Registro modifiche
 
+## 4 dicembre 2026 — Prestazioni su Android, contatore FPS, schermo intero e upscaling
+
+- **Profilo mobile** (`scripts/utilities/quality.gd`): su Android un solo livello grafico leggero. 3D a 900 px di lato corto, 60 FPS al massimo, una sola cascata d'ombra entro 60 m, niente glow; arredi e cordoli della città divisi in blocchi da 240 m (così Godot li scarta fuori campo), parti fisse di Apollo e Gino fuse in una mesh per materiale (469 → 97 e 441 → 104 parti) e shader procedurali più leggeri solo con OpenGL. Misure e limiti in `PERFORMANCE.md`: nessuna misura sul dispositivo. Test: `tests/mobile_profile_test.gd`.
+- **Contatore FPS** (`scripts/ui/fps_counter.gd`): Impostazioni → «Contatore FPS», spento di default (`show_fps`). Mostra FPS, tempo medio e fotogramma più lento negli ultimi 0,5 s, sopra HUD e menu, anche in pausa. Test: `tests/fps_counter_test.gd`.
+- **Schermo, risoluzione e upscaling** (`scripts/utilities/display_options.gd`): nuova pagina delle impostazioni con *Schermo intero* (solo computer), *Risoluzione* (lato corto del 3D: 540p–2160p o Nativa; in finestra imposta anche la finestra, su Android sostituisce la risoluzione automatica da 900p) e *Upscaling* (Bilineare, FSR 1.0, FSR 2.2; solo con Vulkan/Direct3D 12: con OpenGL resta il bilineare). DLSS non è disponibile in Godot 4.7. Chiavi salvate `fullscreen`, `resolution`, `upscaler`, validate come interi. Test: `tests/display_options_test.gd` e `tests/display_window_test.gd` (finestra reale).
+- **Risoluzione adattiva** (`scripts/utilities/adaptive_resolution.gd`, chiave `adaptive`, accesa di partenza solo su dispositivi mobili): se gli FPS restano bassi il 3D scende di livello (−15% ciascuno, fino al 45% dello schermo), poi prova a risalire con attesa crescente; si ferma da sola se abbassare la risoluzione non fa guadagnare FPS (CPU). Il contatore FPS mostra «3D 650p» quando il 3D è ridotto. Test: `tests/adaptive_resolution_test.gd`; prova in tempo reale con carico simulato descritta in `PERFORMANCE.md`, nessuna prova su dispositivo.
+- La pagina delle impostazioni costruiva la griglia di focus con indici fissi: su Android «Aiuto con Gino» compariva due volte. Ora la griglia si costruisce dagli interruttori creati.
+
 ## 4 dicembre 2026 — Revisione e restyling dei menu
 
 - **Sfondo e scheda dei menu**: nascosti automaticamente i pannelli HUD di guida (`0 km/h`, tappe, dialoghi, `Pausa`) dietro i menu sfocati e ripristinati alla chiusura dell'overlay; affinati velatura calda dello shader `menu_backdrop.gdshader`, ombreggiatura, margini e filetto divisorio dorato sotto le intestazioni.
