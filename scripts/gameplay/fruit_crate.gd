@@ -10,6 +10,12 @@ const FRUITS := {
 	"pomodori": {"name": "Pomodori", "the": "i pomodori", "color": Color("d8402a")},
 	"banane": {"name": "Banane", "the": "le banane", "color": Color("f2c230")},
 	"uva": {"name": "Uva", "the": "l'uva", "color": Color("7b3fa0")},
+	"pere": {"name": "Pere", "the": "le pere", "color": Color("c4cf48")},
+	"limoni": {"name": "Limoni", "the": "i limoni", "color": Color("f6e24a")},
+	"pesche": {"name": "Pesche", "the": "le pesche", "color": Color("f4a36c")},
+	"kiwi": {"name": "Kiwi", "the": "i kiwi", "color": Color("8a6a3c")},
+	"fragole": {"name": "Fragole", "the": "le fragole", "color": Color("e3323d")},
+	"ciliegie": {"name": "Ciliegie", "the": "le ciliegie", "color": Color("9c1631")},
 }
 const FALL_SECONDS := 0.9
 
@@ -69,11 +75,18 @@ static func build(id: String, scale_factor: float = 1.0) -> Node3D:
 				piece.scale = Vector3(2.0, 0.55, 0.6)
 				piece.position.x = (-0.2 + (j % 2) * 0.4) * s
 				piece.rotation.y = 0.15 * (j % 3 - 1)
-			"uva":
+			"uva", "ciliegie":
 				piece.scale = Vector3(0.55, 0.55, 0.55)
 				piece.position.y += 0.04 * s * (j % 3)
+			"pere":
+				piece.scale = Vector3(0.9, 1.3, 0.9)
+				piece.position.y += 0.03 * s
+			"limoni", "kiwi":
+				piece.scale = Vector3(1.25, 0.85, 0.85)
+			"fragole":
+				piece.scale = Vector3(0.62, 0.7, 0.62)
 		root.add_child(piece)
-		if id in ["arance", "mele", "pomodori"] and j % 3 == 0:
+		if id in ["arance", "mele", "pomodori", "pere", "pesche", "fragole"] and j % 3 == 0:
 			G.box(root, pos + Vector3(0, 0.1 * s, 0), Vector3(0.05 * s, 0.03 * s, 0.03 * s), Color.WHITE).material_override = leaf
 	return root
 

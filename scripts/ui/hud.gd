@@ -1106,7 +1106,7 @@ func _process(delta: float) -> void:
 		mission_label.text = "GITA  ·  " + str(mission.park_name)
 	elif "free_roam_mode" in mission:
 		mission_label.text = "GUIDA LIBERA  ·  VOLPIANO"
-		status_label.text = "ESPLORA CON CALMA"
+		status_label.text = "CASSETTE %d / %d  ·  ★ %d / %d" % [mission.smashed_crates, mission.crates.size(), mission.collected_stars, mission.stars.size()]
 	else:
 		mission_label.text = "VOLPIANO  ·  %d / %d" % [mission.stage + 1, mission.points.size()] if mission.route_mode else "PROVA DI GUIDA  ·  %d / 4" % mini(mission.stage + 1, 4)
 	guidance_label.text = mission.instructions()
@@ -1128,6 +1128,8 @@ func _process(delta: float) -> void:
 	elif "delivery_mode" in mission:
 		var talker: Node = get_parent().dialogue
 		dialogue_label.text = talker.current_text if is_instance_valid(talker) and talker.bark_active() else "Passa sulle cassette cadute da Gino · consegna entrando piano nel cerchio giallo · strisce azzurre = turbo"
+	elif "free_roam_mode" in mission and mission.message_time > 0.0:
+		dialogue_label.text = mission.message
 	elif not get_tree().paused:
 		elapsed += delta
 		var lines := ["Nonno: «Allacciamo le cinture e via!»", "Nipotina: «Si parte con Apollo!»", "Nonno: «Piano piano, comandante. Ci godiamo il viaggio!»"]

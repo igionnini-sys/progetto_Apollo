@@ -92,6 +92,44 @@ static func create(parent: Node, realistic: bool = false) -> Dictionary:
 	parent.add_child(sun)
 	return {"environment": env, "sun": sun}
 
+static func apply_sunset(env: Environment, sun: DirectionalLight3D) -> void:
+	var sky: ShaderMaterial = env.sky.sky_material
+	var palette := {
+		"top_color": Color("40558a"),
+		"horizon_color": Color("ee9e88"),
+		"ground_color": Color("c4908b"),
+		"mountain_color": Color("665c7c"),
+		"hill_color": Color("73647a"),
+		"snow_color": Color("b0a7bd"),
+		"sun_color": Color("ffbe78"),
+	}
+	for parameter: String in palette:
+		sky.set_shader_parameter(parameter, palette[parameter])
+	sky.set_shader_parameter("sunset", true)
+	sky.set_shader_parameter("cloud_amount", 0.42)
+	env.fog_light_color = palette.ground_color
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("c5c7e4")
+	env.ambient_light_energy = 0.55
+	# Ovest = -X nella mappa di Volpiano.
+	sun.rotation_degrees = Vector3(-7.0, -96.0, 0.0)
+	sun.light_color = Color("ffc28f")
+	sun.light_energy = 1.25
+
+## Guida libera: tramonto sul computer, tarda mattinata sui dispositivi mobili. Lì l'ombra copre solo 60 m attorno
+## alla camera: col sole basso del tramonto le ombre degli edifici sono più lunghe e il bordo che avanza con la camera
+## le fa comparire dal nulla; col sole alto restano corte, vicino a chi le proietta.
+static func apply_free_roam(env: Environment, sun: DirectionalLight3D) -> void:
+	if Quality.mobile():
+		apply_late_morning(sun)
+	else:
+		apply_sunset(env, sun)
+
+## Le 11 del mattino a Volpiano verso metà maggio: sole a sud-sud-est (azimut 145°), alto 55°.
+## Nella mappa est = +X e nord = -Z. Cielo, colori e luce restano quelli del giorno di `create`.
+static func apply_late_morning(sun: DirectionalLight3D) -> void:
+	sun.rotation_degrees = Vector3(-55.0, 35.0, 0.0)
+
 ## Sui dispositivi mobili esiste un solo profilo leggero, indipendente dal livello: un'unica cascata d'ombra
 ## vicina alla camera e niente glow. Ogni cascata in più ridisegna la scena una volta, e il glow obbliga
 ## a un buffer HDR a schermo intero con più passaggi di sfocatura. Sul computer decide il livello (GraphicsLevels).

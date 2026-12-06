@@ -71,6 +71,25 @@ func run() -> void:
 	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "Desktop, Media: due cascate")
 	holder.queue_free()
 
+	# Guida libera: tramonto sul computer, le 11 del mattino sul mobile (ombre corte, niente bordo che le fa comparire).
+	for mobile: bool in [true, false]:
+		Quality.forced = mobile
+		var sky_holder := Node3D.new()
+		root.add_child(sky_holder)
+		var light := Atmosphere.create(sky_holder, true)
+		Atmosphere.apply_free_roam(light.environment, light.sun)
+		var sky: ShaderMaterial = (light.environment as Environment).sky.sky_material
+		var toward: Vector3 = (light.sun as DirectionalLight3D).basis.z
+		var elevation := rad_to_deg(asin(toward.y))
+		# Azimut da nord in senso orario: est = +X, nord = -Z.
+		var azimuth := fposmod(rad_to_deg(atan2(toward.x, -toward.z)), 360.0)
+		if mobile:
+			check(not sky.get_shader_parameter("sunset") and absf(elevation - 55.0) < 0.5 and absf(azimuth - 145.0) < 0.5, "Mobile, Guida libera: cielo del giorno, sole alle 11 a sud-sud-est (%.0f° di altezza, azimut %.0f°)" % [elevation, azimuth])
+		else:
+			check(sky.get_shader_parameter("sunset") and elevation < 10.0 and toward.x < -0.9, "Desktop, Guida libera: tramonto con sole basso a ovest")
+		sky_holder.queue_free()
+	Quality.forced = false
+
 	# Blocchi spaziali: gruppi grandi divisi per zona, istanze conservate, gruppi piccoli interi.
 	# Profilo mobile: le ombre vengono da copie solo ombra a blocchi più piccoli.
 	Quality.forced = true

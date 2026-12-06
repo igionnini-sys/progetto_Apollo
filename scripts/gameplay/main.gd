@@ -284,6 +284,13 @@ func _ready() -> void:
 		mission.gino_waiting.connect(func(): dialogue.bark("gino_waiting"))
 		mission.countdown_tick.connect(func(value: int): audio.countdown(value))
 	mission.changed.connect(func(): audio.chime())
+	if selected_free_roam:
+		mission.crate_smashed.connect(func(_fruit: String, _count: int):
+			audio.smash()
+			Controls.rumble(0.4, 0.6, 0.25))
+		mission.star_collected.connect(func(_color: String, _count: int):
+			audio.chime()
+			Controls.rumble(0.3, 0.0, 0.12))
 	if selected_story != "":
 		mission.story_event.connect(func(key: String): dialogue.say(key, true, key == "arrival"))
 		mission.coin_collected.connect(func(_count: int): audio.coin())
@@ -381,6 +388,8 @@ func lighting() -> void:
 		var toward := sun.basis.z
 		var flat := Vector3(toward.x, 0.0, toward.z).normalized()
 		sky.set_shader_parameter("moon_direction", flat * cos(deg_to_rad(13.0)) + Vector3.UP * sin(deg_to_rad(13.0)))
+	elif selected_free_roam:
+		Atmosphere.apply_free_roam(environment, sun)
 
 func start() -> void:
 	close_garage()

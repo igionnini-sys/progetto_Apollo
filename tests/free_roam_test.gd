@@ -11,6 +11,7 @@ func _initialize() -> void:
 func run() -> void:
 	var menu: Node = load("res://scenes/main/main.tscn").instantiate()
 	root.add_child(menu)
+	check(not menu.environment.sky.sky_material.get_shader_parameter("sunset"), "Menu con cielo diurno")
 	var free_button: Button
 	for child in menu.hud.content.get_children():
 		if child is Button and child.text == "Guida libera - Esplora Volpiano":
@@ -34,6 +35,9 @@ func run() -> void:
 	await physics_frame
 	var world: Node3D = main.world
 	var bounds: AABB = world.map_bounds
+	var toward_sun: Vector3 = main.sun.basis.z
+	check(main.environment.sky.sky_material.get_shader_parameter("sunset")
+		and toward_sun.x < -0.9 and toward_sun.y > 0.0 and toward_sun.y < 0.25, "Guida libera al tramonto con sole basso a ovest")
 	check(bounds.size.x > 2200 and bounds.size.z > 2800, "Caricato tutto il rettangolo dell'estratto OSM")
 	check(main.mission.active and main.vehicle.enabled and not paused, "Guida subito attiva")
 	check(not world.has_node("FrecceRotta") and not world.has_node("Arrivo"), "Nessuna rotta o traguardo obbligatori")
@@ -94,6 +98,56 @@ func run() -> void:
 	main.vehicle.reset_vehicle()
 	await physics_frame
 	check(main.vehicle.global_position.distance_to(stop) < 2.0, "Riposizionamento all'ultima sosta sulla strada")
+	# Cassette e stelle in giro per tutta Volpiano.
+	var mission: Node = main.mission
+	var fruits := {}
+	var colors := {}
+	for crate in mission.crates:
+		fruits[crate.get_meta("fruit")] = true
+	for star in mission.stars:
+		colors[star.color.to_html()] = true
+	check(mission.crates.size() == 10 and fruits.size() == 10, "10 cassette con 10 frutti diversi")
+	check(mission.stars.size() == 10 and colors.size() == 10, "10 stelle di 10 colori diversi")
+	var treasures: Array = mission.crates + mission.stars
+	var closest := INF
+	var from_start := INF
+	var inside := true
+	var reach := Rect2()
+	for i in treasures.size():
+		var a: Vector3 = treasures[i].position
+		inside = inside and bounds.has_point(Vector3(a.x, 0.0, a.z))
+		from_start = minf(from_start, Vector2(a.x - spawn.origin.x, a.z - spawn.origin.z).length())
+		reach = Rect2(a.x, a.z, 0, 0) if i == 0 else reach.expand(Vector2(a.x, a.z))
+		for j in range(i + 1, treasures.size()):
+			var b: Vector3 = treasures[j].position
+			closest = minf(closest, Vector2(a.x - b.x, a.z - b.z).length())
+	check(inside and from_start > 80.0, "Tesori dentro la mappa e lontani dalla partenza (il più vicino a %.0f m)" % from_start)
+	check(closest > 150.0 and reach.size.x > bounds.size.x * 0.6 and reach.size.y > bounds.size.z * 0.6,
+		"Tesori sparsi su tutta Volpiano (distanza minima %.0f m, area %.0f x %.0f m)" % [closest, reach.size.x, reach.size.y])
+	var smashed: Array = []
+	var picked: Array = []
+	mission.crate_smashed.connect(func(fruit: String, _count: int): smashed.append(fruit))
+	mission.star_collected.connect(func(color_name: String, _count: int): picked.append(color_name))
+	var first_crate: Node3D = mission.crates[0]
+	main.vehicle.global_position = first_crate.position + Vector3(0.5, 0.3, 0.0)
+	main.vehicle.speed = 0.0
+	mission.check_treasures()
+	check(smashed.is_empty(), "Da fermi la cassetta non si rompe")
+	main.vehicle.speed = 6.0
+	mission.check_treasures()
+	check(smashed.size() == 1 and first_crate.smashed and mission.smashed_crates == 1, "Passandoci sopra la cassetta si sfonda")
+	var first_star: Node3D = mission.stars[0]
+	main.vehicle.global_position = first_star.position * Vector3(1, 0, 1) + Vector3(0, 0.3, 0.8)
+	mission.check_treasures()
+	check(picked.size() == 1 and first_star.collected and mission.collected_stars == 1, "Passandoci sotto la stella si prende")
+	main.hud._process(0.0)
+	check(main.hud.status_label.text.contains("1 / 10") and main.hud.dialogue_label.text.contains("Stella"), "HUD con contatori e messaggio: " + main.hud.status_label.text)
+	# Come in start(): prima il furgone torna alla partenza, poi la missione rimette gli oggetti.
+	main.vehicle.reset_vehicle()
+	await physics_frame
+	mission.restart()
+	await physics_frame
+	check(mission.smashed_crates == 0 and mission.collected_stars == 0 and mission.crates.size() == 10 and not mission.crates[0].smashed, "Ricomincia rimette cassette e stelle")
 	if DisplayServer.get_name() != "headless":
 		await create_timer(0.5).timeout
 		await RenderingServer.frame_post_draw

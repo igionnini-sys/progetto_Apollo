@@ -1,5 +1,5 @@
 shader_type sky;
-// Cielo del mattino con sole, nuvole statiche e profilo cartoon delle Alpi a nord-ovest.
+// Cielo con sole, nuvole statiche e profilo cartoon delle Alpi a nord-ovest.
 // Con `night` = 1 (missione di Natale) diventa notturno: stelle, Via Lattea, luna con mari e alone,
 // nuvole scure illuminate dalla luna e bagliore della città all'orizzonte; nessun disco del sole.
 // Nessun uso di TIME: la radianza resta economica e stabile.
@@ -15,6 +15,7 @@ uniform vec3 sun_color : source_color = vec3(1.0, 0.93, 0.78);
 uniform float cloud_amount = 0.48;
 uniform float mountain_scale = 1.0;
 uniform float night = 0.0;
+uniform bool sunset = false;
 // Direzione della luna disegnata (verso il cielo); la luce della luna resta la DirectionalLight.
 uniform vec3 moon_direction = vec3(0.0, 0.25, -1.0);
 uniform vec3 moon_color : source_color = vec3(0.93, 0.95, 1.0);
@@ -53,6 +54,12 @@ void sky() {
 	vec3 col = mix(horizon_color, top_color, pow(clamp(y * 1.5, 0.0, 1.0), 0.55));
 	// Foschia densa vicino all'orizzonte: la polvere diffonde la luce e schiarisce il cielo.
 	col = mix(col, horizon_color * 1.04, (1.0 - smoothstep(0.0, 0.16, y)) * 0.55);
+	float sunward = 0.0;
+	if (sunset) {
+		sunward = pow(max(dot(dir, LIGHT0_DIRECTION), 0.0), 3.0);
+		float horizon_glow = 1.0 - smoothstep(0.0, 0.32, y);
+		col = mix(col, sun_color * 1.35, sunward * horizon_glow * 0.7);
+	}
 	if (night > 0.0) {
 		// Notte: bagliore caldo e basso delle luci della città, poi luna, stelle e Via Lattea sotto le nuvole.
 		col += vec3(0.11, 0.075, 0.045) * (1.0 - smoothstep(0.0, 0.14, y)) * night;
@@ -111,6 +118,9 @@ void sky() {
 		vec3 shadow_col = mix(vec3(0.66, 0.73, 0.80), vec3(0.50, 0.57, 0.67), thick);
 		vec3 lit_col = vec3(1.0, 0.98, 0.93);
 		vec3 cloud_col = mix(shadow_col, lit_col, lit);
+		if (sunset) {
+			cloud_col *= mix(vec3(0.53, 0.40, 0.58), vec3(1.0, 0.58, 0.40), sunward);
+		}
 		// Di notte le nuvole sono scure, azzurrate dalla luna e scaldate dal basso dalle luci della città.
 		cloud_col = mix(cloud_col, cloud_col * vec3(0.13, 0.15, 0.21) + vec3(0.025, 0.018, 0.012) * (1.0 - thick), night);
 		// Bordo luminoso dove la nuvola si assottiglia davanti al sole.
@@ -119,7 +129,8 @@ void sky() {
 		// Cirri alti e sottili, stirati lungo una direzione.
 		vec2 cirrus_plane = vec2(plane.x * 0.45 + plane.y * 0.1, plane.y * 2.6);
 		float cirrus = smoothstep(0.55, 0.9, apollo_fbm(cirrus_plane * 0.9 + vec2(31.0, 5.0))) * smoothstep(0.08, 0.35, y) * 0.28;
-		col = mix(col, mix(vec3(1.0), vec3(0.16, 0.18, 0.25), night), cirrus);
+		vec3 cirrus_color = sunset ? mix(vec3(0.59, 0.42, 0.53), sun_color, sunward) : vec3(1.0);
+		col = mix(col, mix(cirrus_color, vec3(0.16, 0.18, 0.25), night), cirrus);
 		col = mix(col, cloud_col, cloud * 0.95);
 		if (low) {
 			if (y < far_ridge) {

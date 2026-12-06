@@ -1,12 +1,28 @@
 extends Node3D
 ## Cassa o cassetta di frutta da sfondare: nessuna collisione fisica, nessun danno per Apollo.
 const G = preload("res://scripts/utilities/geometry.gd")
+const FruitCrate = preload("res://scripts/gameplay/fruit_crate.gd")
 var fruit: bool = false
+## Con un frutto del catalogo di FruitCrate (Guida libera) la cassetta è quella delle consegne di Gino, ingrandita.
+var fruit_id: String = ""
+var crate_scale: float = 1.0
+## Oltre questa distanza la cassetta non si disegna (0 = sempre).
+var visible_until: float = 0.0
 var smashed: bool = false
 var pieces: Array[Dictionary] = []
 var age: float = 0.0
 
 func _ready() -> void:
+	if fruit_id != "":
+		# I listelli e i frutti diventano figli diretti: allo sfondamento volano via uno per uno.
+		var crate := FruitCrate.build(fruit_id, crate_scale)
+		for piece in crate.get_children():
+			crate.remove_child(piece)
+			add_child(piece)
+			if piece is GeometryInstance3D and visible_until > 0.0:
+				piece.visibility_range_end = visible_until
+		crate.free()
+		return
 	var wood := Color("b57a3d") if not fruit else Color("c9a064")
 	for level in (2 if fruit else 3):
 		G.box(self, Vector3(0, 0.3 + level * 0.6, 0), Vector3(0.9, 0.55, 0.9), wood.darkened(level * 0.06))
