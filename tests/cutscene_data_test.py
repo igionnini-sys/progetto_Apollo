@@ -121,7 +121,7 @@ class CutsceneDataTests(unittest.TestCase):
             'res://assets/cutscenes/level4-22-ritorno-natale.png',
             'res://assets/cutscenes/level4-23-panettone-natale.png',
         ])
-        self.assertEqual(ending[2]['image'], 'res://assets/cutscenes/level4-24-regalo-in-casa.png')
+        self.assertEqual(ending[2]['image'], 'res://assets/cutscenes/level4-26-olio-regalo.png')
         self.assertIn('olio motore', self.dialogue['christmas_ending'][3]['text'])
         self.assertIn('Fefo', self.dialogue['christmas_ending'][4]['text'])
 

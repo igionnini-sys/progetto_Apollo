@@ -164,7 +164,7 @@
       },
       {
         "id": "regalo_per_apollo",
-        "image": "res://assets/cutscenes/level4-24-regalo-in-casa.png",
+        "image": "res://assets/cutscenes/level4-26-olio-regalo.png",
         "from_line": 3,
         "anchor": "apollo",
         "fov": 50,

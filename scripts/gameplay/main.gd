@@ -345,6 +345,7 @@ func change_environment(volpiano: bool, park: String = "", story: String = "", r
 	changing_environment = true
 	set_process_input(false)
 	var loading := LoadingScreen.new()
+	loading.christmas = christmas
 	get_tree().root.add_child(loading)
 	# Lasciamo disegnare la schermata prima della costruzione sincrona della città.
 	await get_tree().process_frame

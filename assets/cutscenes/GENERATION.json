@@ -9,6 +9,37 @@
   "note": "Edited with the built-in image_gen tool from the user's supplied family photographs and the existing cutscene illustrations. Native generated PNGs; no upscaling. Family/home are stylized likenesses; local profiles do not automatically change these images. Source photographs are not bundled.",
   "images": [
     {
+      "file": "level4-26-olio-regalo.png",
+      "date": "2026-12-06",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: precise-object-edit / identity-preserve. Image 1 is the target final Christmas cutscene for APOLLO, image 2 is the characters' continuity reference. Preserve the exact cozy decorated Christmas living room, sofa, tree, fireplace, warm lighting, existing character identities, clothing and composition. Change the grandfather's action: he is not yet eating and holds no slice at his mouth; sitting on the sofa, he extends one hand naturally DOWN TOWARD the panettone on the plate on the coffee table, as if reaching to take a piece, looking at the panettone. Show a natural continuous arm and hand without extra fingers or limbs. His other hand can rest on his lap. The granddaughter Ludo and toddler Fefo remain together smiling and looking at the motor-oil container, with Fefo reaching toward it as before; preserve their faces and size. Add a clearly visible festive red ribbon and bow tied around the motor-oil container so it looks like a Christmas present; keep its cap and handle plausible and the oil-drop symbol recognizable. The panettone stays on its plate, intact with a visible cut piece ready to pick up. Keep all faces, hand reaching action, oil and bow visible above the bottom dialogue area. Single seamless 16:9 illustration in the same polished warm 3D animated family-film style. No extra people, captions, UI, text, watermarks or collage.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "assets/cutscenes/level4-24-regalo-in-casa.png (edit target)",
+        "assets/cutscenes/level4-23-panettone-natale.png (character reference)"
+      ],
+      "edit_note": "Grandfather reaches for panettone; Ludo and Fefo look at motor oil wrapped with a bow."
+    },
+    {
+      "file": "level2-02-mandarino.png",
+      "date": "2026-12-06",
+      "tool": "Built-in image_gen",
+      "prompt": "Use case: illustration-story / composition replacement. Create a replacement for image 1, the second introductory cutscene of APOLLO. Image 1 shows the intended story beat, image 2 is the current approved character, vehicle and style reference, image 3 is a vehicle continuity reference. Recompose as a single coherent wide 16:9 animated illustration in the same sunny Italian town. Park the two separate vans side by side, clearly visible and proportionate: Apollo is a large white high-roof Fiat Ducato X250 panel van and Gino's Fiorino is a smaller red Fiat Fiorino. All three characters stand on the ground OUTSIDE the vehicles near the Fiorino, with realistic adult/child sizes and anatomically natural separate bodies: Gino has dark wavy hair, red shirt and beige apron, and holds up ONE small orange MANDARIN in his hand; the bald grandfather with short grey moustache and goatee and dark olive shirt and the school-age granddaughter with chestnut bob, grey cardigan, school shirt, blue tie and purple backpack stand together looking attentively at the mandarin. All three faces and the mandarin must be clearly visible. No one leaning through or emerging from a vehicle window. The vehicles are parked, wheels grounded, doors closed and attached; Fiorino cargo side is solid, not open, rear cargo access only on its rear face. Keep headlights at front and body proportions mechanically believable; no vehicle parts overlapping or detached. Keep a few fruit crates by the Fiorino. Retain the warm cinematic 3D family animation style and the same character identities from the references. Make space for game dialogue at the bottom, faces and mandarin above this region. No extra people, captions, UI, text, watermarks, borders or collage.",
+      "native_resolution": [
+        1672,
+        941
+      ],
+      "reference_images": [
+        "assets/cutscenes/level2-02-sfida.png (edit target)",
+        "assets/cutscenes/level2-01-saluto-famiglia.png (characters and vehicles)",
+        "assets/cutscenes/level2-03-carico-elettricista.png (vehicle continuity)"
+      ],
+      "edit_note": "Gino shows a mandarin to the grandfather and granddaughter standing outside next to the parked vans."
+    },
+    {
       "file": "level2-03-carico-elettricista.png",
       "date": "2026-12-05",
       "tool": "Built-in image_gen",
